@@ -54,7 +54,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [20c](https://teorth.github.io/optimizationproblems/constants/20c.html) | KLS constant for log-concave probability measures | $\sqrt{3} \approx 1.73205$ ($\sqrt{2\pi} \approx 2.50663$*) | $< \infty$ |
 | [21](https://teorth.github.io/optimizationproblems/constants/21a.html) | de Bruijn–Newman constant | 0 | 0.2 (0.1595*) |
 | [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (2.124*) | 9.9213 |
-| [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.017 | 7.31 (7.2013*) |
+| [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.017 | 7.31 (7.087662112*) |
 | [23a](https://teorth.github.io/optimizationproblems/constants/23a.html) | Smallest unsolved instance of the Hadamard conjecture | 668 | $\infty$ |
 | [23b](https://teorth.github.io/optimizationproblems/constants/23b.html) | Minimal condition number decay for sign matrices | $\frac{17}{92}$ | $1/2$ |
 | [23c](https://teorth.github.io/optimizationproblems/constants/23c.html) | Asymptotic counting exponent for partial Hadamard matrices | 1 | 3 |
@@ -146,6 +146,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) **improved upper bound (unverified):** $C\_{22b} \leq 7.087662112$* (previously $7.090412$*, R. Pinho) by [SCiEL](https://sciel-rsi-cpil.github.io/) (CPIL lab, MBZUAI), 7 Nov 2026 ([certificate](https://doi.org/10.5281/zenodo.24038188)): the same family $T(2,1104n+3)$ with even, slightly modulated strand radii, reusing the open, unrefereed proof of the preceding bound for caps and knot type. Interval checks by one verifier, one author.
 - [92](https://teorth.github.io/optimizationproblems/constants/92a.html) **new constant:** the largest probability that $X\_1+X\_2+X\_3<2X\_4$ for iid nonnegative $X\_i$, determined exactly as $C\_{92}=0.4006953723\ldots$ by A. Zaytsev and P. C. Bellec ([arXiv:2611.29223](https://arxiv.org/abs/2611.29223)), Nov 2026; previously $0.4006953\le C\_{92}\le 0.40069634$ (V. Yu; T. S. Tomar).
 - [3b](https://teorth.github.io/optimizationproblems/constants/3b.html) **improved upper bound (unverified):** $C\_{3b} \leq 1.82634837$* by Atrin Farnamfar (previously $11/6$, Katz and Tao 1999): an exact entropy-inequality certificate valid in every abelian group without 2-torsion, with $1.82641619$* in every abelian group ([paper and certificates](https://doi.org/10.5281/zenodo.23714415)), 27 Oct 2026. Certificates found by CASPAC, the computational mathematics engine of CASP, through AI-directed search.
 - [42](https://teorth.github.io/optimizationproblems/constants/42a.html) **Proposed bounds (unrefereed):** $0.501\le C\_{42}\le0.6863607438$, both starred. Jinhao Huang, 2026-11-24 ([manuscript and verification supplement](https://doi.org/10.5281/zenodo.24502737)). Two Newton identities at the first escape index give $R\_n>0.501$ for every $n$. The upper certificate uses Vatopoulos’s 99-piece profile at a new height in Bakeas’s limit theorem. OpenAI Codex assisted with the research and writing.
