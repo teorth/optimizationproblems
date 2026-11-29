@@ -14,7 +14,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 | Number | Description | Best lower bound | Best upper bound |
 | ------ | ----------- | ---------------- | ---------------- |
-| [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon set autocorrelation constant | 1.31 | 1.5027435 |
+| [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon set autocorrelation constant | 1.31 (1.3113*) | 1.5027435 |
 | [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) | Erdős minimum overlap constant | 0.379005 | 0.38085856 |
 | [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 |
 | [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) | Signed third autocorrelation constant | 1 | 1.459989046905384 (1.4513061918499*) |
@@ -145,6 +145,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved lower bound (unverified):** $C\_{1a} \geq 13113/10000 = 1.3113$* (previously $131/100 = 1.31$, [Akh2026b]) by Khalid (`@Aetheioai`), 29 Nov 2026: extends [Akh2026b]'s Bochner tent-kernel + $\cosh(16t)$ + $2 \times 2$ Schur-complement framework to 19 tents on $P = 512$ knots ($\Delta x = 1/2048$), certified in pure Python `fractions.Fraction` with zero floating-point arithmetic ([verifier and paper](https://github.com/Aetheioai/c1a-lower-bound-13113/tree/79ce2f130d2cbbe7cc4c66fcc5420f49c82773d9), commit `79ce2f130d2cbbe7cc4c66fcc5420f49c82773d9`, [doi:10.5281/zenodo.24648479](https://doi.org/10.5281/zenodo.24648479)). Prepared with AI assistance.
 
 - [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) **improved limiting upper bound (candidate):** $C\_{22b}\leq7.087559024$* by R. Pinho with AI assistance, 8 Nov 2026 ([proof and certificates](https://github.com/rpinho/math-certificates/tree/e4e7b4b8bfc3654d5a4eb5e6e83491dab24b5a77/c22b/round4)). Improves Doldrums / SCiEL's $7.087662112$* by $0.000103088$ using higher-order radius and phase modulation of the four-strand superhelix; finite $n=1$ bound $7.184572832$. A clean-room AI referee on a different model wrote its own checks and found it holds; prose reductions still need mathematical review.
 - [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) **improved upper bound (unverified):** $C\_{22b} \leq 7.087662112$* (previously $7.090412$*, R. Pinho) by [SCiEL](https://sciel-rsi-cpil.github.io/) (CPIL lab, MBZUAI), 7 Nov 2026 ([certificate](https://doi.org/10.5281/zenodo.24038188)): the same family $T(2,1104n+3)$ with even, slightly modulated strand radii, reusing the open, unrefereed proof of the preceding bound for caps and knot type. Interval checks by one verifier, one author.
