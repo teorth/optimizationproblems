@@ -383,6 +383,9 @@ Bounds for which the level of available verification is currently at minimal lev
 - [89b](https://teorth.github.io/optimizationproblems/constants/89b.html) **new constant; improved upper bound (unverified):** the Ramsey multiplicity constant of $K\_5$, with $0.001524 \le C\_{89b}$ ([O. Parczyk, S. Pokutta, C. Spiegel, T. Szabó](https://arxiv.org/abs/2206.04036)) and $C\_{89b} \le 0.0016870052$* (previously $0.001708$) by J. SK ([certificate](https://github.com/JeetuSK0808/tao-constants-certificates/tree/82a6e4def9c63e9a7254bc2393f61a872891c480/c89b-k5-ramsey-multiplicity)), 26 Oct 2026: gradient refinement of their 192-vertex Cayley graph as a step graphon, with the density computed exactly.
 - [89c](https://teorth.github.io/optimizationproblems/constants/89c.html) **new constant; improved upper bound (unverified):** the Ramsey multiplicity constant of $K\_6$, $C\_{89c} \le 0.7422548616 \cdot 2^{-14}$* (previously $0.7445 \cdot 2^{-14}$, F. Franek 2002 and Deza–Franek–Liu 2012) by J. SK ([certificate](https://github.com/JeetuSK0808/tao-constants-certificates/tree/98b6ee34e8f51f82be85517e4b7f0e7e7af393b8/c89c-k6-ramsey-multiplicity)), 26 Oct 2026: fractional weight-class refinement of Franek's $\mathbb{Z}\_2^{10}$ Cayley graph, with the density computed exactly by two independent programs.
 
+- [60](https://teorth.github.io/optimizationproblems/constants/60a.html) **improved lower bound:** $C_{60} \geq 1/4$ by [Y. Lin](https://github.com/CoolRmal/FavardLength), 23 Sep 2026, formalized in Lean 4.
+- [60](https://teorth.github.io/optimizationproblems/constants/60a.html) **improved lower bound:** $C_{60} \geq 1/5$ by [C. Marshall](https://arxiv.org/abs/2509.02882), 12 Aug 2026.
+
 ## Maintainers
 
 This site is maintained by Damek Davis, Paata Ivanisvili and Terence Tao.
