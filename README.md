@@ -66,7 +66,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [27b](https://teorth.github.io/optimizationproblems/constants/27b.html) | Maximum Chromatic Number of Biplanar Graphs | 9 | 12 |
 | [28](https://teorth.github.io/optimizationproblems/constants/28a.html) | Smallest dimension in which Borsuk’s conjecture fails | 4 | 63 (9*) |
 | [29](https://teorth.github.io/optimizationproblems/constants/29a.html) | Kissing number in dimension $5$ | 40 | 44 |
-| [30](https://teorth.github.io/optimizationproblems/constants/30a.html) | Stanley–Wilf limit for the permutation pattern $1324$ | 10.27 | 13.5 |
+| [30](https://teorth.github.io/optimizationproblems/constants/30a.html) | Stanley–Wilf limit for the permutation pattern $1324$ | 10.412263 | 13.5 |
 | [31a](https://teorth.github.io/optimizationproblems/constants/31a.html) | Chvátal–Sankoff constant for a binary alphabet | 0.792665992 (0.79970*) | 0.824120 |
 | [31b](https://teorth.github.io/optimizationproblems/constants/31b.html) | Chvátal–Sankoff constant for a four-letter alphabet | 0.614333 (0.617356*) | 0.708236 (0.678862*) |
 | [32](https://teorth.github.io/optimizationproblems/constants/32a.html) | Constant term of one-shot channel simulation | $-\log_2 \log_2 e \approx -0.53$ | $\sum_{k=1}^{\infty}2^{-k-1}k\log_{2}k-\log_{2}\log_{2}e \approx 0.76$ |
@@ -75,7 +75,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [35](https://teorth.github.io/optimizationproblems/constants/35a.html) | Gradient Descent Exponent | $\log_2(1+\sqrt{2}) \approx 1.271$ | $\log_2(1+\sqrt{2}) \approx 1.2716$ |
 | [36](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.636108 |
 | [37](https://teorth.github.io/optimizationproblems/constants/37a.html) | The degree--sensitivity exponent | $\log_{3}(6) \approx 1.63093$ | 2 |
-| [38](https://teorth.github.io/optimizationproblems/constants/38a.html) | Square-lattice self-avoiding walk connective constant | 2.6273856 | 2.679193 |
+| [38](https://teorth.github.io/optimizationproblems/constants/38a.html) | Square-lattice self-avoiding walk connective constant | 2.6273856 | 2.662343 |
 | [39](https://teorth.github.io/optimizationproblems/constants/39a.html) | Hadwiger covering / illumination number in $\mathbb{R}^3$ | 8 | 14 |
 | [40a](https://teorth.github.io/optimizationproblems/constants/40a.html) | Lehmer’s Mahler measure constant | 1 | 1.176280... |
 | [40b](https://teorth.github.io/optimizationproblems/constants/40b.html) | Asymptotic Dobrowolski constant for Lehmer’s problem | $9/4$ | $\infty$ |
@@ -96,16 +96,16 @@ Bounds for which the level of available verification is currently at minimal lev
 | [54](https://teorth.github.io/optimizationproblems/constants/54a.html) | Beurling–Ahlfors transform constant | 1 | 1.575 |
 | [55](https://teorth.github.io/optimizationproblems/constants/55a.html) | Coefficient of the acyclic chromatic index | 1 | 3.142 |
 | [56](https://teorth.github.io/optimizationproblems/constants/56a.html) | $\mathrm{GL}_2$ Ramanujan conjecture exponent | 0 | $\tfrac{7}{64}=0.109375$ |
-| [57a](https://teorth.github.io/optimizationproblems/constants/57a.html) | Bloch’s constant | $\frac{\sqrt{3}}{4}+2\times 10^{-4}$ | $\dfrac{1}{\sqrt{1+\sqrt{3}}}\,\dfrac{\Gamma(1/3)\Gamma(11/12)}{\Gamma(1/4)}\approx 0.4719$ |
-| [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
+| [57a](https://teorth.github.io/optimizationproblems/constants/57a.html) | Bloch’s constant | $\frac{\sqrt{3}}{4}+2\times 10^{-4}$ ($\frac{\sqrt{3}}{4}+0.0153 \approx 0.448312$*) | $\dfrac{1}{\sqrt{1+\sqrt{3}}}\,\dfrac{\Gamma(1/3)\Gamma(11/12)}{\Gamma(1/4)}\approx 0.4719$ |
+| [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ (0.51*) | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
 | [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) | Univalent Bloch constant | 0.612242 (0.61230*) | 0.6562681 |
 | [58](https://teorth.github.io/optimizationproblems/constants/58a.html) | Zaremba’s conjecture constant | 5 | $\infty$ |
 | [59](https://teorth.github.io/optimizationproblems/constants/59a.html) | Bohr radius for the bidisc | 0.3006 | 0.302825279492 (0.302825279490988*) |
 | [60](https://teorth.github.io/optimizationproblems/constants/60a.html) | Favard-length decay exponent | $\frac{1}{6}$ | 1 |
 | [61](https://teorth.github.io/optimizationproblems/constants/61a.html) | Selberg congruence spectral-gap constant | 0 | $\frac{7}{64}$ |
 | [62a](https://teorth.github.io/optimizationproblems/constants/62a.html) | Lindelof (pointwise growth) exponent for the Riemann zeta function | 0 | $\frac{13}{84}$ |
-| [62b](https://teorth.github.io/optimizationproblems/constants/62b.html) | Burgess-quality subconvexity exponent for Dirichlet $L$-functions | 0 | $\frac{3}{16}$ |
-| [63](https://teorth.github.io/optimizationproblems/constants/63a.html) | Dirichlet divisor problem exponent | $\frac{1}{4}$ | $\frac{131}{416}$ |
+| [62b](https://teorth.github.io/optimizationproblems/constants/62b.html) | Burgess-quality subconvexity exponent for Dirichlet $L$-functions | 0 | $\frac{1}{6}$ |
+| [63](https://teorth.github.io/optimizationproblems/constants/63a.html) | Dirichlet divisor problem exponent | $\frac{1}{4}$ | 0.3144831759742 |
 | [64](https://teorth.github.io/optimizationproblems/constants/64a.html) | Gauss circle problem exponent | 0 | $\frac{131}{208}$ |
 | [65](https://teorth.github.io/optimizationproblems/constants/65a.html) | Linnik's constant | 1 | 5 (2.4*) |
 | [66](https://teorth.github.io/optimizationproblems/constants/66a.html) | Elliott-Halberstam level-of-distribution exponent | $\frac{1}{2}$ | 1 |
@@ -143,6 +143,12 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [30](https://teorth.github.io/optimizationproblems/constants/30a.html) **improved lower bound (unrefereed):** $C\_{30} \geq 10.412263$ by [C. C. Norton](https://arxiv.org/abs/2608.20292), 20 Aug 2026.
+- [38](https://teorth.github.io/optimizationproblems/constants/38a.html) **improved upper bound:** $C\_{38} \leq 2.662343$ by [O. Couronné](https://arxiv.org/abs/2211.16146), 29 Nov 2022.
+- [57a](https://teorth.github.io/optimizationproblems/constants/57a.html) **improved lower bound (unrefereed):** $C\_{57a} \geq \frac{\sqrt{3}}{4}+0.0153$* by [F. Wikström](https://arxiv.org/abs/2608.17660), 18 Aug 2026.
+- [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) **improved lower bound (unrefereed):** $C\_{57b} \gt 0.51$* by [F. Wikström](https://arxiv.org/abs/2609.23236), 19 Sep 2026.
+- [62b](https://teorth.github.io/optimizationproblems/constants/62b.html) **improved upper bound:** $C\_{62b} \leq \frac{1}{6}$ by [I. Petrow and M. P. Young](https://arxiv.org/abs/1908.10346), Duke Math. J. 2023.
+- [63](https://teorth.github.io/optimizationproblems/constants/63a.html) **improved upper bound:** $C\_{63} \leq 0.3144831759741\ldots$ by [X. Li and X. Yang](https://arxiv.org/abs/2308.14859), 28 Aug 2023.
 - [91](https://teorth.github.io/optimizationproblems/constants/91a.html) **improved lower bound (unrefereed):** $C\_{91} \geq 0.265988$* by [Ricardo Pinho](https://github.com/rpinho/math-certificates/tree/113e4e8bd8a21a72e40d6d20cf365d297312e28f/c91/round6), 3 Nov 2026. Canonical-alignment first moment of Leandre Jack's [#273](https://github.com/teorth/optimizationproblems/pull/273) [J2026]; round 6 adds 4,000 longer exact-DP-verified forbidden words and eight even Walsh input-correlation statistics on round 5's gap-debt frontier with a bit-complement quotient. Canonical-counting antecedents: Ganguly-Mossel-Rácz and Bilardi-Schimd. Previous claim: 0.263561. Whole bound L0 (universal bridges in prose); finite component: L1 (different-model full exact replay).
 - [12](https://teorth.github.io/optimizationproblems/constants/12a.html) **improved upper bound (unverified):** $\beta\_{2} < 0.845488771640$* ($30461943335205903/2^{55}$, previously $0.8618$* by [O2026]) by W. Kirschenman ([certificate and dual verifiers](https://github.com/willk30/optimization-certificates/tree/ab5bedb47f8814abfc041291aa6f8dc27ed3b259/c12a-upper)), 27 Nov 2026: 1-strand sliding-window Poisson MDP (`WINDOW-6`, $W=11/5$, $31,305,300$ reflection-reduced states) with exact Edmundson–Madansky edge discretization, verified in C/GMP and Python/`flint.arb`. Prepared with AI assistance.
 - [12](https://teorth.github.io/optimizationproblems/constants/12a.html) **improved lower bound (unverified):** $C\_{12} = \beta\_2 \ge 80377/125000 = 0.643016$* (previously $0.6277$, [GJ2020]) by Will Kirschenman, 27 Nov 2026: Lagrangian dual of the degree-$2$ constraints with $u\_x = \lambda r\_2(x)$ at $\lambda = 1113/2000$ (already $0.6303$ at $\lambda = 1/2$), reducing the boundary-free Poisson expectation to a five-piece 1D integral certified on $10{,}000$ cells by independent `python-flint` Arb and `mpmath.iv` verifiers ([proof, certificates, and checkers](https://github.com/willk30/optimization-certificates/tree/050834834ebc5da7ddb43a9ee3a8710278706793/c12a-lower)).
