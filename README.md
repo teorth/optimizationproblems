@@ -24,7 +24,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [3c](https://teorth.github.io/optimizationproblems/constants/3c.html) | 4-slope Kakeya-type sum-difference constant | 1.674894211307116 | 1.75 |
 | [3d](https://teorth.github.io/optimizationproblems/constants/3d.html) | Single-set sum-difference exponent | 2 | 2 |
 | [3e](https://teorth.github.io/optimizationproblems/constants/3e.html) | Unnormalized single-set sum-difference exponent | 1.27255802 | 1.33333 |
-| [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) | Cap set constant | 2.2203 | 2.756 |
+| [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) | Cap set constant | 2.2292 (2.2296*) | 2.756 |
 | [4b](https://teorth.github.io/optimizationproblems/constants/4b.html) | Furstenberg–Sárközy square-difference constant | 0.7580758 | $<1$ |
 | [5a](https://teorth.github.io/optimizationproblems/constants/5a.html) | Sidon set size constant | 0 | 0.94304 (0.9428095*) |
 | [5b](https://teorth.github.io/optimizationproblems/constants/5b.html) | Sidon set density inside (4,5) sets | 0.5294 | 0.5714 |
@@ -143,6 +143,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) **improved lower bound (unverified):** $C\_{4} \geq 2.2296357841$* (previously $2.2292$), by Alexander LaVerdi with AI assistance (Claude, Anthropic; OpenCode), 25 Nov 2026: Lu's two-colour construction with a new $372$-row synchronizer family, re-optimised head windows and walk length $L = 17$; [exact certificates, checkers and negative controls](https://github.com/alexanderlvdi/capset-lower-bound-/tree/aa3817c).
+- [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) **improved lower bound:** $C\_{4} \geq 2.229206468$ (previously $2.2203$), by ZeHua Lu, [arXiv:2611.30110](https://arxiv.org/abs/2611.30110), 23 Nov 2026: two-colour recursion with closed-walk synchronization.
 - [44](https://teorth.github.io/optimizationproblems/constants/44a.html) **improved upper bound (candidate, unrefereed):** $C\_{44} < 1.9916994577$* by [Ricardo Pinho](https://github.com/rpinho/math-certificates/tree/e46570da41325d4dd2850de81439dfa633cea95b/c44/small-degree-classification), 3 Nov 2026. Control-set caps, with $R\_4=22$, $R\_5\le50$, $R\_6\le107$, $R\_7\le227$, $R\_8\le474$, in Wellens's recurrence. Written and checked by AI agents under his direction; separately written exact checkers by the same agent, two AI reviews and no human referee.
 - [30](https://teorth.github.io/optimizationproblems/constants/30a.html) **candidate lower bound (unrefereed):** $C\_{30} \geq 521/50 = 10.42$*, conditional on unrefereed [Norton v3](https://arxiv.org/abs/2608.20292v3), following maximusrufus's [#313](https://github.com/teorth/optimizationproblems/pull/313); first-moment two-leaf bound with value-word lemma, built on BBEP and Norton (including v2 marginal equations). [AI-written packet under Ricardo Pinho's direction](https://github.com/rpinho/math-certificates/tree/4f0bbf8d13183432dffd8addfd53811e830916c5/c30/round1), 3 Nov 2026; two AI reviews, no human referee; Verification level: L0 (whole bound; finite parts L1-same-agent).
 - [17](https://teorth.github.io/optimizationproblems/constants/17a.html) **improved upper bound (unverified):** $C\_{17} \leq 3.6960839126$* by [E. Y. Wang et al.](https://arxiv.org/abs/2603.15617v2), v2, 10 Sep 2026. Appendix A.3 table entry; not checked here.
