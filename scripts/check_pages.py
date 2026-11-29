@@ -252,14 +252,15 @@ def page_damage(path, rel):
 
 
 STAR = re.compile(r"\\?\*")
-# a value is asterisked when the marker follows it through at most $, ^, \ and spaces:
-# "0.824120*", "$2.15622$^\*$", "(0.824120*)" -- but not "0.826280 (0.824120*)" for the first number
-TRAILING_STAR = re.compile(r"[\$\^\\\s]*\*")
+# a value is asterisked when the marker follows it through at most $, ^, \ and spaces,
+# optionally past an ellipsis: "0.824120*", "$2.15622$^\*$", "(0.824120*)",
+# "$3.6960839126\ldots$*" -- but not "0.826280 (0.824120*)" for the first number
+TRAILING_STAR = re.compile(r"(?:\\l?dots|\u2026)?[\$\^\\\s]*\*")
 
 
 def starred(text, at):
     """Is the value ending at index `at` marked with an asterisk?"""
-    return bool(TRAILING_STAR.match(text[at:at + 8]))
+    return bool(TRAILING_STAR.match(text[at:at + 14]))
 
 
 def bound_cells(text):
