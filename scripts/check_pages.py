@@ -27,6 +27,8 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       "\approx" written out as a carriage return or a bell)
   E6  a reference key defined twice under "## References" (a stale branch merged after the page moved on)
   E7  a table row repeated with the same reference and the same description (same cause)
+  E8  a "Recent progress" entry in the README repeated verbatim (same cause; one sat in the list
+      twice from September until it was spotted by sorting the section)
   W4  a bold bullet heading ("- **Name.**") repeated within one section (same cause)
   I1  constants/ page not linked from the README (often intentional while a number is assigned)
 
@@ -362,6 +364,32 @@ def certified_half_stale(cid, cells, page_text, where):
     return out
 
 
+def repeated_progress(lines):
+    """E8: an entry under "## Recent progress" that appears more than once, verbatim."""
+    out = []
+    start = None
+    for n, line in enumerate(lines):
+        if line.startswith("## Recent progress"):
+            start = n
+        elif start is not None and line.startswith("## "):
+            break
+    else:
+        n = len(lines)
+    if start is None:
+        return out
+    seen = {}
+    for ln in range(start + 1, n):
+        line = lines[ln].strip()
+        if not line.startswith("- "):
+            continue
+        if line in seen:
+            out.append(("E8", f"README.md:{ln + 1}",
+                        f"Recent progress entry repeats README.md:{seen[line]} verbatim"))
+        else:
+            seen[line] = ln + 1
+    return out
+
+
 def missing_from_readme(cid, cells, page_text, where):
     """W6: the page has a strictly better bound than the README cell records."""
     out = []
@@ -393,6 +421,7 @@ def main(root):
     const_dir = os.path.join(root, "constants")
     readme = open(readme_path, encoding="utf-8").read().splitlines()
     problems += conflict_markers(readme_path, "README.md")
+    problems += repeated_progress(readme)
     seen_id, seen_file, linked = {}, {}, set()
     for ln, line in enumerate(readme, 1):
         m = ROW.match(line)
