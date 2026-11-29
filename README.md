@@ -16,7 +16,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | ------ | ----------- | ---------------- | ---------------- |
 | [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon set autocorrelation constant | 1.31 (1.3113*) | 1.5027435 (1.502664613439360*) |
 | [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) | Erdős minimum overlap constant | 0.379005 | 0.38085856 |
-| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 |
+| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 (0.41076725*) |
 | [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) | Signed third autocorrelation constant | 1 (1.333333333441*) | 1.459989046905384 (1.451304858253017*) |
 | [2](https://teorth.github.io/optimizationproblems/constants/2a.html) | Crouzeix constant | 2 | 2 |
 | [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) | Gyarmati-Hennecart-Ruzsa sum-difference constant | 1.21418 | 1.31237331 |
@@ -147,6 +147,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) **improved upper bound (unverified):** $C\_{1c} \leq 1643069/4000000 = 0.41076725$* by Sonny ([Zenodo archive and verifiers](https://doi.org/10.5281/zenodo.24638365)), 28 Nov 2026 (previously $D\_0 = \frac{1}{2(1+\theta\_0)} = 0.410767488\dots$ by [BS2020] / [MR2020]; strict gain $\ge 2.381894 \times 10^{-7}$): nonlinear rank-1 spike–bulk dual on $\mathbb{T}\_{L\_0}$ with flat-top trapezoid concentration and a 7-leaf degree 24 positive-definite rational certificate (`11,887` bytes, SHA-256 `5eac508a10bbfb74…40ed02d1`), certified by both a zero-install pure Python 3 stdlib 160-bit interval verifier (`--exact-stdlib --skip-lean`, ~2 s) and 256-bit FLINT/Arb plus a standalone zero-Mathlib Lean 4.34.1 algebraic/rational core (prepared with AI assistance under the contributor's review).
 - [16](https://teorth.github.io/optimizationproblems/constants/16a.html) **improved lower bound (unverified):** $C\_{16} \geq 2.156225528$* (previously $2.1562247706$*), the conditional extremal of [BDZ2013] with no lattice cut-off, closed-form row sums in ball arithmetic, [certificate and checkers](https://github.com/Julsgaard/c16a-certificate/tree/1ee9ba32b4f5606d80b3b794956d72704defbe2b), prepared with Claude (Anthropic), 3 Nov 2026.
 - [64](https://teorth.github.io/optimizationproblems/constants/64a.html) **improved upper bound:** $C\_{64} \leq 0.6289663519\ldots$ by [X. Li and X. Yang](https://arxiv.org/abs/2308.14859), 28 Aug 2023.
 - [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) **improved lower bound (unrefereed):** $C\_{84a} \geq 1.0152$* by [M. T. M. Emmerich](https://arxiv.org/abs/2606.03419), 2 Jun 2026. Below the starred $1.04317$* entry.
