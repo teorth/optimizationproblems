@@ -83,7 +83,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.732*) |
 | [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | >0.5 | 0.686360751 |
 | [43](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | 0.8559 (0.860*) | 0.86602540378 |
-| [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 4.3576549226* |
+| [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.9916994577* |
 | [45](https://teorth.github.io/optimizationproblems/constants/45a.html) | Density of odd integers that are the sum of a prime and a power of two | 0.107648 | 0.490180063290061 |
 | [46](https://teorth.github.io/optimizationproblems/constants/46a.html) | Fourier restriction constant for the 2-sphere | 3 |  $\frac{22}{7}\approx 3.142857$  |
 | [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.68550999 | 3.879 |
@@ -143,6 +143,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [44](https://teorth.github.io/optimizationproblems/constants/44a.html) **improved upper bound (candidate, unrefereed):** $C\_{44} < 1.9916994577$* by [Ricardo Pinho](https://github.com/rpinho/math-certificates/tree/e46570da41325d4dd2850de81439dfa633cea95b/c44/small-degree-classification), 3 Nov 2026. Control-set caps, with $R\_4=22$, $R\_5\le50$, $R\_6\le107$, $R\_7\le227$, $R\_8\le474$, in Wellens's recurrence. Written and checked by AI agents under his direction; separately written exact checkers by the same agent, two AI reviews and no human referee.
 - [30](https://teorth.github.io/optimizationproblems/constants/30a.html) **candidate lower bound (unrefereed):** $C\_{30} \geq 521/50 = 10.42$*, conditional on unrefereed [Norton v3](https://arxiv.org/abs/2608.20292v3), following maximusrufus's [#313](https://github.com/teorth/optimizationproblems/pull/313); first-moment two-leaf bound with value-word lemma, built on BBEP and Norton (including v2 marginal equations). [AI-written packet under Ricardo Pinho's direction](https://github.com/rpinho/math-certificates/tree/4f0bbf8d13183432dffd8addfd53811e830916c5/c30/round1), 3 Nov 2026; two AI reviews, no human referee; Verification level: L0 (whole bound; finite parts L1-same-agent).
 - [17](https://teorth.github.io/optimizationproblems/constants/17a.html) **improved upper bound (unverified):** $C\_{17} \leq 3.6960839126$* by [E. Y. Wang et al.](https://arxiv.org/abs/2603.15617v2), v2, 10 Sep 2026. Appendix A.3 table entry; not checked here.
 - [30](https://teorth.github.io/optimizationproblems/constants/30a.html) **improved lower bound (unrefereed):** $C\_{30} \geq 10.412263$ by [C. C. Norton](https://arxiv.org/abs/2608.20292), 20 Aug 2026.
