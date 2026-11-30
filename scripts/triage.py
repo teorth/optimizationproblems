@@ -92,6 +92,28 @@ def plain(cell):
     return [float(x) for x in NUM.findall(cell)]
 
 
+HELD = re.compile(r"\*\*#(\d+)\*\*")
+
+
+def held_numbers(root):
+    """Pull requests the maintainer has parked, from MAINTENANCE.md.
+
+    A decision to hold something must outlive the pass that made it: GitHub
+    recomputes mergeability, so a branch held for a missing source can look
+    freshly mergeable a day later. Anything bold-referenced as **#N** in the
+    deferred queue is reported as HELD and never as MERGEABLE.
+    """
+    path = os.path.join(root, "MAINTENANCE.md")
+    if not os.path.exists(path):
+        return set()
+    text = open(path, encoding="utf-8").read()
+    i = text.find("## Deferred queue")
+    if i < 0:
+        return set()
+    j = text.find("\n## ", i + 4)
+    return {int(n) for n in HELD.findall(text[i:j if j > 0 else len(text)])}
+
+
 # ----------------------------------------------------------- superseded check
 
 def keys_added(base, ref, path):
@@ -173,6 +195,7 @@ def main(argv=None):
                    "--json", "number,title,author,createdAt,updatedAt,isDraft,"
                              "mergeable,files"]) or []
     cells = readme_cells(root)
+    held = held_numbers(root)
 
     # one bulk pass over recent comments, cheaper than per-PR calls
     replays, objections = collections.defaultdict(set), collections.defaultdict(set)
@@ -218,6 +241,8 @@ def main(argv=None):
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
                 any(v[0] == "landed" for v in verdict.values()):
             kind = "SUPERSEDED"
+        elif n in held:
+            kind = "HELD"
         elif p["isDraft"] or flags or any("CROSSES" in x for x in notes):
             kind = "HOLD"
         elif cluster > 1:
@@ -240,10 +265,10 @@ def main(argv=None):
         })
         sh(["git", "update-ref", "-d", "refs/heads/" + ref])
 
-    order = {"SUPERSEDED": 0, "MERGEABLE": 1, "CLUSTER": 2, "HOLD": 3}
+    order = {"SUPERSEDED": 0, "MERGEABLE": 1, "CLUSTER": 2, "HOLD": 3, "HELD": 4}
     out.sort(key=lambda r: (order[r["kind"]], r["number"]))
 
-    for kind in ("SUPERSEDED", "MERGEABLE", "CLUSTER", "HOLD"):
+    for kind in ("SUPERSEDED", "MERGEABLE", "CLUSTER", "HOLD", "HELD"):
         rows = [r for r in out if r["kind"] == kind]
         print("=" * 78)
         print("%s  (%d)" % (kind, len(rows)))
@@ -260,6 +285,8 @@ def main(argv=None):
                 print("        FLAGGED by: %s" % ", ".join(r["flagged_by"]))
             for x in r["claim_notes"]:
                 print("        claim: %s" % x)
+            if r["kind"] == "HELD":
+                print("        parked in MAINTENANCE.md; do not merge without reading it")
             if r["kind"] == "SUPERSEDED":
                 print("        keys already on: %s" % ", ".join(
                     k for k, v in r["landed"].items() if v == "landed"))
