@@ -1,0 +1,85 @@
+name: Maintenance report
+
+# Runs in GitHub's infrastructure: no local machine, no editor session, nothing
+# to keep open. It only reads and reports -- it never merges, closes or edits.
+#
+# 08:30 UTC is 00:30 US Pacific, the quiet window.
+
+on:
+  schedule:
+    - cron: "30 8 */2 * *"      # every second day, 00:30 Pacific
+  workflow_dispatch:            # and on demand from the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # triage.py needs history to find merge bases
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Consistency check
+        id: check
+        run: |
+          set +e
+          python scripts/check_pages.py | tee check.txt
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: Triage the open pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/triage.py --json triage.json | tee triage.txt
+
+      - name: Post or update the report issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="Maintenance report"
+          {
+            echo "Automated pass, $(date -u '+%Y-%m-%d %H:%M UTC'), commit \`$(git rev-parse --short HEAD)\`."
+            echo
+            echo "This run **reads only**. It does not merge, close or edit anything."
+            echo
+            echo '## Consistency check'
+            echo
+            echo '```'
+            tail -40 check.txt
+            echo '```'
+            echo
+            echo '## Pull request triage'
+            echo
+            echo 'SUPERSEDED: reference keys already on the page, so a consolidation carried it.'
+            echo 'MERGEABLE: alone on its page, no conflict, not a draft.'
+            echo 'CLUSTER: shares a page, so it needs one consolidated branch, not a merge.'
+            echo 'HOLD: draft, flagged in its thread, or a claim that fails a direction check.'
+            echo
+            echo '```'
+            cat triage.txt
+            echo '```'
+            echo
+            echo "See [MAINTENANCE.md](../blob/main/MAINTENANCE.md) for the standing decisions and the deferred queue."
+          } > body.md
+
+          NUM=$(gh issue list --state open --search "$TITLE in:title" \
+                  --json number,title \
+                  --jq "[.[] | select(.title == \"$TITLE\")] | first | .number // empty")
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file body.md
+            echo "commented on #$NUM"
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi
+
+      - name: Fail if the checker found an error
+        run: |
+          test "${{ steps.check.outputs.status }}" = "0" \
+            || { echo "check_pages.py reported an E-level problem"; exit 1; }
