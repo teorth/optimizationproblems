@@ -31,6 +31,9 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       twice from September until it was spotted by sorting the section)
   W4  a bold bullet heading ("- **Name.**") repeated within one section (same cause)
   I1  constants/ page not linked from the README (often intentional while a number is assigned)
+  I2  a README cell half that W1, W6 and W7 cannot check, because it is a closed form rather
+      than a plain decimal ("$1/\\binom{252}{6}$"). Not a defect: a note saying which cells
+      must be compared with the page by eye, since a stale one of these is invisible here
 
 W2 and W3 follow how kramdown actually parses the pages (GFM input, as on GitHub Pages). W2 was checked
 against every historical version of every page in this repository: it finds all 27 lines that ever rendered
@@ -342,6 +345,80 @@ def table_bests(text):
     return best
 
 
+FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
+RATIO = re.compile(r"(?<![\d.])(-?\d+)\s*/\s*(\d+)(?![\d.])")
+
+
+def cell_values(text):
+    """Every number a cell or row denotes: decimals and simple fractions.
+
+    Constant names are stripped first: "C_{20b}" must not contribute 20.
+    """
+    text = re.sub(r"C\\?_\{[^}]*\}", " ", text)
+    text = re.sub(r"C\\?_[0-9a-z]+", " ", text)
+    vals = set()
+    for a, b in FRAC.findall(text):
+        if int(b):
+            vals.add(round(int(a) / int(b), 9))
+    for a, b in RATIO.findall(text):
+        if int(b):
+            vals.add(round(int(a) / int(b), 9))
+    for t in NUM.findall(text):
+        vals.add(round(float(t), 9))
+    for t in re.findall(r"(?<![\d.])(-?\d+)(?![\d.])", text):
+        vals.add(round(float(t), 9))
+    return vals
+
+
+def unverifiable_cells(cid, cells, page_text, where):
+    """I2: a closed-form cell half whose table's newest row it does not mention.
+
+    W1, W6 and W7 all read plain decimals, so a cell written as a closed form is
+    invisible to them and can go stale unnoticed. Rather than name every such
+    cell, this reports only those where the latest row of the matching table
+    does not appear in the cell at all -- the signature of a cell left behind.
+    """
+    out = []
+    last = {}
+    section = None
+    for line in page_text.split("\n"):
+        st = line.strip()
+        low = st.lower()
+        if st.startswith("#"):
+            if "upper bound" in low:
+                section = "upper"
+            elif "lower bound" in low:
+                section = "lower"
+            else:
+                section = None
+            continue
+        if section is None or not st.startswith("|"):
+            continue
+        cl = [c.strip() for c in st.strip("|").split("|")]
+        if len(cl) < 2 or cl[0].lower() in ("bound", "") or set(cl[0]) <= set("- :"):
+            continue
+        last[section] = cl[0]
+
+    for which, cell in (("lower", cells[1]), ("upper", cells[2])):
+        txt = cell.strip()
+        if not txt or which not in last:
+            continue
+        bare = txt.replace("$", "").replace("*", "").replace(chr(92) + "*", "")
+        for tok in (chr(92) + "ge", chr(92) + "le", chr(92) + "approx", ">", "<", "="):
+            bare = bare.replace(tok, " ")
+        bare = bare.replace("(", " ").replace(")", " ").strip()
+        if bare and all(re.fullmatch(r"-?\d+(?:\.\d+)?", t) for t in bare.split()):
+            continue                      # a plain decimal: W1/W6/W7 have it
+        row = last[which]
+        rv, cv = cell_values(row), cell_values(txt)
+        if not rv or (rv & cv):
+            continue                      # the newest row's value is in the cell
+        out.append(("I2", where,
+                    f"[{cid}] the {which} cell is a closed form, so W1, W6 and W7 cannot "
+                    f"check it; compare by eye with the newest row, {row[:48]}"))
+    return out
+
+
 def certified_half_stale(cid, cells, page_text, where):
     """W7: the unmarked half of the cell must match the best unmarked row on the page."""
     out = []
@@ -446,6 +523,7 @@ def main(root):
             problems += marker_disagreements(cid, cells[1:3], page_text, where)
             problems += missing_from_readme(cid, cells, page_text, where)
             problems += certified_half_stale(cid, cells, page_text, where)
+            problems += unverifiable_cells(cid, cells, page_text, where)
             for cell in cells[1:3]:
                 for x in NUM.findall(cell):
                     if number_matches(x, page_nums):

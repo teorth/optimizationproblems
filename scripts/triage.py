@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+r"""Triage the open pull requests, and say which need a human.
+
+Written for a recurring maintenance pass. It makes no changes: it reads the
+repository and the GitHub API and prints a report, optionally as JSON.
+
+For every open pull request it works out:
+
+  * which constant pages it touches, and how many other open branches touch them
+    (a "cluster" cannot be merged one branch at a time -- see CONTRIBUTING's
+    section on submitting against a page that already has an open pull request);
+  * whether the reference keys it adds are *already* on those pages, which means
+    a consolidation has carried its content and the branch is superseded;
+  * whether anyone other than its author has posted a replay in its thread,
+    which is what CONTRIBUTING requires before an asterisk can come off;
+  * whether anyone has posted something that reads like an objection;
+  * the numeric claims in its title, checked against the page's current README
+    cell for direction (does it improve the half it targets?) and for crossing
+    (does it pass the bound on the other side?).
+
+Then it sorts them:
+
+  MERGEABLE   alone on its page, no conflict, not a draft -- mechanical
+  SUPERSEDED  its keys are already on the page; close it
+  CLUSTER     shares a page with other open branches; needs a consolidation
+  HOLD        draft, conflicting, flagged, or a claim that fails a check
+
+Usage:
+  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
+
+Requires `gh` on PATH and authenticated. Pure standard library otherwise.
+"""
+import argparse
+import collections
+import json
+import os
+import re
+import subprocess
+import sys
+
+REPO = "teorth/optimizationproblems"
+
+KEYDEF = re.compile(r'^\+\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
+ROW = re.compile(r"^\|\s*\[([^\]]+)\]\(([^)]*)\)\s*\|")
+NUM = re.compile(r"\d+\.\d+")
+
+REPLAY = re.compile(r"independent(ly)?\s+(exact\s+)?replay|second-party replay|replayed",
+                    re.I)
+OBJECT = re.compile(
+    r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
+    r"error in|bug in|incorrect|cannot reproduce|does not reproduce|retract|withdraw)\b",
+    re.I)
+
+
+def sh(args, check=False):
+    p = subprocess.run(args, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if check and p.returncode:
+        sys.stderr.write(p.stderr)
+    return p.stdout
+
+
+def gh_json(args):
+    out = sh(["gh"] + args)
+    try:
+        return json.loads(out) if out.strip() else None
+    except json.JSONDecodeError:
+        return None
+
+
+# ---------------------------------------------------------------- the README
+
+def readme_cells(root):
+    """{page-id: (lower_cell, upper_cell)} from the README table."""
+    cells = {}
+    path = os.path.join(root, "README.md")
+    for line in open(path, encoding="utf-8"):
+        m = ROW.match(line)
+        if not m:
+            continue
+        parts = line.split("|")
+        if len(parts) < 6:
+            continue
+        href = m.group(2)
+        page = href.rsplit("/", 1)[-1].replace(".html", "")
+        cells[page] = (parts[3].strip(), parts[4].strip())
+    return cells
+
+
+def plain(cell):
+    """The decimals in a cell, as floats, or [] when it is a closed form."""
+    return [float(x) for x in NUM.findall(cell)]
+
+
+# ----------------------------------------------------------- superseded check
+
+def keys_added(base, ref, path):
+    out = set()
+    for line in sh(["git", "diff", base, ref, "--", path]).split("\n"):
+        m = KEYDEF.match(line)
+        if m:
+            out.add(m.group(1) or m.group(2))
+    return out
+
+
+def landed(root, pages, base, ref):
+    """For each page: 'landed', 'pending', or 'no-keys'."""
+    verdict = {}
+    for path in pages:
+        keys = keys_added(base, ref, path)
+        full = os.path.join(root, path)
+        if not keys:
+            verdict[path] = ("no-keys", [])
+        elif not os.path.exists(full):
+            verdict[path] = ("page-absent", sorted(keys))
+        else:
+            cur = open(full, encoding="utf-8").read()
+            missing = sorted(k for k in keys if ("[%s]" % k) not in cur)
+            verdict[path] = ("landed" if not missing else "pending", missing)
+    return verdict
+
+
+# ------------------------------------------------------------- claim checking
+
+def claim_check(title, cells, pages):
+    """Compare decimals in the title against the page's current cell.
+
+    Returns a list of human-readable notes. Deliberately conservative: it only
+    speaks when it can read both the claim and the cell as plain decimals.
+    """
+    notes = []
+    vals = [float(x) for x in NUM.findall(title)]
+    if not vals or len(pages) != 1:
+        return notes
+    page = pages[0][len("constants/"):-len(".md")]
+    cell = cells.get(page) or cells.get(page.rstrip("ab cdef")) or None
+    if cell is None:
+        for k in cells:
+            if page.startswith(k) or k.startswith(page[:-1]):
+                cell = cells[k]
+                break
+    if cell is None:
+        return notes
+    lo, up = plain(cell[0]), plain(cell[1])
+    t = title.lower()
+    side = ("lower" if "lower" in t else "upper" if "upper" in t else None)
+    for v in vals:
+        if side == "upper" and up and v >= max(up):
+            notes.append("claimed upper %g is not below the cell's %g" % (v, max(up)))
+        if side == "lower" and lo and v <= min(lo):
+            notes.append("claimed lower %g is not above the cell's %g" % (v, min(lo)))
+        if side == "lower" and up and v > max(up):
+            notes.append("CROSSES: claimed lower %g exceeds the upper cell %g" % (v, max(up)))
+        if side == "upper" and lo and v < min(lo):
+            notes.append("CROSSES: claimed upper %g is below the lower cell %g" % (v, min(lo)))
+    return notes
+
+
+# ------------------------------------------------------------------- the pass
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--repo", default=REPO)
+    ap.add_argument("--no-comments", action="store_true",
+                    help="skip the comment scan (faster, loses replay signals)")
+    ap.add_argument("--root", default=os.path.join(os.path.dirname(
+        os.path.abspath(__file__)), ".."))
+    a = ap.parse_args(argv)
+    root = a.root
+
+    prs = gh_json(["pr", "list", "--repo", a.repo, "--state", "open", "--limit", "300",
+                   "--json", "number,title,author,createdAt,updatedAt,isDraft,"
+                             "mergeable,files"]) or []
+    cells = readme_cells(root)
+
+    # one bulk pass over recent comments, cheaper than per-PR calls
+    replays, objections = collections.defaultdict(set), collections.defaultdict(set)
+    if not a.no_comments:
+        for page in range(1, 9):
+            rows = gh_json(["api", "repos/%s/issues/comments"
+                            "?sort=created&direction=desc&per_page=100&page=%d"
+                            % (a.repo, page)]) or []
+            if not rows:
+                break
+            for c in rows:
+                try:
+                    n = int(c["issue_url"].rsplit("/", 1)[-1])
+                except (KeyError, ValueError):
+                    continue
+                body, who = c.get("body") or "", (c.get("user") or {}).get("login", "")
+                if REPLAY.search(body):
+                    replays[n].add(who)
+                if OBJECT.search(body):
+                    objections[n].add(who)
+
+    by_page = collections.defaultdict(list)
+    for p in prs:
+        p["_pages"] = sorted({f["path"] for f in p["files"]
+                              if f["path"].startswith("constants/")})
+        for g in p["_pages"]:
+            by_page[g].append(p["number"])
+
+    out = []
+    for p in prs:
+        n, ref = p["number"], "triage/pr%d" % p["number"]
+        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
+        base = sh(["git", "merge-base", "HEAD", ref]).strip()
+        verdict = landed(root, p["_pages"], base, ref) if base else {}
+
+        author = (p.get("author") or {}).get("login", "")
+        others = sorted(replays.get(n, set()) - {author})
+        flags = sorted(objections.get(n, set()) - {author})
+        notes = claim_check(p["title"], cells, p["_pages"])
+        cluster = max((len(by_page[g]) for g in p["_pages"]), default=1)
+
+        if p["_pages"] and verdict and all(
+                v[0] in ("landed", "no-keys") for v in verdict.values()) and \
+                any(v[0] == "landed" for v in verdict.values()):
+            kind = "SUPERSEDED"
+        elif p["isDraft"] or flags or any("CROSSES" in x for x in notes):
+            kind = "HOLD"
+        elif cluster > 1:
+            # a cluster member's conflict is expected and beside the point: the
+            # consolidation supersedes it, so do not report it as a separate hold
+            kind = "CLUSTER"
+        elif p["mergeable"] == "CONFLICTING":
+            kind = "HOLD"
+        else:
+            kind = "MERGEABLE"
+
+        out.append({
+            "number": n, "title": p["title"], "author": author,
+            "created": p["createdAt"][:10], "updated": p["updatedAt"][:10],
+            "pages": [g[len("constants/"):-len(".md")] for g in p["_pages"]],
+            "cluster": cluster, "draft": p["isDraft"],
+            "mergeable": p["mergeable"], "kind": kind,
+            "landed": {k[len("constants/"):-len(".md")]: v[0] for k, v in verdict.items()},
+            "replayed_by": others, "flagged_by": flags, "claim_notes": notes,
+        })
+        sh(["git", "update-ref", "-d", "refs/heads/" + ref])
+
+    order = {"SUPERSEDED": 0, "MERGEABLE": 1, "CLUSTER": 2, "HOLD": 3}
+    out.sort(key=lambda r: (order[r["kind"]], r["number"]))
+
+    for kind in ("SUPERSEDED", "MERGEABLE", "CLUSTER", "HOLD"):
+        rows = [r for r in out if r["kind"] == kind]
+        print("=" * 78)
+        print("%s  (%d)" % (kind, len(rows)))
+        print("=" * 78)
+        for r in rows:
+            print("  #%-4d %-16s %-12s %s" % (
+                r["number"], r["author"][:16], ",".join(r["pages"])[:12],
+                r["title"][:58]))
+            if r["cluster"] > 1:
+                print("        cluster of %d on %s" % (r["cluster"], ",".join(r["pages"])))
+            if r["replayed_by"]:
+                print("        replayed by: %s" % ", ".join(r["replayed_by"]))
+            if r["flagged_by"]:
+                print("        FLAGGED by: %s" % ", ".join(r["flagged_by"]))
+            for x in r["claim_notes"]:
+                print("        claim: %s" % x)
+            if r["kind"] == "SUPERSEDED":
+                print("        keys already on: %s" % ", ".join(
+                    k for k, v in r["landed"].items() if v == "landed"))
+        if not rows:
+            print("  (none)")
+
+    clusters = {g[len("constants/"):-len(".md")]: sorted(v)
+                for g, v in by_page.items() if len(v) > 1}
+    if clusters:
+        print()
+        print("=" * 78)
+        print("CLUSTERS  (%d)" % len(clusters))
+        print("=" * 78)
+        for g in sorted(clusters, key=lambda k: -len(clusters[k])):
+            print("  %-8s (%d): %s" % (g, len(clusters[g]),
+                                       " ".join("#%d" % x for x in clusters[g])))
+
+    if a.json:
+        json.dump({"prs": out, "clusters": clusters}, open(a.json, "w", encoding="utf-8"),
+                  indent=1)
+        print("\nwrote %s" % a.json)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
