@@ -40,7 +40,7 @@ import sys
 
 REPO = "teorth/optimizationproblems"
 
-KEYDEF = re.compile(r'^\+\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
+KEYDEF = re.compile(r'^([+-])\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
 ROW = re.compile(r"^\|\s*\[([^\]]+)\]\(([^)]*)\)\s*\|")
 NUM = re.compile(r"\d+\.\d+")
 
@@ -117,11 +117,16 @@ def held_numbers(root):
 # ----------------------------------------------------------- superseded check
 
 def keys_added(base, ref, path):
-    out = set()
+    # A reference entry that the branch merely edits shows up on both a '-'
+    # and a '+' line.  Only a key with no '-' line is new; counting edited
+    # entries as added made a branch that amends an existing reference (#479,
+    # which added a Palomar link to [Kir2026]) look already superseded.
+    plus, minus = set(), set()
     for line in sh(["git", "diff", base, ref, "--", path]).split("\n"):
         m = KEYDEF.match(line)
         if m:
-            out.add(m.group(1) or m.group(2))
+            (plus if m.group(1) == "+" else minus).add(m.group(2) or m.group(3))
+    out = plus - minus
     return out
 
 
