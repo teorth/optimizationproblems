@@ -81,7 +81,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [40a](https://teorth.github.io/optimizationproblems/constants/40a.html) | Lehmer’s Mahler measure constant | 1 | 1.176280... |
 | [40b](https://teorth.github.io/optimizationproblems/constants/40b.html) | Asymptotic Dobrowolski constant for Lehmer’s problem | $9/4$ | $\infty$ |
 | [41a](https://teorth.github.io/optimizationproblems/constants/41a.html) | Moving sofa constant | 2.2195 | 2.37 (2.2195*)|
-| [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.732*) |
+| [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.727*) |
 | [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | >0.5 (0.501*) | 0.686360751 (0.6863607438*) |
 | [43](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | 0.8559 (0.860*) | 0.86602540378 |
 | [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.9916994577* |
@@ -147,6 +147,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) **improved upper bound (unverified):** $C\_{41b} \le 1727/1000 = 1.727$* (previously $433/250 = 1.732$*, [Kir2026] by Will Kirschenman) by R. Pinho, 2 Dec 2026. A new complementary angle pair and horizontal ranges in Kirschenman's relaxation give a [certificate](https://github.com/rpinho/math-certificates/tree/ef20ed5c219ae9bc4511626b89e01aa122f3a0f5/c41b/upper-round1) with $2633672$ leaves. Prepared with AI assistance under Ricardo Pinho's direction.
 
 - [81](https://teorth.github.io/optimizationproblems/constants/81a.html) **improved upper bound (unverified):** $C\_{81} < 2.28105$* (previously $2.288513$, [PT2018]; $2.288490$ in the published version) by `@rexmhall09`, 30 Nov 2026. Platt--Trudgian's tail integral is bounded through $\pi\_2(t) - \pi\_2(x\_0)$, using the exact count up to $x\_0 = 4\cdot 10^{18}$, rather than through $\pi\_2(t)$. The Riesel--Vaughan sieve bound, which comes from the translation-invariant Montgomery--Vaughan large sieve, is then applied to the interval $(x\_0, t]$ only. All constants are unchanged from [PT2018], and the integral is evaluated in 40-digit interval arithmetic ([proof note and certificate](https://github.com/rexmhall09/brun-constant-upper-bound/tree/2e38deaa6631a4d5ac224a350be8c5e4b6892aec)). Prepared with AI assistance (Claude, Anthropic).
 - [89c](https://teorth.github.io/optimizationproblems/constants/89c.html) **asterisk removed**, 30 Nov 2026: the row $C\_{89c} \geq 0.000033123924116$ [Pin2026r3], replayed independently by [A. Canli](https://github.com/teorth/optimizationproblems/pull/308#issuecomment-6724784525) ([code](https://github.com/arhancanli/quantavane-replays/tree/32d083f4bcb3fb91441e27adceb50137dec2a334/c89c)), 8 Nov 2026, from the certificate and graph list with no code shared with the claimant. The flag-algebra averaging step from the finite inequality to the bound is written out in the packet, is outside the replay and is not machine-checked.
