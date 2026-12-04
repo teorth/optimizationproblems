@@ -88,9 +88,11 @@ rediscover them.
 | --- | --- |
 | **#381** (21a, two claimed proofs of GRH) | Held. Adds two `0*` rows whose reference keys are never defined, with three-word comments and an empty description. Asked for reference entries, a link to the Lean development and `#print axioms` output. Merge once those arrive. |
 | **#349** (17a, `[Gri26]`) | Awaiting the author. The row is the certified upper bound, and its justification may rest on Lemma 14 of GNNW v1, which v2 replaced while calling v1's numerics "incorrectly justified". If no reply: asterisk the row and return the cell to `3.7992027396`. |
-| **45a** (#281, #290, #382) | The last contested cluster. Three competing upper bounds; no volunteer. Needs one consolidated branch. |
 | **#304, #309, #390** | Invited as pull requests from issues; nothing to do until they arrive. |
-| Replay evidence in merged threads | Replays were posted on #85, #251 and #263 and sat unrecorded for months. Worth a sweep of closed threads for replays that were never written onto a page. |
+| Replay evidence in merged threads | Replays were posted on #85, #251 and #263 and sat unrecorded for months. @willk30 opened #482 to sweep closed threads for this. |
+| **#530**, **#531** (3b and 71a, marker removals) | Held for a second word. A first-time submitter asks to clear markers on two other contributors' rows, citing Lean proofs plus clean-room replays. Artifacts verified out of band: both repositories exist at their pinned commits and both Zenodo DOIs resolve with matching titles. The Lean was *not* checked and will not be run here. Asked the row authors (@AWF-Z, @jagritvats) to confirm; merge on their word or a maintainer signoff. #531 also reports a defect in [Vat2026] Remark 3.3 worth recording either way. Both need a rebase. |
+| **#521** (97a, new constant) | Held on numbering only. It claims 97a while 96a is contested between #508 and #535, so assigning 97a first risks the collision #273/#404 caused. Needs a maintainer to assign both. |
+| Rounding defects found 3 Dec | #516 (87a) prints upper `833.2436468` where rd(B) = 833.24364681203..., so it must round *up* to `833.2436469`; #525 (4a)'s README cell reads `2.22965`, rounded up from a lower bound of 2.2296496059, so it must truncate to `2.22964`. Both branches conflict with main; fix on the way in. |
 
 ## Recurring defects, in the order they are worth checking
 
