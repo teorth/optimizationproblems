@@ -60,12 +60,57 @@ def sh(args, check=False):
     return p.stdout
 
 
-def gh_json(args):
-    out = sh(["gh"] + args)
+def die(msg):
+    """Stop with a non-zero exit. Never report an empty queue we cannot see."""
+    sys.stderr.write("triage.py: %s\n" % msg)
+    sys.exit(2)
+
+
+def gh_api(path):
+    """One REST call. Fails loudly rather than yielding nothing.
+
+    REST, not `gh pr list --json`: the latter is GraphQL-backed and is refused
+    in some environments, where it used to leave every bucket silently empty.
+    """
+    p = subprocess.run(["gh", "api", path], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if p.returncode:
+        die("gh api %s failed (exit %d): %s"
+            % (path, p.returncode, (p.stderr or "").strip()[:300]))
     try:
-        return json.loads(out) if out.strip() else None
+        return json.loads(p.stdout)
     except json.JSONDecodeError:
-        return None
+        die("gh api %s returned unparseable output: %s"
+            % (path, (p.stdout or "").strip()[:200]))
+
+
+def gh_paged(path, cap=20):
+    """Every page of a REST collection."""
+    out, page = [], 1
+    joiner = "&" if "?" in path else "?"
+    while page <= cap:
+        rows = gh_api("%s%sper_page=100&page=%d" % (path, joiner, page))
+        if not isinstance(rows, list):
+            die("expected a list from %s" % path)
+        out.extend(rows)
+        if len(rows) < 100:
+            return out
+        page += 1
+    die("more than %d pages from %s" % (cap, path))
+
+
+def conflicts_with_head(ref):
+    """True when merging ref into HEAD conflicts. Decided locally.
+
+    GitHub computes `mergeable` lazily and reports null until it has, so a
+    branch can appear freshly mergeable from one pass to the next with nothing
+    about it changed. git merge-tree answers the same question deterministically
+    and without touching the working tree.
+    """
+    p = subprocess.run(["git", "merge-tree", "--write-tree", "HEAD", ref],
+                       capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode != 0
 
 
 # ---------------------------------------------------------------- the README
@@ -196,9 +241,14 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = a.root
 
-    prs = gh_json(["pr", "list", "--repo", a.repo, "--state", "open", "--limit", "300",
-                   "--json", "number,title,author,createdAt,updatedAt,isDraft,"
-                             "mergeable,files"]) or []
+    raw = gh_paged("repos/%s/pulls?state=open" % a.repo)
+    prs = [{"number": r["number"], "title": r.get("title") or "",
+            "author": {"login": (r.get("user") or {}).get("login", "")},
+            "createdAt": r.get("created_at") or "", "updatedAt": r.get("updated_at") or "",
+            "isDraft": bool(r.get("draft")), "mergeable": None, "files": None}
+           for r in raw]
+    if not prs:
+        print("no open pull requests")
     cells = readme_cells(root)
     held = held_numbers(root)
 
@@ -206,9 +256,9 @@ def main(argv=None):
     replays, objections = collections.defaultdict(set), collections.defaultdict(set)
     if not a.no_comments:
         for page in range(1, 9):
-            rows = gh_json(["api", "repos/%s/issues/comments"
-                            "?sort=created&direction=desc&per_page=100&page=%d"
-                            % (a.repo, page)]) or []
+            rows = gh_api("repos/%s/issues/comments"
+                          "?sort=created&direction=desc&per_page=100&page=%d"
+                          % (a.repo, page))
             if not rows:
                 break
             for c in rows:
@@ -224,17 +274,23 @@ def main(argv=None):
 
     by_page = collections.defaultdict(list)
     for p in prs:
-        p["_pages"] = sorted({f["path"] for f in p["files"]
-                              if f["path"].startswith("constants/")})
+        n, ref = p["number"], "triage/pr%d" % p["number"]
+        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
+        p["_ref"] = ref
+        p["_base"] = sh(["git", "merge-base", "HEAD", ref]).strip()
+        if not p["_base"]:
+            die("no merge base for #%d; the branch fetch is failing" % n)
+        p["_pages"] = sorted(f for f in sh(
+            ["git", "diff", "--name-only", p["_base"], ref]).split()
+            if f.startswith("constants/"))
+        p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
         for g in p["_pages"]:
-            by_page[g].append(p["number"])
+            by_page[g].append(n)
 
     out = []
     for p in prs:
-        n, ref = p["number"], "triage/pr%d" % p["number"]
-        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
-        base = sh(["git", "merge-base", "HEAD", ref]).strip()
-        verdict = landed(root, p["_pages"], base, ref) if base else {}
+        n, ref, base = p["number"], p["_ref"], p["_base"]
+        verdict = landed(root, p["_pages"], base, ref)
 
         author = (p.get("author") or {}).get("login", "")
         others = sorted(replays.get(n, set()) - {author})
