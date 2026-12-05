@@ -249,6 +249,28 @@ def test_w7_and_w9():
     assert [item[1] for item in w9] == [f"constants/ex.md:{ln}" for ln in (7, 9, 11, 13, 15, 17, 19)]
 
 
+def test_w10_label_letters():
+    ids = ["21a", "21b", "21c", "86a"]
+    # a bare label on a number that has siblings
+    bad = ["| [21](https://x/constants/21a.html) | de Bruijn | 0 | 0.2 |"]
+    got = check_pages.label_letters(bad, ids)
+    assert len(got) == 1 and got[0][0] == "W10", got
+    assert "write [21a]" in got[0][2], got
+    # the same row labelled correctly
+    ok = ["| [21a](https://x/constants/21a.html) | de Bruijn | 0 | 0.2 |"]
+    assert check_pages.label_letters(ok, ids) == [], check_pages.label_letters(ok, ids)
+    # a lettered label on a number with only one variant
+    bad2 = ["| [86a](https://x/constants/86a.html) | Schur | 1 | 2 |"]
+    got2 = check_pages.label_letters(bad2, ids)
+    assert len(got2) == 1 and "write [86]" in got2[0][2], got2
+    # the singleton labelled bare
+    ok2 = ["| [86](https://x/constants/86a.html) | Schur | 1 | 2 |"]
+    assert check_pages.label_letters(ok2, ids) == []
+    # Recent progress entries are checked too
+    prog = ["- [21](https://x/constants/21a.html) **asterisk removed**, 5 Dec 2026: ..."]
+    assert len(check_pages.label_letters(prog, ids)) == 1
+
+
 if __name__ == "__main__":
     test_opposite_signs_do_not_match()
     test_readme_sign_error_is_reported()
@@ -257,4 +279,5 @@ if __name__ == "__main__":
     test_w8_certified_cell_unbacked()
     test_w6_hybrid_and_closed_form()
     test_w7_and_w9()
+    test_w10_label_letters()
     print("ok")
