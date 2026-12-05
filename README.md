@@ -143,7 +143,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
 | [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.30272004* | 0.303490059061597222* |
 | [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | 1.5782147437 (1.570479158429*) |
-| [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 19/14 |
+| [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 13/10 |
 | [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.3385*) |
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 463/600 | 0.851127036596 (0.851051124384193*) |
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 3/2 (1.51206*) | 2 |
@@ -488,6 +488,7 @@ Bounds for which the level of available verification is currently at minimal lev
 - [3c](https://teorth.github.io/optimizationproblems/constants/3c.html) **improved lower bound:** $C_{3c} \geq 1.67471$ by T. Astor (paper coming soon).
 - [63](https://teorth.github.io/optimizationproblems/constants/63a.html) **improved upper bound:** $C\_{63} \leq 0.3144831759741\ldots$ by [X. Li and X. Yang](https://arxiv.org/abs/2308.14859), 28 Aug 2023.
 - [38](https://teorth.github.io/optimizationproblems/constants/38a.html) **improved upper bound:** $C\_{38} \leq 2.662343$ by [O. Couronné](https://arxiv.org/abs/2211.16146), 29 Nov 2022.
+- [95](https://teorth.github.io/optimizationproblems/constants/95a.html) **improved upper bound:** $C\_{95} \leq 13/10$ by [K. Däubel](https://arxiv.org/abs/1904.02119), 3 Apr 2019 (SIAM J. Discrete Math. 36 (2022)), previously recorded here as $19/14$ [S2016].
 
 ## Maintainers
 
