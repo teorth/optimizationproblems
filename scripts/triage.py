@@ -48,6 +48,7 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = "teorth/optimizationproblems"
+OWNER = REPO.split("/")[0]
 
 KEYDEF = re.compile(r'^([+-])\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
 ROW = re.compile(r"^\|\s*\[([^\]]+)\]\(([^)]*)\)\s*\|")
@@ -126,6 +127,34 @@ def gh_paged(path, cap=20):
             return out
         page += 1
     die("more than %d pages from %s" % (cap, path))
+
+
+def contests_a_cell(base, ref, files):
+    """True when a branch could actually collide with another on the same page.
+
+    The cluster rule exists for exactly one failure mode: two branches asserting
+    different values for a shared README cell, so that whichever lands second
+    reasserts its own and silently reverts the first. A branch that adds no
+    bound-table row, defines no reference key, and does not touch README.md
+    cannot cause that, however many other branches touch the same page.
+
+    #523 was such a branch -- two prose bullets under "Additional comments" --
+    and it sat in CLUSTER behind a held branch for three days, waiting for a
+    consolidation that would have had nothing to consolidate. Sharing a page is
+    not the thing that makes a merge unsafe; contesting a cell is.
+    """
+    if "README.md" in files:
+        return True
+    diff = sh(["git", "diff", "--unified=0", base, ref, "--"] + [
+        f for f in files if f.startswith("constants/")])
+    for line in diff.split("\n"):
+        if line[:3] in ("+++", "---") or not line or line[0] not in "+-":
+            continue
+        if line[1:].lstrip().startswith("|"):
+            return True            # a bound-table row
+        if KEYDEF.match(line):
+            return True            # a reference key definition
+    return False
 
 
 def conflicts_with_head(ref):
@@ -297,7 +326,14 @@ def main(argv=None):
                 except (KeyError, ValueError):
                     continue
                 body, who = c.get("body") or "", (c.get("user") or {}).get("login", "")
-                if REPLAY.search(body) and not REPLAY_ASK.search(body):
+                # The maintainer is never counted as a third-party replayer. A
+                # maintainer signoff is one of the four grounds in its own right
+                # and is recorded deliberately, never inferred from prose -- and
+                # the maintainer writes about replays constantly, so every such
+                # comment would otherwise show up as evidence of one.
+                if who == OWNER:
+                    pass
+                elif REPLAY.search(body) and not REPLAY_ASK.search(body):
                     replays[n].add(who)
                 if OBJECT.search(body):
                     objections[n].add(who)
@@ -314,12 +350,13 @@ def main(argv=None):
         p["_base"] = sh(["git", "merge-base", "HEAD", ref]).strip()
         if not p["_base"]:
             die("no merge base for #%d; the branch fetch is failing" % n)
-        p["_pages"] = sorted(f for f in sh(
-            ["git", "diff", "--name-only", p["_base"], ref]).split()
-            if f.startswith("constants/"))
+        p["_files"] = sh(["git", "diff", "--name-only", p["_base"], ref]).split()
+        p["_pages"] = sorted(f for f in p["_files"] if f.startswith("constants/"))
         p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
-        for g in p["_pages"]:
-            by_page[g].append(n)
+        p["_contests"] = contests_a_cell(p["_base"], ref, p["_files"])
+        if p["_contests"]:
+            for g in p["_pages"]:
+                by_page[g].append(n)
 
     out = []
     for p in prs:
@@ -330,7 +367,18 @@ def main(argv=None):
         others = sorted(replays.get(n, set()) - {author})
         flags = sorted(objections.get(n, set()) - {author})
         notes = claim_check(p["title"], cells, p["_pages"])
-        cluster = max((len(by_page[g]) for g in p["_pages"]), default=1)
+        if p["_contests"]:
+            cluster = max((len(by_page[g]) for g in p["_pages"]), default=1)
+        else:
+            cluster = 1
+            others_here = sorted(set(sum((by_page[g] for g in p["_pages"]), [])))
+            if others_here:
+                notes = notes + [
+                    "shares %s with %s, but adds no bound row, no reference key "
+                    "and no README change, so it cannot contest a cell"
+                    % (",".join(g[len("constants/"):-len(".md")]
+                                for g in p["_pages"]),
+                       " ".join("#%d" % x for x in others_here))]
 
         if p["_pages"] and verdict and all(
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
