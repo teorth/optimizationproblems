@@ -38,6 +38,15 @@ import re
 import subprocess
 import sys
 
+# Pull request titles carry mathematics -- superscripts, dashes, accented names.
+# On a cp1252 console, printing one raised UnicodeEncodeError and the report
+# died part-way through a bucket, so the buckets after it were never seen. A
+# triage tool that shows less than the whole queue is the defect it exists to
+# prevent, so encoding trouble degrades to a replacement character instead.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 REPO = "teorth/optimizationproblems"
 
 KEYDEF = re.compile(r'^([+-])\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
@@ -46,6 +55,18 @@ NUM = re.compile(r"\d+\.\d+")
 
 REPLAY = re.compile(r"independent(ly)?\s+(exact\s+)?replay|second-party replay|replayed",
                     re.I)
+
+# A comment that *asks* for a replay matches REPLAY just as well as one that
+# reports a replay, and the maintainer's own request to a row's author is the
+# commonest such comment here. Reported as "replayed by: teorth" it read as an
+# independent replay plus a maintainer signoff -- both grounds CONTRIBUTING
+# accepts for clearing an asterisk -- assembled out of a question about whether
+# to clear one. A regex over prose cannot tell that a replay happened; at most
+# it can point at a thread worth reading, and the output must not promise more.
+REPLAY_ASK = re.compile(
+    r"\b(could you|can you|would you|please confirm|holding until|awaiting|"
+    r"asked|requesting|has anyone|did anyone|signs? off|confirm whether|"
+    r"i did not verify|will not run|not verif)\b", re.I)
 OBJECT = re.compile(
     r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
     r"error in|bug in|incorrect|cannot reproduce|does not reproduce|retract|withdraw)\b",
@@ -267,7 +288,7 @@ def main(argv=None):
                 except (KeyError, ValueError):
                     continue
                 body, who = c.get("body") or "", (c.get("user") or {}).get("login", "")
-                if REPLAY.search(body):
+                if REPLAY.search(body) and not REPLAY_ASK.search(body):
                     replays[n].add(who)
                 if OBJECT.search(body):
                     objections[n].add(who)
@@ -322,7 +343,7 @@ def main(argv=None):
             "cluster": cluster, "draft": p["isDraft"],
             "mergeable": p["mergeable"], "kind": kind,
             "landed": {k[len("constants/"):-len(".md")]: v[0] for k, v in verdict.items()},
-            "replayed_by": others, "flagged_by": flags, "claim_notes": notes,
+            "replay_mentioned_by": others, "flagged_by": flags, "claim_notes": notes,
         })
         sh(["git", "update-ref", "-d", "refs/heads/" + ref])
 
@@ -340,8 +361,11 @@ def main(argv=None):
                 r["title"][:58]))
             if r["cluster"] > 1:
                 print("        cluster of %d on %s" % (r["cluster"], ",".join(r["pages"])))
-            if r["replayed_by"]:
-                print("        replayed by: %s" % ", ".join(r["replayed_by"]))
+            if r["replay_mentioned_by"]:
+                print("        a comment mentions a replay: %s"
+                      % ", ".join(r["replay_mentioned_by"]))
+                print("        ^ NOT evidence of one. Read the thread before "
+                      "acting on it.")
             if r["flagged_by"]:
                 print("        FLAGGED by: %s" % ", ".join(r["flagged_by"]))
             for x in r["claim_notes"]:
