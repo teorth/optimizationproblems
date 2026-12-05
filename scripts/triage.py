@@ -380,12 +380,19 @@ def main(argv=None):
                                 for g in p["_pages"]),
                        " ".join("#%d" % x for x in others_here))]
 
-        if p["_pages"] and verdict and all(
+        # HELD outranks SUPERSEDED. A park is an explicit maintainer decision, and
+        # "its reference keys are already on the page" must not override it. When a
+        # pass records a parked branch's evidence without granting its request --
+        # as happened to #531, whose [WM2026] key was landed while the marker removal
+        # it asked for stayed parked -- the keys land and the decision does not.
+        # Reported the other way round, the next pass is told to close a branch the
+        # maintainer deliberately left open.
+        if n in held:
+            kind = "HELD"
+        elif p["_pages"] and verdict and all(
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
                 any(v[0] == "landed" for v in verdict.values()):
             kind = "SUPERSEDED"
-        elif n in held:
-            kind = "HELD"
         elif p["isDraft"] or flags or any("CROSSES" in x for x in notes):
             kind = "HOLD"
         elif cluster > 1:
