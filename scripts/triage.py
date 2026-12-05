@@ -67,6 +67,14 @@ REPLAY_ASK = re.compile(
     r"\b(could you|can you|would you|please confirm|holding until|awaiting|"
     r"asked|requesting|has anyone|did anyone|signs? off|confirm whether|"
     r"i did not verify|will not run|not verif)\b", re.I)
+# A consolidation request already sitting in a thread. The recurring pass is
+# told to ask each cluster for one consolidated branch, and with nothing to
+# tell it the request had already been made it would re-post every 48 hours --
+# twenty contributor-facing comments a pass, indefinitely. So the fact is
+# computed here rather than judged from prose: the pass asks only where no
+# request is recorded, or where the cluster has grown since one was.
+ASKED = re.compile(r"issue #453|one consolidated branch|#453", re.I)
+
 OBJECT = re.compile(
     r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
     r"error in|bug in|incorrect|cannot reproduce|does not reproduce|retract|withdraw)\b",
@@ -275,6 +283,7 @@ def main(argv=None):
 
     # one bulk pass over recent comments, cheaper than per-PR calls
     replays, objections = collections.defaultdict(set), collections.defaultdict(set)
+    asked = {}
     if not a.no_comments:
         for page in range(1, 9):
             rows = gh_api("repos/%s/issues/comments"
@@ -292,6 +301,10 @@ def main(argv=None):
                     replays[n].add(who)
                 if OBJECT.search(body):
                     objections[n].add(who)
+                if ASKED.search(body):
+                    when = (c.get("created_at") or "")[:10]
+                    if n not in asked or when > asked[n][0]:
+                        asked[n] = (when, who)
 
     by_page = collections.defaultdict(list)
     for p in prs:
@@ -386,11 +399,23 @@ def main(argv=None):
         print("CLUSTERS  (%d)" % len(clusters))
         print("=" * 78)
         for g in sorted(clusters, key=lambda k: -len(clusters[k])):
-            print("  %-8s (%d): %s" % (g, len(clusters[g]),
-                                       " ".join("#%d" % x for x in clusters[g])))
+            mem = clusters[g]
+            print("  %-8s (%d): %s" % (g, len(mem),
+                                       " ".join("#%d" % x for x in mem)))
+            have = sorted((asked[x][0], x) for x in mem if x in asked)
+            missing = [x for x in mem if x not in asked]
+            if have:
+                print("           consolidation requested: %s" % ", ".join(
+                    "#%d on %s" % (x, d) for d, x in have))
+            if missing and have:
+                print("           NOT yet asked: %s  <- ask only these"
+                      % " ".join("#%d" % x for x in missing))
+            elif not have:
+                print("           no consolidation request yet  <- ask once")
 
     if a.json:
-        json.dump({"prs": out, "clusters": clusters}, open(a.json, "w", encoding="utf-8"),
+        json.dump({"prs": out, "clusters": clusters,
+                   "consolidation_requested": {str(k): v for k, v in asked.items()}}, open(a.json, "w", encoding="utf-8"),
                   indent=1)
         print("\nwrote %s" % a.json)
     return 0
