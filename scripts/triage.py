@@ -252,14 +252,45 @@ def landed(root, pages, base, ref):
 
 # ------------------------------------------------------------- claim checking
 
-def claim_check(title, cells, pages):
+def added_bound_values(base, ref, pages):
+    """The decimals in the Bound cell of every bound row this branch adds.
+
+    The direction check used to read the title, which is prose and may name any
+    quantity at all. #548 was titled
+
+        93a: improved lower bound A_+(1) > 0.5503 (C_93 > 0.30283009*)
+
+    and the check compared 0.5503 -- which is A_+(1), not the constant -- against
+    the C_93 cell, and reported CROSSES on a row that crosses nothing: the page
+    defines C_93 = A_+(1)^2, and 0.5503^2 = 0.30283009 sits correctly between the
+    cell's two halves. Reading the Bound cell of the rows actually added gets the
+    claim about the constant instead of whatever the title happens to mention.
+
+    Returns an empty list when no bound row is added, in which case the caller says
+    nothing: silence is the right failure here, not a guess.
+    """
+    out = []
+    for page in pages:
+        diff = sh(["git", "diff", base, ref, "--", page])
+        for line in diff.split("\n"):
+            if not line.startswith("+|") or line.startswith("+++"):
+                continue
+            cells = line[1:].split("|")
+            if len(cells) < 3:
+                continue
+            bound = cells[1]
+            if bound.strip().lower() in ("bound", "") or set(bound.strip()) <= set("- :"):
+                continue
+            out.extend(float(x) for x in NUM.findall(bound))
+    return out
+
+def claim_check(title, cells, pages, vals):
     """Compare decimals in the title against the page's current cell.
 
     Returns a list of human-readable notes. Deliberately conservative: it only
     speaks when it can read both the claim and the cell as plain decimals.
     """
     notes = []
-    vals = [float(x) for x in NUM.findall(title)]
     if not vals or len(pages) != 1:
         return notes
     page = pages[0][len("constants/"):-len(".md")]
@@ -366,7 +397,8 @@ def main(argv=None):
         author = (p.get("author") or {}).get("login", "")
         others = sorted(replays.get(n, set()) - {author})
         flags = sorted(objections.get(n, set()) - {author})
-        notes = claim_check(p["title"], cells, p["_pages"])
+        notes = claim_check(p["title"], cells, p["_pages"],
+                            added_bound_values(base, ref, p["_pages"]))
         if p["_contests"]:
             cluster = max((len(by_page[g]) for g in p["_pages"]), default=1)
         else:
