@@ -140,6 +140,7 @@ rediscover them.
    pointer to read the thread, never as a finding.
 8. **A marker that contradicts its own row.** The reverse of #482's quarry, and nothing looks for it: a row that *records* an independent replay but keeps its asterisk, or whose prose still says \"not yet independently replayed\" after the marker came off. Three such rows sat on 86a ([Pat2026], [Pat2026b], and [Kos2026]'s stale sentence). An asterisk that survives its own disproof costs as much trust as one wrongly removed. Worth a checker rule; until then, read the row's prose whenever touching its marker.
 9. **A README cell stronger than any unasterisked row** (`W8`), **and a cell weaker than one** (`W6`/`W7`). Both are now checked, by the parser merged in #555, which reads fractions, closed forms and `< x` rows rather than only bare decimals. The attempt reverted on 4 Dec failed for want of exactly that parser. On its first run `W6`/`W7` found 64a recording `0` where the page carried Hardy's `1/2` from 1916.
+10. **A README label that has lost step with its family** (`W10`). A number is written bare while it has one variant -- `[86]` -- and in full once it has several -- `[1b]`, `[89c]`. The label becomes wrong on the day a sibling is added, which is precisely when nobody revisits it: 17 and 21 were both labelled before they had siblings. Checked now, in both directions, over the table and the progress list.
 
 ## Cadence, and what the unattended pass may not do
 
