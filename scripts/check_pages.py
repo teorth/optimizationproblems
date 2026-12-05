@@ -216,18 +216,54 @@ REFKEY = re.compile(r"^- \[([^\]]+)\]")
 BULLET = re.compile(r"^- \*\*([^*]+)\*\*")
 
 
+def control_damage(path, rel):
+    """E5: characters that should never appear in the source, on any page.
+
+    Three classes, each the residue of a script rather than of anything a
+    contributor typed:
+
+      * a C0 control inside a line, left by a backslash escape written with
+        one backslash too few, so that an intended rvert macro collapses into
+        a carriage return followed by "vert";
+      * a C1 control (U+0080-U+009F), which no text here legitimately
+        contains, and which appears when UTF-8 bytes are decoded as Latin-1:
+        an en dash arrives as U+00E2 U+0080 U+0093;
+      * U+FFFD, meaning a decode has already lost the original byte.
+
+    Read without newline translation, since universal newlines would split a
+    stray carriage return into two lines and hide it.
+
+    All three were introduced here by maintenance scripts, passed every other
+    check, and would have rendered as visible mojibake on the site. README.md
+    was not scanned for any of them until now, which is where they landed.
+    """
+    out = []
+    raw = open(path, encoding="utf-8", newline="").read()
+    for ln, line in enumerate(raw.split("\n"), 1):
+        body = line[:-1] if line.endswith("\r") else line
+        for c in body:
+            o = ord(c)
+            if o < 0x20 and c != "\t":
+                why = "a backslash escape with one backslash too few?"
+            elif 0x80 <= o <= 0x9F:
+                why = "UTF-8 bytes decoded as Latin-1?"
+            elif o == 0xFFFD:
+                why = "a decode has already lost the original byte"
+            else:
+                continue
+            out.append(("E5", f"{rel}:{ln}",
+                        f"character U+{o:04X} inside the line ({why})"))
+            break
+    return out
+
+
 def page_damage(path, rel):
     """Damage a merge or a script can leave in a page: a control character inside a line (read without newline
     translation, since universal newlines would split a stray carriage return into two lines), a reference key
     defined twice under "## References", a table row repeated with the same reference and description, and a
     bold bullet heading repeated within one section."""
-    out = []
+    out = control_damage(path, rel)
     raw = open(path, encoding="utf-8", newline="").read()
-    for ln, line in enumerate(raw.split("\n"), 1):
-        body = line[:-1] if line.endswith("\r") else line
-        bad = [c for c in body if ord(c) < 0x20 and c != "\t"]
-        if bad:
-            out.append(("E5", f"{rel}:{ln}", f"control character U+{ord(bad[0]):04X} inside the line (a mangled escape such as \\r or \\a?)"))
     section, refs, rows, bullets = "", {}, {}, {}
     for ln, line in enumerate(raw.replace("\r\n", "\n").split("\n"), 1):
         st = line.strip()
@@ -498,6 +534,7 @@ def main(root):
     const_dir = os.path.join(root, "constants")
     readme = open(readme_path, encoding="utf-8").read().splitlines()
     problems += conflict_markers(readme_path, "README.md")
+    problems += control_damage(readme_path, "README.md")
     problems += repeated_progress(readme)
     seen_id, seen_file, linked = {}, {}, set()
     for ln, line in enumerate(readme, 1):
