@@ -141,6 +141,31 @@ rediscover them.
 8. **A marker that contradicts its own row.** The reverse of #482's quarry, and nothing looks for it: a row that *records* an independent replay but keeps its asterisk, or whose prose still says \"not yet independently replayed\" after the marker came off. Three such rows sat on 86a ([Pat2026], [Pat2026b], and [Kos2026]'s stale sentence). An asterisk that survives its own disproof costs as much trust as one wrongly removed. Worth a checker rule; until then, read the row's prose whenever touching its marker.
 9. **A README cell stronger than any unasterisked row.** `W7` catches a cell *weaker* than the page, which is stale but honest. Nothing catches the opposite, which overstates what has been verified: 17a's certified upper cell read `3.7919936995` while the only row reaching it was under challenge, and the checker was silent for a month. A check was attempted on 5 Dec and **reverted**: `table_bests` reads only bare-decimal bound cells, so on most pages its \"best unasterisked\" is merely the best it could parse, and the check reported 20 cells including 89b and 94, whose markers had been cleared that day on rows written as fractions. Doing it properly needs a bound-cell parser that understands fractions, closed forms and `< x` rows -- the same gap behind `W6`/`W7`/`I2`. Until then, check by eye whenever a marker is added to a row the cell depends on.
 
+## Cadence, and what the unattended pass may not do
+
+Both scheduled jobs run **daily** from 5 December 2026: the read-only Actions
+report at 08:30 UTC and the cloud pass that can write at 08:45. They were every
+second day until submissions roughly tripled -- 4.7 pull requests a day over
+20-26 November, 14.4 a day over 29 November to 5 December -- which made a
+48-hour cycle about 29 branches per pass.
+
+Three limits are now written into the cloud pass’s own instructions, each
+because something happened:
+
+* **It cannot reach `data.palomar-registry.org`, `zenodo.org` or contributors’
+  repositories.** So it may not clear a marker, or accept an unasterisked row,
+  on evidence of that kind. It checks everything else and lists what it could
+  not check under **Needs an out-of-band check** in the report. A local pass
+  clears that list in a batch: three such entries on 5 December took one API
+  call each. A long list is useful, not a failure.
+* **It may not merge anything under `scripts/`.** Those files are the gate that
+  validates every other change, so a contributor-authored change to them is
+  escalated however good it looks. #555 is the case that set this.
+* **It may not override a triage bucket on its own arithmetic.** On #548 it
+  worked out that a `CROSSES` flag was spurious, was right, and still declined
+  to act -- which is the outcome the threat model wants. It also now knows that
+  an impossible-looking bucket usually means its checkout is behind `main`,
+  which is the mistake a local pass made the same day.
 ## Running this unattended: the threat model
 
 Anyone may open a pull request here, and an automated pass reads attacker-chosen
