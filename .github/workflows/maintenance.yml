@@ -7,7 +7,10 @@ name: Maintenance report
 
 on:
   schedule:
-    - cron: "30 8 */2 * *"      # every second day, 00:30 Pacific
+    - cron: "30 8 * * *"        # daily, 00:30 Pacific. Was every second day until
+                                # 5 Dec 2026, when submissions reached about 14 a day
+                                # (4.7 a day two weeks earlier) and a 48-hour cycle
+                                # meant roughly 29 pull requests per pass.
   workflow_dispatch:            # and on demand from the Actions tab
 
 permissions:
