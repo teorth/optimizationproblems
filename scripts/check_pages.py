@@ -11,11 +11,16 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       The sign is part of the value. Rounding in the last digit is allowed, and numbers given only
       as fractions or closed forms are skipped.
   W6  a constant page records a strictly better bound than the README shows, so a new row
-      landed on the page without its index cell. Rows whose comment marks them conditional
-      are skipped: the README deliberately carries the unconditional value (see 81a)
+      landed on the page without its index cell. Conditional and withdrawn rows are
+      skipped: the README deliberately carries the unconditional value (see 81a)
   W7  the unasterisked half of a README bound cell is worse than the best unasterisked row on
       the page, so a branch older than an asterisk change has reverted it. W6 does not see
       this: the best bound is still shown, in the asterisked half
+  W8  the unasterisked (certified) half of a README bound cell is stronger than every
+      unasterisked row on the page (or the table has no unasterisked row), so an asterisked
+      or withdrawn row is being presented as certified (MAINTENANCE defect #9)
+  W9  a bound-table row lacks an asterisk even though its comment still states it is
+      unverified or not independently replayed (MAINTENANCE defect #8)
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -47,7 +52,7 @@ import os
 import re
 import sys
 import unicodedata
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 
 
@@ -338,51 +343,297 @@ def marker_disagreements(cid, cells, page_text, where):
     return out
 
 
-CONDITIONAL = re.compile(
-    r"conditional|assuming|under (?:the )?(?:G?RH|generali[sz]ed)|hypothesi|conjectur|unproven",
+# Genuine conditional/withdrawn qualifiers used for filtering bound tables, so words
+# like "unconditional", "conditional-copy", "conditional extremal", or
+# "zero external hypotheses" do not exclude real certified bounds.
+EXCLUDED_ROW = re.compile(
+    r"(?<!un)\bconditional\s+(?:on|upon)\b"
+    r"|\b(?:G?RH|ERH)-conditional\b"
+    r"|(?<!optimal )(?<!not )(?<!never )\bassum(?:e[sd]?|ing)\s+(?:the\s+)?(?:G?RH|ERH|generali[sz]ed\s+Riemann|Riemann|Schanuel|ABC|conjectur|hypothes|unproven)"
+    r"|\bunder\s+(?:the\s+)?(?:G?RH|ERH|generali[sz]ed\s+Riemann|Riemann\s+hypothes|unproven|an\s+extra\s+hypothes)"
+    r"|\bdepends?\s+on\s+(?:the\s+)?(?:G?RH|ERH|generali[sz]ed\s+Riemann|Riemann|unproven|conjectur)",
+    re.I)
+_WITHDRAWN_ROW = re.compile(r"\bwithdrawn\b", re.I)
+_NEG_WITHDRAWN = re.compile(r"\b(?:not|never)\s+(?:been\s+)?withdrawn\b", re.I)
+UNCONDITIONAL_PREFIX = re.compile(r"^\s*\*{0,2}unconditional\b", re.I)
+
+UNVERIFIED_PROSE = re.compile(
+    r"\bnot\s+(?:yet\s+)?independently\s+replayed\b"
+    r"|\bpending\s+independent(?:\s+(?:third-party|second-party|community))?\s+(?:replay|review)\b"
+    r"|\basterisked\s*:"
+    r"|\b(?:asterisk|marker)\s+(?:is\s+retained\s+pending|kept\s+pending|pending\s+a\s+second\s+party|remains|(?:therefore\s+)?stays)\b"
+    r"|(?:^|[.;:)\]]\s+)(unverified(?:\.|(?:\s+by\s+a\s+third\s+party\b)|(?=\s*\()))"
+    r"|(\(unverified\))",
     re.I)
 
+FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
+RATIO = re.compile(r"(?<![\d.])(-?\d+)\s*/\s*(\d+)(?![\d.])")
+_FRAC_EXPR = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+(?:\.\d+)?)\s*\}\s*\{\s*(\d+(?:\.\d+)?)\s*\}")
+_COMPACT_FRAC = re.compile(r"\\([dt]?frac)\s*(\d)\s*(\d)")
+_RATIO_EXPR = re.compile(r"(?<![\w.])(-?\d+)\s*/\s*(\d+)(?![\w.])")
+_RATIO_POW = re.compile(r"^(-?\d+)\s*/\s*(2|10)\s*\^\s*(?:\{\s*(\d+)\s*\}|(\d+))$")
+_SCALED_POW2 = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:\\cdot|\\times|\*|×)\s*2\s*\^\s*\{\s*(-?\d+)\s*\}")
+_SCI_EXPR = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:\\times|\\cdot|\*|×)\s*10\s*\^\s*\{\s*(-?\d+)\s*\}")
+_POW2_EXPR = re.compile(r"^2\s*\^\s*\{\s*(-?\d+)\s*\}$")
+_POW10_EXPR = re.compile(r"^10\s*\^\s*\{\s*(-?\d+)\s*\}$")
+_EXISTENTIAL_CLAUSE = re.compile(
+    r"\b(?:for\s+some|for\s+an?\s+absolute|with\s+\\?delta|with\s+[a-z]\s*\\?approx)\b",
+    re.I)
+_INF_BOUND = re.compile(
+    r"^(?:C\\?_\{?[\w]+\}?\s*)?(?:\\le(?:q)?|\\ge(?:q)?|<=|>=|<|>)?\s*[+-]?\s*(?:\\infty|\u221e)\s*$",
+    re.I)
+_HAS_ELLIPSIS = re.compile(r"\\l?dots|\u2026|\\cdots|\.{3}")
+_END_STAR = re.compile(r"(?:\^\{\\?\*\}|\^\\?\*|\\?\*)\s*\$?\s*$")
+_PAREN_TAIL = re.compile(r"^(.*?)\s*\(([^()]+)\)\s*$")
+_STARRED_MATH_QUAL = re.compile(r"(\$\\?\*)\s+[a-zA-Z][a-zA-Z\s-]*$")
+_BOUND_HEADERS = {"bound", "lower bound", "upper bound", "value"}
 
-def table_bests(text):
-    """Best plain-decimal bound in each bounds table: (upper_min, lower_max), each
-    (value, starred) or None. Conditional rows and rows without a plain decimal are skipped."""
-    section, best = None, {"upper": None, "lower": None}
-    for line in text.split("\n"):
+
+def is_excluded_row(comments_text):
+    """True when a row's comment marks it withdrawn or conditional on an unproven hypothesis."""
+    cleaned = _NEG_WITHDRAWN.sub("", comments_text)
+    if _WITHDRAWN_ROW.search(cleaned):
+        return True
+    if UNCONDITIONAL_PREFIX.match(comments_text):
+        return False
+    return bool(EXCLUDED_ROW.search(cleaned))
+
+
+def is_row_starred(cell):
+    """True if a bound cell ends with an asterisk marker (ignoring inline symbols like 2\\theta^* = ...)."""
+    s = cell.strip()
+    s_no_paren = re.sub(r"\s*\([^()]*\)\s*$", "", s).strip()
+    return any(_END_STAR.search(cand) for cand in (s_no_paren, s))
+
+
+def _is_starred_paren(inner):
+    """True when a parenthetical half carries a trailing verification marker (not an inner multiplication *)."""
+    t = inner.strip()
+    return is_row_starred(t) or bool(_STARRED_MATH_QUAL.search(t))
+
+
+def _strip_star_qual(inner):
+    """Strip a trailing word qualifier after a starred math span (e.g. '$...$* explicit' -> '$...$*')."""
+    return _STARRED_MATH_QUAL.sub(r"\1", inner.strip())
+
+
+def _has_any_star(cell):
+    """True if a bound cell or its parenthetical hybrid half carries a verification asterisk."""
+    if is_row_starred(cell):
+        return True
+    m = _PAREN_TAIL.match(cell.strip())
+    return bool(m and m.group(1).strip() and _is_starred_paren(m.group(2)))
+
+
+def is_infinity_bound(expr):
+    """True for explicit standalone infinity bounds (<\\infty, \\infty, >-\\infty), not sums to \\infty."""
+    t = re.sub(r"\s*\([^()]*\)\s*$", "", expr.strip()).strip()
+    t = _END_STAR.sub("", t).replace("$", "").strip()
+    return bool(_INF_BOUND.fullmatch(t))
+
+
+def _strip_trailing_star(expr):
+    """Strip surrounding $ and any trailing verification asterisk marker without touching inner * operators."""
+    t = expr.strip()
+    t = _END_STAR.sub("", t).strip()
+    t = t.replace("$", "").strip()
+    t = _END_STAR.sub("", t).strip()
+    return re.sub(r"\^\s*$", "", t).strip()
+
+
+_CALC_PREC = 80
+
+
+def _token_ulp(num_str, scale=Decimal(1)):
+    """1 ULP in the last printed decimal digit of num_str (times scale), or 0 for exact integers/fractions."""
+    if "." not in num_str:
+        return Decimal(0)
+    d = len(num_str.split(".", 1)[1])
+    with localcontext() as ctx:
+        ctx.prec = _CALC_PREC
+        return (Decimal(10) ** (-d)) * scale
+
+
+def _parse_atomic_bound(expr):
+    """Parse one atomic token under high precision, returning (Decimal, ULP) or (None, None)."""
+    t = _COMPACT_FRAC.sub(r"\\\1{\2}{\3}", _strip_trailing_star(expr))
+    t = re.sub(r"\\l?dots|\u2026|\\cdots|\.{3}", "", t).strip()
+    t = re.sub(r"^(?:\\ge(?:q)?|\\le(?:q)?|\\approx|>=|<=|>|<|=|\\!|\\,|\\;|\s)+", "", t).strip()
+    t = t.replace("{,}", "").replace("\\,", "")
+    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    if not t or "\\infty" in t or "\u221e" in t:
+        return None, None
+    with localcontext() as ctx:
+        ctx.prec = _CALC_PREC
+        m = _SCALED_POW2.fullmatch(t)
+        if m:
+            scale = Decimal(2) ** int(m.group(2))
+            return Decimal(m.group(1)) * scale, _token_ulp(m.group(1), scale)
+        m = _SCI_EXPR.fullmatch(t)
+        if m:
+            scale = Decimal(10) ** int(m.group(2))
+            return Decimal(m.group(1)) * scale, _token_ulp(m.group(1), scale)
+        m = _POW2_EXPR.fullmatch(t)
+        if m:
+            return Decimal(2) ** int(m.group(1)), Decimal(0)
+        m = _POW10_EXPR.fullmatch(t)
+        if m:
+            return Decimal(10) ** int(m.group(1)), Decimal(0)
+        m = _FRAC_EXPR.fullmatch(t)
+        if m and Decimal(m.group(2)) != 0:
+            return Decimal(m.group(1)) / Decimal(m.group(2)), Decimal(0)
+        m = _RATIO_POW.fullmatch(t)
+        if m:
+            exp = int(m.group(3) if m.group(3) is not None else m.group(4))
+            return Decimal(m.group(1)) / (Decimal(m.group(2)) ** exp), Decimal(0)
+        m = _RATIO_EXPR.fullmatch(t)
+        if m and int(m.group(2)) != 0:
+            return Decimal(m.group(1)) / Decimal(m.group(2)), Decimal(0)
+        if re.fullmatch(r"-?\d+(?:\.\d+)?", t):
+            return Decimal(t), _token_ulp(t)
+    return None, None
+
+
+def _parse_core_bound(expr):
+    """Parse a bound expression chaining LHS = RHS or LHS \\approx RHS, returning (Decimal, ulp) or (None, None)."""
+    t = expr.strip()
+    if _EXISTENTIAL_CLAUSE.search(t.replace("$", "")):
+        return None, None
+    val, ulp = _parse_atomic_bound(t)
+    if val is not None:
+        return val, ulp
+    parts = re.split(r"\\approx|\\le(?:q)?|\\ge(?:q)?|<=|>=|[=<>]", t)
+    if len(parts) > 1:
+        for part in parts:
+            vp, up = _parse_atomic_bound(part)
+            if vp is not None:
+                return vp, up
+    return None, None
+
+
+def parse_bound_with_tol(expr):
+    """Parse a bound cell (or README half) at high precision, returning (Decimal, ulp) or (None, None)."""
+    t = expr.strip()
+    paren_m = re.search(r"\(([^()]+)\)\s*$", t)
+    paren_pair = (None, None)
+    if paren_m:
+        inner = re.sub(r"^(?:hence|exact|or|i\.e\.,?)\s+", "", paren_m.group(1).strip(), flags=re.I)
+        if re.search(r"\d", inner) and not re.search(r"\b(?:unpublished|conjectured|heuristic)\b", inner, re.I):
+            paren_pair = _parse_core_bound(inner)
+        t_main = t[:paren_m.start()].strip()
+    else:
+        t_main = t
+    v_main, u_val = _parse_core_bound(t_main)
+    if v_main is not None:
+        if paren_pair[0] is not None and re.search(r"\b(?:hence|exact)\b", paren_m.group(1), re.I):
+            return paren_pair
+        return v_main, u_val
+    if paren_pair[0] is not None:
+        return paren_pair
+    return None, None
+
+
+def parse_bound_value(expr):
+    """Parse a bound cell (or single README half) to Decimal at high precision, or None."""
+    return parse_bound_with_tol(expr)[0]
+
+
+def parse_readme_cell_halves(cell):
+    """Split 'certified (starred*)' into ((cert_txt, cert_val, cert_ulp), (star_txt, star_val, star_ulp))."""
+    s = cell.strip()
+    m = _PAREN_TAIL.match(s)
+    if m:
+        outer, inner = m.group(1).strip(), m.group(2).strip()
+        if outer and _is_starred_paren(inner):
+            if is_row_starred(outer):
+                return (None, None, None), (outer, *parse_bound_with_tol(outer))
+            return (outer, *parse_bound_with_tol(outer)), (inner, *parse_bound_with_tol(_strip_star_qual(inner)))
+    if is_row_starred(s):
+        return (None, None, None), (s, *parse_bound_with_tol(s))
+    return (s, *parse_bound_with_tol(s)), (None, None, None)
+
+
+def _norm_sym(txt):
+    """Normalized form of a closed-form bound expression for symbolic equality matching."""
+    t = _strip_trailing_star(_strip_star_qual(txt))
+    t = re.sub(r"^(?:C\\?_\{?[\w]+\}?\s*)?(?:\\ge(?:q)?|\\le(?:q)?|\\approx|>=|<=|>|<|=|\s)+", "", t)
+    return re.sub(r"\s+", "", t)
+
+
+def _sym_lhs(raw):
+    """Normalized symbolic expression before the first '=' or '\\approx'."""
+    return _norm_sym(re.split(r"\\approx|=", raw, maxsplit=1)[0])
+
+
+def _bound_table_sections(page_text):
+    """Extract raw bound-table rows keyed by 'upper' / 'lower' along with header presence flags."""
+    raw_rows = {"upper": [], "lower": []}
+    has_table = {"upper": False, "lower": False}
+    section = None
+    in_bound = False
+    for ln, line in enumerate(page_text.splitlines(), 1):
         st = line.strip()
         low = st.lower()
         if st.startswith("##"):
             section = ("upper" if "upper bound" in low else
                        "lower" if "lower bound" in low else None)
+            in_bound = False
             continue
-        if section is None or not st.startswith("|"):
+        if not st.startswith("|"):
+            in_bound = False
             continue
-        cells = st.split("|")
-        if len(cells) < 4 or cells[1].strip().lower() in ("bound", "") or set(cells[1].strip()) <= set("- :"):
+        cl = [c.strip() for c in st.strip("|").split("|")]
+        if len(cl) < 2:
             continue
-        if CONDITIONAL.search(" ".join(cells[2:])):
+        h0 = cl[0].lower()
+        if h0 in _BOUND_HEADERS or h0.startswith("bound on "):
+            in_bound = True
+            if section:
+                has_table[section] = True
             continue
-        nums = NUM.findall(cells[1])
-        if len(nums) != 1:            # closed forms, ranges and "< 1" style cells are not comparable
+        if set(cl[0]) <= set("- :"):
             continue
-        # the cell must BE the number, so that closed forms like "$-\log_2\log_2 e\approx-0.53$"
-        # are skipped rather than read as their trailing decimal
-        bare = cells[1].replace("$", "").replace("*", "").replace(chr(92) + "*", "")
-        for tok in (chr(92) + "ge", chr(92) + "le", chr(92) + "approx", ">", "<", chr(92) + "!"):
-            bare = bare.replace(tok, "")
-        if bare.strip() != nums[0]:
+        if section is None or not in_bound:
             continue
-        v, starred = Decimal(nums[0]), bool(STAR.search(cells[1]))
-        for key, skip in ((section, False), (section + ":unstarred", starred)):
-            if skip:
+        comments = " ".join(cl[2:]) if len(cl) >= 3 else ""
+        raw_rows[section].append((ln, cl[0], comments))
+    return raw_rows, has_table
+
+
+def scan_page_bounds(page_text):
+    """Return (parsed_rows_by_side, has_table_by_side) splitting hybrid rows and skipping excluded rows."""
+    raw_rows, has_table = _bound_table_sections(page_text)
+    parsed = {}
+    for side, items in raw_rows.items():
+        side_list = []
+        for _, raw, comments in items:
+            if is_excluded_row(comments):
                 continue
-            cur = best.get(key)
-            if cur is None or (v < cur[0] if section == "upper" else v > cur[0]):
-                best[key] = (v, starred)
-    return best
+            hm = _PAREN_TAIL.match(raw.strip())
+            if hm:
+                c_txt, s_txt = hm.group(1).strip(), hm.group(2).strip()
+                if c_txt and _is_starred_paren(s_txt):
+                    sv, su = parse_bound_with_tol(_strip_star_qual(s_txt))
+                    if sv is not None:
+                        cv, cu = parse_bound_with_tol(c_txt)
+                        side_list.append((cv, cu, is_row_starred(c_txt), c_txt, is_infinity_bound(c_txt)))
+                        side_list.append((sv, su, True, s_txt, is_infinity_bound(s_txt)))
+                        continue
+            val, ulp = parse_bound_with_tol(raw)
+            side_list.append((val, ulp, is_row_starred(raw), raw, is_infinity_bound(raw)))
+        parsed[side] = side_list
+    return parsed, has_table
 
 
-FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
-RATIO = re.compile(r"(?<![\d.])(-?\d+)\s*/\s*(\d+)(?![\d.])")
+def _best_row(rows, side, unstarred_only=False):
+    """Best parsed (value, ulp, starred, raw_text, is_inf) entry for one side, or None."""
+    candidates = [
+        item for item in rows
+        if item[0] is not None and (not unstarred_only or not item[2])
+    ]
+    if not candidates:
+        return None
+    return min(candidates, key=lambda item: item[0]) if side == "upper" else max(candidates, key=lambda item: item[0])
 
 
 def cell_values(text):
@@ -455,25 +706,88 @@ def unverifiable_cells(cid, cells, page_text, where):
     return out
 
 
+def _strictly_better(cand, ref, tol, side):
+    """True if cand is strictly stronger than ref beyond rounding tolerance tol."""
+    if tol == 0:
+        return cand < ref if side == "upper" else cand > ref
+    prec = max(_CALC_PREC, len(cand.as_tuple().digits), len(ref.as_tuple().digits)) + 20
+    with localcontext() as ctx:
+        ctx.prec = prec
+        return (cand + tol < ref) if side == "upper" else (cand - tol > ref)
+
+
 def certified_half_stale(cid, cells, page_text, where):
     """W7: the unmarked half of the cell must match the best unmarked row on the page."""
     out = []
-    best = table_bests(page_text)
+    rows, _ = scan_page_bounds(page_text)
     for which, cell in (("lower", cells[1]), ("upper", cells[2])):
-        b = best.get(which + ":unstarred")
-        if b is None:
+        best = _best_row(rows[which], which, unstarred_only=True)
+        if best is None:
             continue
-        v = b[0]
-        # the values the README presents as certified: those without a trailing marker
-        shown = [x for x in NUM.findall(cell) if not starred(cell, cell.index(x) + len(x))]
-        if not shown:
+        (_, cert_val, cert_ulp), _ = parse_readme_cell_halves(cell)
+        if cert_val is None:
             continue
-        if number_matches(str(v), shown) or any(number_matches(x, [str(v)]) for x in shown):
+        best_v, best_ulp, _, best_raw, _ = best
+        with localcontext() as ctx:
+            ctx.prec = _CALC_PREC
+            tol = max(cert_ulp, best_ulp) * Decimal("1.0001")
+        if _strictly_better(best_v, cert_val, tol, which):
+            out.append(("W7", where, f"[{cid}] README's certified {which} bound is weaker than the best "
+                                     f"unasterisked row on the page, {best_raw}"))
+    return out
+
+
+def certified_cell_unbacked(cid, cells, page_text, where):
+    """W8: the certified README half must be backed by at least one finite unasterisked row of equal strength."""
+    out = []
+    rows, has_table = scan_page_bounds(page_text)
+    for which, cell in (("lower", cells[1]), ("upper", cells[2])):
+        (cert_txt, cert_val, cert_ulp), _ = parse_readme_cell_halves(cell)
+        if not cert_txt or is_infinity_bound(cert_txt) or not has_table[which]:
             continue
-        if any(Decimal(x) < v for x in shown) if which == "upper" else any(Decimal(x) > v for x in shown):
+        finite_unstarred = [
+            (v, u, raw) for v, u, st, raw, is_inf in rows[which]
+            if not st and not is_inf
+        ]
+        if not finite_unstarred:
+            out.append(("W8", where, f"[{cid}] README presents {cert_txt} as certified {which} bound, "
+                                     f"but no unasterisked row backs it on the page"))
             continue
-        out.append(("W7", where, f"[{cid}] README's certified {which} bound is weaker than the best "
-                                 f"unasterisked row on the page, {v}"))
+        if re.search(r"\\approx|=", cert_txt):
+            lhs = _sym_lhs(cert_txt)
+            if lhs and any(_sym_lhs(raw) == lhs for _, _, raw in finite_unstarred):
+                continue
+        if cert_val is None or not all(v is not None for v, _, _ in finite_unstarred):
+            continue
+        best_v, best_ulp, best_raw = (min(finite_unstarred, key=lambda item: item[0]) if which == "upper"
+                                      else max(finite_unstarred, key=lambda item: item[0]))
+        if _HAS_ELLIPSIS.search(best_raw):
+            factor = Decimal("1.0001") if (which == "lower") == (best_v >= 0) else Decimal(0)
+        else:
+            factor = Decimal("0.5001")
+        with localcontext() as ctx:
+            ctx.prec = _CALC_PREC
+            tol = best_ulp * factor
+        if _strictly_better(cert_val, best_v, tol, which):
+            out.append(("W8", where, f"[{cid}] README certified {which} bound {cert_txt} is stronger than "
+                                     f"every unasterisked row on the page (best: {best_raw})"))
+    return out
+
+
+def unstarred_unverified_prose(page_text, rel):
+    """W9: an unasterisked bound row whose comment still states it is unverified or not replayed."""
+    out = []
+    raw_rows, _ = _bound_table_sections(page_text)
+    for side in ("upper", "lower"):
+        for ln, raw_cell, comments in raw_rows[side]:
+            if _has_any_star(raw_cell):
+                continue
+            m = UNVERIFIED_PROSE.search(comments)
+            if m:
+                phrase = next((g for g in m.groups() if g), m.group(0)).strip()
+                out.append(("W9", f"{rel}:{ln}",
+                            f"row is unasterisked, but its comment still says {phrase!r} "
+                            f"(update the prose or restore the asterisk)"))
     return out
 
 
@@ -506,24 +820,30 @@ def repeated_progress(lines):
 def missing_from_readme(cid, cells, page_text, where):
     """W6: the page has a strictly better bound than the README cell records."""
     out = []
-    best = table_bests(page_text)
+    rows, _ = scan_page_bounds(page_text)
     for which, cell in (("lower", cells[1]), ("upper", cells[2])):
-        b = best.get(which)
-        if b is None:
+        best = _best_row(rows[which], which, unstarred_only=False)
+        if best is None:
             continue
-        v, starred = b
-        shown = NUM.findall(cell)
+        best_v, best_ulp, best_st, best_raw, _ = best
+        (cert_txt, cert_val, cert_ulp), (star_txt, star_val, star_ulp) = parse_readme_cell_halves(cell)
+        target_txt, target_val = (star_txt, star_val) if best_st else (cert_txt, cert_val)
+        if target_txt is not None and target_val is None:
+            sym = _norm_sym(target_txt)
+            if sym and sym == _sym_lhs(best_raw):
+                continue  # best row already matches the unparsed closed-form half
+        shown = [(v, u) for v, u in ((cert_val, cert_ulp), (star_val, star_ulp)) if v is not None]
         if not shown:
             continue
-        # The README routinely rounds ("\sqrt{2} \approx 1.4142" for 1.4142135623...), so a value
-        # agreeing to the last printed digit counts as shown, as it does for W1.
-        if number_matches(str(v), shown) or any(number_matches(x, [str(v)]) for x in shown):
-            continue
-        ok = (any(Decimal(x) < v for x in shown) if which == "upper"
-              else any(Decimal(x) > v for x in shown))
-        if not ok:
-            mark = "*" if starred else ""
-            out.append(("W6", where, f"[{cid}] page has a better {which} bound {v}{mark} than the "
+        readme_best_v, readme_best_u = (min(shown, key=lambda item: item[0]) if which == "upper"
+                                        else max(shown, key=lambda item: item[0]))
+        with localcontext() as ctx:
+            ctx.prec = _CALC_PREC
+            tol = max(readme_best_u, best_ulp) * Decimal("1.0001")
+        if _strictly_better(best_v, readme_best_v, tol, which):
+            mark = "*" if best_st else ""
+            shown_v = f"{best_v:.15g}" if len(best_v.as_tuple().digits) > 32 else str(best_v)
+            out.append(("W6", where, f"[{cid}] page has a better {which} bound {best_raw} ({shown_v}{mark}) than the "
                                      f"README cell records"))
     return out
 
@@ -560,6 +880,7 @@ def main(root):
             problems += marker_disagreements(cid, cells[1:3], page_text, where)
             problems += missing_from_readme(cid, cells, page_text, where)
             problems += certified_half_stale(cid, cells, page_text, where)
+            problems += certified_cell_unbacked(cid, cells, page_text, where)
             problems += unverifiable_cells(cid, cells, page_text, where)
             for cell in cells[1:3]:
                 for x in NUM.findall(cell):
@@ -577,6 +898,7 @@ def main(root):
         lines = text.split("\n")
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
         problems += page_damage(os.path.join(const_dir, fname), rel)
+        problems += unstarred_unverified_prose(text, rel)
         if not re.search(r"^##\s+References\s*$", text, re.M):
             problems.append(("E3", rel, 'no "## References" heading'))
         if fname[:-3] not in linked:
