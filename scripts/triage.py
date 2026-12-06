@@ -147,13 +147,29 @@ def contests_a_cell(base, ref, files):
         return True
     diff = sh(["git", "diff", "--unified=0", base, ref, "--"] + [
         f for f in files if f.startswith("constants/")])
+    # A row edit contests the cell only if the Bound or Reference cell moves.
+    # Editing only the Comments column -- which is what recording a replay does --
+    # cannot reassert a value or collide on a key, so it is not a cluster. #540
+    # edited 31 rows across 20 pages that way and was reported as a cluster member
+    # on every one of them; #561 was bucketed with #558 on 89a for the same reason.
+    rows = {"+": {}, "-": {}}
     for line in diff.split("\n"):
         if line[:3] in ("+++", "---") or not line or line[0] not in "+-":
             continue
-        if line[1:].lstrip().startswith("|"):
-            return True            # a bound-table row
         if KEYDEF.match(line):
             return True            # a reference key definition
+        body = line[1:]
+        if not body.lstrip().startswith("|"):
+            continue
+        cells = body.split("|")
+        if len(cells) < 3:
+            return True            # malformed; assume the worst
+        key = (cells[1].strip(), cells[2].strip())   # Bound and Reference
+        rows[line[0]][key] = rows[line[0]].get(key, 0) + 1
+    # a Bound/Reference pair that appears on one side only is an added, removed or
+    # altered bound; one that appears on both sides is a comment-only edit
+    if rows["+"] != rows["-"]:
+        return True
     return False
 
 
