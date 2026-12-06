@@ -37,7 +37,9 @@ python scripts/triage.py             # sorts the open pull requests
   present on the page — and, for branches that add no key, that the specific
   wording landed.
 * Recording a replay that is sitting unused in a thread.
-* Correcting a printed decimal that is rounded the wrong way for its side.
+* Correcting a printed decimal that is rounded the wrong way for its side —
+  but only a decimal that *is* the claim. A decimal written `\approx d` beside
+  a closed form rounds to nearest and must be left alone.
 
 ### Needs the maintainer
 
@@ -63,7 +65,25 @@ Settled, so they need not be reopened:
   when a stronger asterisked claim exists.
 * **Rounding follows the side.** An upper bound is rounded up, a lower bound
   truncated — always away from the true value. Four defects of this kind were
-  found in one week.
+  found in one week. This governs a decimal that *is* the recorded bound: a
+  bare decimal in a Bound column, or a README cell half with no closed form
+  beside it. The printed number is the claim there, so it has to be a number
+  that actually holds.
+* **`\approx` beside a closed form rounds to nearest, globally.** Decided
+  5 Dec 2026 by the maintainer, settling the convention question the second
+  5 Dec pass escalated. Where a Bound cell gives a closed form *and*
+  `\approx d`, the closed form is the claim and `d` is a reading aid, so `d`
+  takes the most accurate reading rather than the safe one: $\frac{1}{6}
+  \approx 0.167$, not `0.166`. The two rules therefore disagree on purpose, and
+  one constant can carry both — 10c's page reads $5/\sqrt{8} \approx 1.767767$
+  while its README cell reads `1.767766`, each correct under its own rule.
+  Seven rows were brought into line on adoption (`1b`, `22b` twice, `84b`
+  twice, `9a` twice, all lower bounds that had been truncated), and `4b`'s
+  `[Jon2026a]` row was reverted to `\approx 0.753742`, the second 5 Dec pass
+  having truncated it hours earlier under the old reading. Checked by
+  `scripts/audit_approx.py`, which is **not** part of the merge gate:
+  evaluating $\sqrt{4-\sqrt{15}}$ needs sympy and `check_pages.py` is
+  deliberately stdlib-only. Run it after any batch of rounding work.
 * **`C_16` is the maximum over `δ ≥ 1`**, as in [BDZ2013] Theorem 3.8, not a
   limit as `δ → ∞`; see issue #325. Every row on 16a computes the maximum.
 * **Conditional rows.** A row conditional on an unproven hypothesis stays off
@@ -115,7 +135,7 @@ rediscover them.
 | **#549** (5a, `[Uma26]`) | **Merged 5 Dec** (`8575940`). The escalation was right, and right for an instructive reason: the pass could not reach the registry. Verified here -- PALOMAR-2026-12-05-000029, registered, trust high, source commit `d0fed5e` matching the row, standard axioms only. On the barrier question it raised, the registry abstract settles it: the *bound* is mechanized, while \"2sqrt2/3 is the continuous infimum\" is an informal README remark the registration states is **not** in Lean. The row now says so. |
 | **#548** (93a, `[AF2026]`) | **Merged 5 Dec** (`187c69e`); the `CROSSES` flag was spurious, as the pass worked out. 5503^2 = 30283009 exactly, improves 0.5502^2, and sits below the asterisked upper. **`triage.py` fixed** (`f5ef660`): the direction check reads the Bound cell of added rows, not the title, because a title may name any quantity at all. |
 | Rounding corrections, second 5 Dec pass | Four, all single printed decimals, each verifiable from the page it sits on. **`5b` upper:** the README cell read `0.5714` while the best certified upper row is $4/7 = 0.5714285714\ldots$, so the cell asserted a bound nobody has proved; now `0.57143`, and the `[MT26]` row's display decimal with it. **`10c` lower:** the cell read `1.767767` while the best row is $5/\sqrt{8} = 1.7677669529\ldots$; now `1.767766`. The row keeps its closed form, as `3e` did. **`4b`, the `[Jon2026a]` row:** the Bound column read $\approx 0.753742$ while the row's own $\alpha\_\infty = 0.753741541837329405\ldots$ -- a lower bound rounded up; now `0.753741`. Superseded row, no cell affected. **`89c`, the `[Pin2026]` row:** it asserted `0.000025987181439 = 0.4258 * 2^-14`, and the ratio is in fact `0.425773980696576`, which terminates, so the equality was false *and* rounded the wrong way for a lower bound; the exact ratio is now printed. Superseded row, no cell affected. |
-| Display decimals beside a closed form | **A repository-wide convention question, deliberately left to the maintainer rather than changed.** Where a Bound cell or README cell gives a closed form *and* `\approx d`, `d` is rounded to nearest rather than away from the true value in **30 of the 84 closed-form rows** that can be evaluated -- for instance `10a` $\pi/2 \approx 1.57080$ and $6\pi/11 \approx 1.71360$ (lower, both up), `20c` $\sqrt{2\pi} \approx 2.50663$ (lower, up, and in the same cell $\sqrt{3} \approx 1.73205$ truncates correctly), `34a` $4/3 \approx 1.3333$, `11a` $\sqrt{\pi/2} \approx 1.25331$, `46a` $22/7 \approx 3.142857$ and `49a` $3/2^{2/3} \approx 1.88988$ (upper, all down). No reader is misled, because the closed form is the claim and is right there; but it is inconsistent with the standing rounding decision, and fixing it is 30 edits across mostly historical rows. **The line this pass held:** correct a printed decimal that *is* the recorded claim -- a bare decimal in a Bound column, or a README cell half with no closed form beside it -- and report the rest. The four corrections above are all of the first kind. |
+| Display decimals beside a closed form | **Resolved 5 Dec 2026 by the maintainer: `\approx` beside a closed form rounds to nearest, globally.** The standing decision above records it. This pass had reported the inconsistency rather than changing it, and had it backwards: the 30 rows rounding to nearest were the correct ones, and the defect was the handful rounding away. Seven rows were corrected on adoption (`1b`, `22b` twice, `84b` twice, `9a` twice), and this pass's own `4b` correction was reverted. `89c` and `89d` look like violations to a naive regex but are not: $2^{-14} \approx 6.1035 \times 10^{-5}$ puts the rounding in the mantissa, which is already nearest. `scripts/audit_approx.py` now checks the rule and reads 79 of the 88 closed forms; the 9 it skips carry summations, named constants or free variables and are reported as skipped rather than guessed at. |
 | Rounding defects found 3 Dec | Resolved 4 Dec. #516's author rebased and fixed the rounding himself, so it merged as `833.2436469`, which the stated factorisation confirms is above rd(B) = 833.24364681203... #525 merged with its README cell corrected from `2.22965` to `2.22964`; its page row was already a correct truncation. #514 merged alongside, exact at 90111233353/50000000000. |
 
 ## Recurring defects, in the order they are worth checking
