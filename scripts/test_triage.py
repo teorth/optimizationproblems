@@ -1,0 +1,233 @@
+"""Tests for triage.py's cluster rule.
+
+Every case here is one that was misclassified on 7 December 2026, when triage
+reported five clusters and none of them was a genuine two-contributor race.
+The rule had asked "does this branch touch README.md or add any row or key?"
+and answered yes for almost everything, so any two branches sharing a page
+became a race, and five consolidation requests would have gone to people who
+had done nothing wrong.
+
+Run:  python scripts/test_triage.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import triage  # noqa: E402
+
+
+UPPER_LOWER_PAGE = """\
+# C_93a
+
+Some prose.
+
+## Known upper bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $0.30349081$* | [Tom2026] | First. |
+| $0.303490059061597222$* | [BCK2026] | Second. |
+
+## Known lower bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $>0.30272004$* | [Tom2026] | First. |
+| $>0.30283009$* | [AF2026] | Second. |
+
+## References
+
+- <a id="Tom2026"></a>**[Tom2026]** Tomar. *A paper.*
+- <a id="AF2026"></a>**[AF2026]** Abi-Farah. *Another.*
+"""
+
+
+def test_page_rows_separates_the_two_sides():
+    rows, keys = triage._page_rows(UPPER_LOWER_PAGE)
+    assert len(rows["upper"]) == 2, rows["upper"]
+    assert len(rows["lower"]) == 2, rows["lower"]
+    # the header and separator rows must not be counted as bounds
+    assert ("Bound", "Reference") not in rows["upper"]
+    assert all(not set(b) <= set("-: ") for b, _ in rows["upper"]), rows["upper"]
+    assert keys == {"Tom2026", "AF2026"}, keys
+    # a table outside a Known-bounds section is not a bound table
+    stray = UPPER_LOWER_PAGE + "\n## Additional comments\n\n| a | b | c |\n"
+    assert triage._page_rows(stray)[0] == rows
+
+
+def test_page_rows_sees_a_new_row_on_one_side_only():
+    before = triage._page_rows(UPPER_LOWER_PAGE)[0]
+    after = triage._page_rows(UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. |\n"
+        "| $>0.30294016$* | [AF2026b] | Third. |"))[0]
+    assert before["upper"] == after["upper"], "the upper side must not move"
+    assert before["lower"] != after["lower"], "the lower side must move"
+
+
+def test_page_rows_ignores_a_comment_only_edit():
+    """Recording a replay edits only the Comments cell. #540 did that on 31
+    rows across 20 pages and was reported as a cluster member on every one."""
+    before = triage._page_rows(UPPER_LOWER_PAGE)[0]
+    after = triage._page_rows(UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. Replayed by X, 1 Dec 2026. |"))[0]
+    assert before == after, "a Comments-only edit must contest nothing"
+
+
+def test_readme_halves_reports_only_the_half_that_moves():
+    row = ("| [93](https://teorth.github.io/optimizationproblems/constants/"
+           "93a.html) | Positive sign uncertainty | %s | %s |")
+    # #580 moved the upper half and left the lower alone
+    diff = "\n".join(["--- a/README.md", "+++ b/README.md",
+                      "-" + row % (">0.30294016*", "0.303490059061597222*"),
+                      "+" + row % (">0.30294016*", "0.303487806321338135*")])
+    assert triage._readme_halves(diff) == {("93a", "upper")}
+    # #576 moved the lower half
+    diff2 = "\n".join(["--- a/README.md", "+++ b/README.md",
+                       "-" + row % (">0.30283009*", "0.303490059061597222*"),
+                       "+" + row % (">0.30294016*", "0.303490059061597222*")])
+    assert triage._readme_halves(diff2) == {("93a", "lower")}
+    # a row rewritten on both halves reports both
+    diff3 = "\n".join(["--- a/README.md", "+++ b/README.md",
+                       "-" + row % ("1", "2"), "+" + row % ("3", "4")])
+    assert triage._readme_halves(diff3) == {("93a", "lower"), ("93a", "upper")}
+    # a row only reflowed reports neither
+    diff4 = "\n".join(["--- a/README.md", "+++ b/README.md",
+                       "-" + row % ("1", "2"), "+" + row % ("1", "2")])
+    assert triage._readme_halves(diff4) == set()
+
+
+def test_93a_opposite_halves_are_not_a_race():
+    """#576 added a lower bound, #580 an upper one. Reported as a cluster;
+    neither contested anything the other touched."""
+    slots = {576: {("93a", "lower")}, 580: {("93a", "upper")}}
+    login = {576: "babifarah9", 580: "alexanderlvdi"}
+    races, contested_by, stack_of = triage.partition_races(slots, login)
+    assert races == {}, races
+    assert contested_by == {}, contested_by
+    assert stack_of == {}, stack_of
+
+
+def test_same_author_on_one_half_is_a_stack_not_a_race():
+    """97a #566 and #595, both SlatPat, the second declaring the first as base."""
+    slots = {566: {("97a", "lower")}, 595: {("97a", "lower")}}
+    login = {566: "SlatPat", 595: "SlatPat"}
+    races, contested_by, stack_of = triage.partition_races(slots, login)
+    assert races == {}, races
+    assert stack_of[566] == ([566, 595], [("97a", "lower")]), stack_of
+    assert stack_of[595][0] == [566, 595]
+
+
+def test_two_authors_on_one_half_is_a_race():
+    slots = {101: {("5b", "upper")}, 102: {("5b", "upper")}}
+    login = {101: "alice", 102: "bob"}
+    races, contested_by, stack_of = triage.partition_races(slots, login)
+    assert races == {("5b", "upper"): [101, 102]}, races
+    assert contested_by[101] == {("5b", "upper")}
+    assert stack_of == {}
+
+
+def test_a_stack_does_not_shield_a_third_party():
+    """Where a stacked pair and an outsider all contest one slot, all three
+    are in the race: the consolidation has to cover the outsider too."""
+    slots = {1: {("9a", "lower")}, 2: {("9a", "lower")}, 3: {("9a", "lower")}}
+    login = {1: "alice", 2: "alice", 3: "bob"}
+    races, contested_by, stack_of = triage.partition_races(slots, login)
+    assert races == {("9a", "lower"): [1, 2, 3]}, races
+    assert stack_of == {}, stack_of
+
+
+def test_same_key_on_one_page_is_a_race_across_authors_and_a_stack_within():
+    """1b #594/#598, both jsamar, each defining [Sam2026i] -- E6 would reject
+    the merged page, but it is their stack to order, not a consolidation."""
+    slots = {594: {("1b", "Sam2026i")}, 598: {("1b", "Sam2026i")}}
+    races, _, stack_of = triage.partition_races(
+        slots, {594: "jsamar", 598: "jsamar"})
+    assert races == {} and stack_of[594][0] == [594, 598]
+    # two different people colliding on one key is a real race
+    races2, _, _ = triage.partition_races(
+        slots, {594: "jsamar", 598: "someone-else"})
+    assert races2 == {("1b", "Sam2026i"): [594, 598]}, races2
+
+
+def test_different_keys_on_one_page_do_not_collide():
+    """Any reference key used to make a branch a cluster member everywhere."""
+    slots = {1: {("1b", "Aaa2026")}, 2: {("1b", "Bbb2026")}}
+    races, _, stack_of = triage.partition_races(slots, {1: "alice", 2: "bob"})
+    assert races == {} and stack_of == {}
+
+
+def test_a_branch_contesting_nothing_is_never_in_a_cluster():
+    """#523 was two prose bullets and sat in CLUSTER for three days, waiting
+    for a consolidation that would have had nothing to consolidate."""
+    slots = {523: set(), 999: {("16a", "upper")}}
+    races, contested_by, stack_of = triage.partition_races(
+        slots, {523: "alice", 999: "bob"})
+    assert races == {} and 523 not in contested_by and 523 not in stack_of
+
+
+def test_added_bounds_sees_only_genuinely_new_rows():
+    base = UPPER_LOWER_PAGE
+    commented = UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. Replayed by X. |")
+    assert triage._added_bounds(base, commented) == set(), \
+        "a Comments-only edit adds no bound"
+    added = UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. |" + "\n"
+        "| $>0.30294016$* | [AF2026b] | Third. |")
+    assert triage._added_bounds(base, added) == {"$>0.30294016$*"}
+
+
+def test_a_shared_reference_key_is_not_evidence_the_content_landed():
+    """#594 and #598 both defined [Sam2026i] on 1b, one for a lower bound and
+    one for an upper. Once #594 merged, key presence alone made #598 read as
+    SUPERSEDED -- and a pass is told to CLOSE a superseded branch, which would
+    have discarded an upper bound that had never landed. The branch's own row
+    has to be on the page too."""
+    page_after_594 = UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. |" + "\n"
+        "| $>0.38063623$* | [Sam2026i] | #594's lower bound. |")
+    pr598 = UPPER_LOWER_PAGE.replace(
+        "| $0.303490059061597222$* | [BCK2026] | Second. |",
+        "| $0.303490059061597222$* | [BCK2026] | Second. |" + "\n"
+        "| $0.380855628332932095$* | [Sam2026i] | #598's upper bound. |")
+    adds = triage._added_bounds(UPPER_LOWER_PAGE, pr598)
+    assert adds == {"$0.380855628332932095$*"}, adds
+    # the key is on the page, which is what used to be checked ...
+    assert "[Sam2026i]" in page_after_594
+    # ... but the row is not, which is what now keeps #598 out of SUPERSEDED
+    assert not any(r in page_after_594 for r in adds)
+
+
+def test_added_bounds_tolerates_a_consolidation_rewording_other_columns():
+    """The row test matches on the Bound cell alone, so a consolidation that
+    rewords Reference or Comments still reads as landed. When it is wrong it
+    errs towards 'pending', which leaves a branch open for a human; the
+    opposite error closes somebody's work."""
+    branch = UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. |" + "\n"
+        "| $>0.30294016$* | [AF2026b] | As submitted. |")
+    bound = next(iter(triage._added_bounds(UPPER_LOWER_PAGE, branch)))
+    consolidated = UPPER_LOWER_PAGE.replace(
+        "| $>0.30283009$* | [AF2026] | Second. |",
+        "| $>0.30283009$* | [AF2026] | Second. |" + "\n"
+        "| $>0.30294016$* | [AF2026b], [Oth2026] | Carried by the "
+        "consolidation, wording changed. |")
+    assert bound in consolidated
+
+
+def test_slot_label():
+    assert triage.slot_label(("93a", "upper")) == "93a upper"
+    assert triage.slot_label(("1b", "Sam2026i")) == "1b [Sam2026i]"
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+    print("ok")

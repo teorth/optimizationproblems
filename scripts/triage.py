@@ -129,48 +129,157 @@ def gh_paged(path, cap=20):
     die("more than %d pages from %s" % (cap, path))
 
 
-def contests_a_cell(base, ref, files):
-    """True when a branch could actually collide with another on the same page.
+SIDE_HDR = re.compile(r"^#+\s+Known\s+(upper|lower)\s+bounds", re.I)
+ROW_KEY = re.compile(r"/constants/([0-9]+[a-z])\.html")
 
-    The cluster rule exists for exactly one failure mode: two branches asserting
-    different values for a shared README cell, so that whichever lands second
-    reasserts its own and silently reverts the first. A branch that adds no
-    bound-table row, defines no reference key, and does not touch README.md
-    cannot cause that, however many other branches touch the same page.
 
-    #523 was such a branch -- two prose bullets under "Additional comments" --
-    and it sat in CLUSTER behind a held branch for three days, waiting for a
-    consolidation that would have had nothing to consolidate. Sharing a page is
-    not the thing that makes a merge unsafe; contesting a cell is.
+def _page_rows(text):
+    """({side: {(Bound, Reference): count}}, {reference keys defined}).
+
+    Read from the file rather than from a diff. Comparing the two versions'
+    row multisets per side says exactly which half a branch moves, which a
+    unified diff cannot, and it is immune to reordering and to context lines.
     """
-    if "README.md" in files:
-        return True
-    diff = sh(["git", "diff", "--unified=0", base, ref, "--"] + [
-        f for f in files if f.startswith("constants/")])
-    # A row edit contests the cell only if the Bound or Reference cell moves.
-    # Editing only the Comments column -- which is what recording a replay does --
-    # cannot reassert a value or collide on a key, so it is not a cluster. #540
-    # edited 31 rows across 20 pages that way and was reported as a cluster member
-    # on every one of them; #561 was bucketed with #558 on 89a for the same reason.
-    rows = {"+": {}, "-": {}}
-    for line in diff.split("\n"):
-        if line[:3] in ("+++", "---") or not line or line[0] not in "+-":
+    side = None
+    rows = {"upper": {}, "lower": {}}
+    keys = set()
+    for line in text.split("\n"):
+        st = line.strip()
+        m = SIDE_HDR.match(st)
+        if m:
+            side = m.group(1).lower()
             continue
-        if KEYDEF.match(line):
-            return True            # a reference key definition
+        if st.startswith("#"):
+            side = None                      # any other heading ends the table
+        k = KEYDEF.match("+" + st)
+        if k:
+            keys.add(k.group(2) or k.group(3))
+            continue
+        if side and st.startswith("|"):
+            cells = st.split("|")
+            if len(cells) < 3:
+                continue
+            bound = cells[1].strip()
+            if not bound or bound == "Bound" or set(bound) <= set("-: "):
+                continue                     # header or separator row
+            key = (bound, cells[2].strip())
+            rows[side][key] = rows[side].get(key, 0) + 1
+    return rows, keys
+
+
+def _readme_halves(diff):
+    """{(constant, side)} for each README row half whose text actually changes."""
+    plus, minus = {}, {}
+    for line in diff.split("\n"):
+        if not line or line[0] not in "+-" or line[:3] in ("+++", "---"):
+            continue
         body = line[1:]
         if not body.lstrip().startswith("|"):
             continue
+        m = ROW_KEY.search(body)
+        if not m:
+            continue
         cells = body.split("|")
-        if len(cells) < 3:
-            return True            # malformed; assume the worst
-        key = (cells[1].strip(), cells[2].strip())   # Bound and Reference
-        rows[line[0]][key] = rows[line[0]].get(key, 0) + 1
-    # a Bound/Reference pair that appears on one side only is an added, removed or
-    # altered bound; one that appears on both sides is a comment-only edit
-    if rows["+"] != rows["-"]:
-        return True
-    return False
+        if len(cells) < 6:
+            continue
+        (plus if line[0] == "+" else minus)[m.group(1)] = (
+            cells[3].strip(), cells[4].strip())
+    out = set()
+    for cid in set(plus) | set(minus):
+        a, b = minus.get(cid), plus.get(cid)
+        if a is None or b is None:
+            out |= {(cid, "lower"), (cid, "upper")}    # row added or removed whole
+            continue
+        if a[0] != b[0]:
+            out.add((cid, "lower"))
+        if a[1] != b[1]:
+            out.add((cid, "upper"))
+    return out
+
+
+def contested_slots(base, ref, files):
+    """The specific halves and keys this branch could collide with another on.
+
+    Returns (bound_slots, key_slots):
+        bound_slots  {(constant, "upper"|"lower")}
+        key_slots    {(constant, KEY)}
+
+    The cluster rule exists for one failure mode: two branches asserting
+    different values for the same README cell, so whichever lands second
+    reasserts its own and reverts the first. *Which half* therefore matters.
+    On 93a, #576 added a lower bound and #580 an upper one; they were reported
+    as a race and neither contested anything the other touched. Of the five
+    clusters reported on 7 Dec, none was a genuine two-contributor race.
+
+    A reference key is page-level, not half-level, because the collision it
+    causes is E6 -- one key defined twice -- so keys are returned separately
+    and collide only with the same key on the same page. That is the 1b case,
+    where #594 and #598 both defined [Sam2026i].
+
+    Both sets empty means the branch cannot collide with anything: prose,
+    comments, credits, a replay recorded in a Comments cell. #523 was such a
+    branch and sat in CLUSTER for three days waiting for a consolidation that
+    would have had nothing to consolidate; #540 edited 31 rows across 20 pages
+    that way and was reported as a cluster member on every one.
+    """
+    bound, keys = set(), set()
+    if "README.md" in files:
+        bound |= _readme_halves(sh(["git", "diff", base, ref, "--", "README.md"]))
+    for f in files:
+        if not (f.startswith("constants/") and f.endswith(".md")):
+            continue
+        cid = f[len("constants/"):-len(".md")]
+        before, bkeys = _page_rows(sh(["git", "show", "%s:%s" % (base, f)]))
+        after, akeys = _page_rows(sh(["git", "show", "%s:%s" % (ref, f)]))
+        for side in ("upper", "lower"):
+            if before[side] != after[side]:
+                bound.add((cid, side))
+        keys |= set((cid, k) for k in akeys - bkeys)
+    return bound, keys
+
+
+def slot_label(slot):
+    """'93a upper' for a bound half, '1b [Sam2026i]' for a reference key."""
+    cid, what = slot
+    return "%s %s" % (cid, what if what in ("upper", "lower") else "[%s]" % what)
+
+
+
+def partition_races(slots_by_pr, login):
+    """Split branches contesting the same slot into genuine races and stacks.
+
+    Returns (races, contested_by, stack_of):
+        races        {slot: [pr, ...]}      two or more branches, two or more authors
+        contested_by {pr: {slot, ...}}      the slots each branch races on
+        stack_of     {pr: ([prs], [slots])} same-author groups, which are not races
+
+    A race needs two different authors. Two branches by one person are a
+    stack: they merge in the order their author chose, so asking somebody to
+    consolidate with themselves is noise they cannot opt out of. Where a
+    stacked pair and a third party all contest one slot, every one of them is
+    in the race -- the stack does not shield it.
+    """
+    by_slot = collections.defaultdict(list)
+    for pr, slots in slots_by_pr.items():
+        for s in slots:
+            by_slot[s].append(pr)
+    races, stacks = {}, collections.defaultdict(set)
+    for s, members in by_slot.items():
+        if len(members) < 2:
+            continue
+        if len(set(login.get(m, "") for m in members)) < 2:
+            stacks[frozenset(members)].add(s)
+            continue
+        races[s] = sorted(members)
+    contested_by = collections.defaultdict(set)
+    for s, members in races.items():
+        for m in members:
+            contested_by[m].add(s)
+    stack_of = {}
+    for group, slots in stacks.items():
+        for m in group:
+            stack_of[m] = (sorted(group), sorted(slots))
+    return races, contested_by, stack_of
 
 
 def conflicts_with_head(ref):
@@ -249,19 +358,53 @@ def keys_added(base, ref, path):
     return out
 
 
+def _added_bounds(before_text, after_text):
+    """The Bound cells present in after_text's bound tables and not before."""
+    before, _ = _page_rows(before_text)
+    after, _ = _page_rows(after_text)
+    out = set()
+    for side in ("upper", "lower"):
+        for row, count in after[side].items():
+            if count > before[side].get(row, 0):
+                out.add(row[0])
+    return out
+
+
+def added_rows(base, ref, path):
+    """The Bound cells this branch adds to path's bound tables."""
+    return _added_bounds(sh(["git", "show", "%s:%s" % (base, path)]),
+                         sh(["git", "show", "%s:%s" % (ref, path)]))
+
+
 def landed(root, pages, base, ref):
-    """For each page: 'landed', 'pending', or 'no-keys'."""
+    """For each page: 'landed', 'pending', or 'no-keys'.
+
+    A branch's content has landed only when its added *rows* are on the page,
+    not merely its reference keys. Key presence alone is not enough, because
+    two branches can define the same key for different results: #594 and #598
+    both defined [Sam2026i] on 1b, one for a lower bound and one for an upper.
+    Once #594 merged, #598 read as SUPERSEDED on "its keys are already on the
+    page" -- and a pass is told to CLOSE a superseded branch, which would have
+    discarded an upper bound that had never landed.
+
+    The row test is a substring match on the Bound cell, as the key test is on
+    the key, so it survives a consolidation rewording the Reference or Comments
+    columns. When it is wrong it errs towards 'pending', which leaves a branch
+    open for a human; the opposite error closes somebody's work.
+    """
     verdict = {}
     for path in pages:
         keys = keys_added(base, ref, path)
+        rows = added_rows(base, ref, path)
         full = os.path.join(root, path)
-        if not keys:
+        if not keys and not rows:
             verdict[path] = ("no-keys", [])
         elif not os.path.exists(full):
             verdict[path] = ("page-absent", sorted(keys))
         else:
             cur = open(full, encoding="utf-8").read()
             missing = sorted(k for k in keys if ("[%s]" % k) not in cur)
+            missing += sorted("row %s" % r[:40] for r in rows if r not in cur)
             verdict[path] = ("landed" if not missing else "pending", missing)
     return verdict
 
@@ -400,10 +543,16 @@ def main(argv=None):
         p["_files"] = sh(["git", "diff", "--name-only", p["_base"], ref]).split()
         p["_pages"] = sorted(f for f in p["_files"] if f.startswith("constants/"))
         p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
-        p["_contests"] = contests_a_cell(p["_base"], ref, p["_files"])
-        if p["_contests"]:
-            for g in p["_pages"]:
-                by_page[g].append(n)
+        p["_bound_slots"], p["_key_slots"] = contested_slots(
+            p["_base"], ref, p["_files"])
+        p["_slots"] = p["_bound_slots"] | p["_key_slots"]
+        p["_contests"] = bool(p["_slots"])
+        for g in p["_pages"]:
+            by_page[g].append(n)
+
+    races, contested_by, stack_of = partition_races(
+        dict((p["number"], p["_slots"]) for p in prs),
+        dict((p["number"], (p.get("author") or {}).get("login", "")) for p in prs))
 
     out = []
     for p in prs:
@@ -415,12 +564,21 @@ def main(argv=None):
         flags = sorted(objections.get(n, set()) - {author})
         notes = claim_check(p["title"], cells, p["_pages"],
                             added_bound_values(base, ref, p["_pages"]))
-        if p["_contests"]:
-            cluster = max((len(by_page[g]) for g in p["_pages"]), default=1)
+        if contested_by.get(n):
+            cluster = max(len(races[s]) for s in contested_by[n])
         else:
             cluster = 1
-            others_here = sorted(set(sum((by_page[g] for g in p["_pages"]), [])))
-            if others_here:
+            if n in stack_of:
+                group, slots = stack_of[n]
+                notes = notes + [
+                    "stack, not a race: %s by the same author (%s) on %s; "
+                    "merge in the author's declared order, do not ask for a "
+                    "consolidation" % (
+                        " ".join("#%d" % x for x in group), author,
+                        ", ".join(slot_label(s) for s in slots))]
+            others_here = sorted(set(sum((by_page[g] for g in p["_pages"]), []))
+                                  - {n})
+            if others_here and not p["_contests"]:
                 notes = notes + [
                     "shares %s with %s, but adds no bound row, no reference key "
                     "and no README change, so it cannot contest a cell"
@@ -494,17 +652,16 @@ def main(argv=None):
         if not rows:
             print("  (none)")
 
-    clusters = {g[len("constants/"):-len(".md")]: sorted(v)
-                for g, v in by_page.items() if len(v) > 1}
+    clusters = {slot_label(s_): sorted(v) for s_, v in races.items()}
     if clusters:
         print()
         print("=" * 78)
         print("CLUSTERS  (%d)" % len(clusters))
         print("=" * 78)
-        for g in sorted(clusters, key=lambda k: -len(clusters[k])):
+        for g in sorted(clusters, key=lambda k: (-len(clusters[k]), k)):
             mem = clusters[g]
-            print("  %-8s (%d): %s" % (g, len(mem),
-                                       " ".join("#%d" % x for x in mem)))
+            print("  %-16s (%d): %s" % (g, len(mem),
+                                        " ".join("#%d" % x for x in mem)))
             have = sorted((asked[x][0], x) for x in mem if x in asked)
             missing = [x for x in mem if x not in asked]
             if have:
