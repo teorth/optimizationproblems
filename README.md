@@ -84,7 +84,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [40a](https://teorth.github.io/optimizationproblems/constants/40a.html) | Lehmer’s Mahler measure constant | 1 | 1.176280... |
 | [40b](https://teorth.github.io/optimizationproblems/constants/40b.html) | Asymptotic Dobrowolski constant for Lehmer’s problem | $9/4$ | $\infty$ |
 | [41a](https://teorth.github.io/optimizationproblems/constants/41a.html) | Moving sofa constant | 2.2195 | 2.37 (2.2195*)|
-| [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.727*) |
+| [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.7268*) |
 | [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | >0.5 (0.501*) | 0.686360751 (0.6863607438*) |
 | [43](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | 0.8559 (0.860*) | 0.86602540378 |
 | [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.5 |
@@ -153,6 +153,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) **Improved upper bound (unrefereed)**, 7 December 2026. $C\_{41b}\le 4317/2500=1.7268$\* using a finer exact rational partition of the same seven-dimensional placement root. Independent C/GMP repeat. [Feng2026c41b]. Kairui Feng (SII & Tongji). Prepared with OpenAI Codex. [Proof and replay](https://github.com/kelvinfkr/tao-41b-certificate-20261207/tree/237c34ed515e207e493229b6fddb73ced33b8e88).
 
 - [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **replay recorded, marker kept**, 7 Dec 2026: the asterisked upper row $C\_{1b} \le 0.380855629031502489$\* [Feng2026b] now records an independent replay posted in its thread after the merge, by `@pinfloyd` ([#565](https://github.com/teorth/optimizationproblems/pull/565#issuecomment-7464415206)), who is not the submitter: two separately written standard-library verifiers on the published witness reproduce the maximising shift, the integer overlap and the exact fraction of the row. The marker is retained: marker removal is not an unattended decision and the replayer does not ask for it.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **independent check recorded, marker kept**, 7 Dec 2026: the asterisked lower row $C\_{97} \ge 0.8510427094\ldots$\* [Abd2026] no longer says "not yet replayed by a second party" — Kairui Feng (`@kelvinfkr`, [#564](https://github.com/teorth/optimizationproblems/pull/564#issuecomment-7457541669)) reported an Arb interval-arithmetic check of it on 6 Dec and closed his own competing branch in favour of it. He publishes no reproduced figures, so the row records what was claimed and by whom, and the marker stays.
