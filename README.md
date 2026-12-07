@@ -128,7 +128,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [79](https://teorth.github.io/optimizationproblems/constants/79a.html) | Asymptotic essential-dimension ratio of the symmetric groups | $\frac{1}{2}$ | 1 |
 | [80](https://teorth.github.io/optimizationproblems/constants/80a.html) | Ising perceptron capacity threshold | >0 (0.833078599*) | 0.847 (0.833078600*) |
 | [81](https://teorth.github.io/optimizationproblems/constants/81a.html) | Brun's constant | 1.840503 | 2.288490 (2.2810294*) |
-| [82](https://teorth.github.io/optimizationproblems/constants/82a.html) | Essential minimum of the Zhang-Zagier height | 0.24874 (0.249832329*) | 0.2519694883 (0.2518729*) |
+| [82](https://teorth.github.io/optimizationproblems/constants/82a.html) | Essential minimum of the Zhang-Zagier height | 0.24874 (0.249832329*) | 0.2519694883 (0.2518728179*) |
 | [83](https://teorth.github.io/optimizationproblems/constants/83a.html) | Wirsing Constant | 0.30366300 | 0.30366300 |
 | [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) | Erdős unit distance exponent | 1.03190 (1.0431722305539701*) | $\frac{4}{3}-\varepsilon$ ($\frac{4}{3}-\frac{2^{-2^{664}}}{514560000000}$* explicit) |
 | [84b](https://teorth.github.io/optimizationproblems/constants/84b.html) | Sum-product exponent for the reals | $\frac{4}{3}+\frac{10}{4407}\approx 1.3356$ | $<2$ (1.9993*) |
@@ -153,6 +153,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [82](https://teorth.github.io/optimizationproblems/constants/82a.html) **Tighter upper enclosure (unrefereed)**, 7 December 2026. $C_{82} < 0.2518728179$\* by Kairui Feng (SII & Tongji), evaluating LaVerdi's existing Doche witness with two outward Arb replays. The previous reported ceiling was $0.2518728823720683$. [Certificate and replay](https://github.com/kelvinfkr/tao-82a-certificate-20261207/tree/557abb820a4b74ada2da94d85f8ad134ec40c928). Prepared with OpenAI Codex assistance.
 
 - [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **replay recorded, marker kept**, 7 Dec 2026: the asterisked upper row $C\_{1b} \le 0.380855629031502489$\* [Feng2026b] now records an independent replay posted in its thread after the merge, by `@pinfloyd` ([#565](https://github.com/teorth/optimizationproblems/pull/565#issuecomment-7464415206)), who is not the submitter: two separately written standard-library verifiers on the published witness reproduce the maximising shift, the integer overlap and the exact fraction of the row. The marker is retained: marker removal is not an unattended decision and the replayer does not ask for it.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **independent check recorded, marker kept**, 7 Dec 2026: the asterisked lower row $C\_{97} \ge 0.8510427094\ldots$\* [Abd2026] no longer says "not yet replayed by a second party" — Kairui Feng (`@kelvinfkr`, [#564](https://github.com/teorth/optimizationproblems/pull/564#issuecomment-7457541669)) reported an Arb interval-arithmetic check of it on 6 Dec and closed his own competing branch in favour of it. He publishes no reproduced figures, so the row records what was claimed and by whom, and the marker stays.
