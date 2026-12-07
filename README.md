@@ -145,7 +145,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.265988*) | 0.315514 (0.2995553*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
 | [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.30294016* | 0.303487806321338135* |
-| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | 1.570479158429 |
+| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | < 1.570479140232* |
 | [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 13/10 |
 | [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.3385*) |
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.8510511166*) | 0.851127036596 (0.85105111965443898551934756*) |
@@ -153,6 +153,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [94](https://teorth.github.io/optimizationproblems/constants/94a.html) **candidate upper bound:** $C\_{94} < 1.570479140232$\* by Kairui Feng, 7 Dec 2026. Exact pricing over 2,322 scenarios for a six-class Advanced Harmonic v4 reweighting, with additive constant at most 7,015 bins. [Certificate and replay](https://github.com/kelvinfkr/gpu_densecompute/blob/c356f8a6932d083e855a73f510c5f8ae921dfa5c/hunt_2026/verified_records/2026-12-07/tao-94a/README.md).
 
 - [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **replay recorded, marker kept**, 7 Dec 2026: the asterisked upper row $C\_{1b} \le 0.380855629031502489$\* [Feng2026b] now records an independent replay posted in its thread after the merge, by `@pinfloyd` ([#565](https://github.com/teorth/optimizationproblems/pull/565#issuecomment-7464415206)), who is not the submitter: two separately written standard-library verifiers on the published witness reproduce the maximising shift, the integer overlap and the exact fraction of the row. The marker is retained: marker removal is not an unattended decision and the replayer does not ask for it.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **independent check recorded, marker kept**, 7 Dec 2026: the asterisked lower row $C\_{97} \ge 0.8510427094\ldots$\* [Abd2026] no longer says "not yet replayed by a second party" — Kairui Feng (`@kelvinfkr`, [#564](https://github.com/teorth/optimizationproblems/pull/564#issuecomment-7457541669)) reported an Arb interval-arithmetic check of it on 6 Dec and closed his own competing branch in favour of it. He publishes no reproduced figures, so the row records what was claimed and by whom, and the marker stays.
