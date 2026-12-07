@@ -98,7 +98,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [52](https://teorth.github.io/optimizationproblems/constants/52a.html) | Satisfiability threshold for random 3-SAT | 3.52 | 4.490 (4.2667842940288*) |
 | [53](https://teorth.github.io/optimizationproblems/constants/53a.html) | Davenport constant for $C_n^3$ | 3 | 4 |
 | [54](https://teorth.github.io/optimizationproblems/constants/54a.html) | Beurling–Ahlfors transform constant | 1 | 1 |
-| [55](https://teorth.github.io/optimizationproblems/constants/55a.html) | Coefficient of the acyclic chromatic index | 1 | 3.142 (3.048*) |
+| [55](https://teorth.github.io/optimizationproblems/constants/55a.html) | Coefficient of the acyclic chromatic index | 1 | 3.142 (3.047766084*) |
 | [56](https://teorth.github.io/optimizationproblems/constants/56a.html) | $\mathrm{GL}_2$ Ramanujan conjecture exponent | 0 | $\tfrac{7}{64}=0.109375$ |
 | [57a](https://teorth.github.io/optimizationproblems/constants/57a.html) | Bloch’s constant | $\frac{\sqrt{3}}{4}+2\times 10^{-4}$ ($\frac{\sqrt{3}}{4}+0.0153 \approx 0.448312$*) | $\dfrac{1}{\sqrt{1+\sqrt{3}}}\,\dfrac{\Gamma(1/3)\Gamma(11/12)}{\Gamma(1/4)}\approx 0.4719$ (0.471861652113*) |
 | [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ (0.51*) | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
@@ -153,6 +153,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [55](https://teorth.github.io/optimizationproblems/constants/55a.html) **candidate upper bound** $C\_{55} \le 3.047766084$\* by Kairui Feng, 8 Dec 2026. A sharper rational supersolution for the weighted witness-forest proof. [Certificate and independent recomputation](https://github.com/kelvinfkr/tao-55a-certificate-20261208/tree/9c7f4d3e0305c7063f2f15064fa77a30acb8915b).
 
 - [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **replay recorded, marker kept**, 7 Dec 2026: the asterisked upper row $C\_{1b} \le 0.380855629031502489$\* [Feng2026b] now records an independent replay posted in its thread after the merge, by `@pinfloyd` ([#565](https://github.com/teorth/optimizationproblems/pull/565#issuecomment-7464415206)), who is not the submitter: two separately written standard-library verifiers on the published witness reproduce the maximising shift, the integer overlap and the exact fraction of the row. The marker is retained: marker removal is not an unattended decision and the replayer does not ask for it.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **independent check recorded, marker kept**, 7 Dec 2026: the asterisked lower row $C\_{97} \ge 0.8510427094\ldots$\* [Abd2026] no longer says "not yet replayed by a second party" — Kairui Feng (`@kelvinfkr`, [#564](https://github.com/teorth/optimizationproblems/pull/564#issuecomment-7457541669)) reported an Arb interval-arithmetic check of it on 6 Dec and closed his own competing branch in favour of it. He publishes no reproduced figures, so the row records what was claimed and by whom, and the marker stays.
