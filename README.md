@@ -36,7 +36,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840746644975107662540776574*) | 3.3177 |
 | [10a](https://teorth.github.io/optimizationproblems/constants/10a.html) | The real Grothendieck constant | $\frac{6\pi}{11}\approx 1.71360$ (1.773*) | $\frac{\pi}{2\log(1+\sqrt{2})} - 10^{-4} \approx 1.78211$ (1.77987164*) |
 | [10b](https://teorth.github.io/optimizationproblems/constants/10b.html) | The complex Grothendieck constant | 1.35584631827168 (1.4*) | 1.40491 (1.404898554746*) |
-| [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) | Spencer discrepancy constant (“six standard deviations suffice”) | 1.767766 | 3.999112 (2.899*) |
+| [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) | Spencer discrepancy constant (“six standard deviations suffice”) | 1.767766 | 3.999112 (2.846*) |
 | [11a](https://teorth.github.io/optimizationproblems/constants/11a.html) | $L^1$ Poincaré constant on the Hamming cube | $\sqrt{\pi/2} \approx 1.2533$ | $\pi/2 - 0.00013 \approx 1.5707$ ($\sqrt{\pi/2}$*) |
 | [11b](https://teorth.github.io/optimizationproblems/constants/11b.html) | Critical exponent for isoperimetric inequality on the Hamming cube | 0.5 | 0.5 |
 | [12](https://teorth.github.io/optimizationproblems/constants/12a.html) | The Beardwood–Halton–Hammersley constant | 0.6277 (0.6656*) | 0.8810 (0.8356*) |
@@ -156,6 +156,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) **improved upper bound (unverified):** $C\_{10c} \le 1423/500 = 2.846$\* [Eri10c2026] for **all** $n \ge 1$ (and $\mathrm{disc}(A) \le 2.794\sqrt{n} + 1.11$, $\limsup D\_n \le 2.7936$) by Lluís Eriksson (`@lluiseriksson`), 10 Dec 2026 (previously $3.999112$ [RS2026] and $2.899$\* [Iqb2026e]): breaks the one-sided additive ODE barrier ($2.822924$) via rank-1 collinearity collapse ($2n \to n$) using coupled symmetric row potentials $H(\phi(t\_{i+}), \phi(t\_{i-}))$ and a signed-weight capped trace lemma, backed by dual directed-rounding interval verifiers (50-digit AST-audited stdlib Python + `14/14` pytest controls, plus an independent 40-digit `mpmath.iv` replicator) and 28 standalone `Init`-only Lean 4.36.0 theorems for the algebraic, Bernstein, and coupling layers (`0 sorry`, `0 native_decide`; [paper](https://airr.science/papers/ARR-2026-7D8DD5VHJA9ZHR9F/), [bundle @ `2ca392b`](https://github.com/lluiseriksson/spencer-c10c-coupled-pde/tree/2ca392be7447cbe9582c32e127a458e37cb6aa1c)). Prepared with AI assistance under human direction and review; marked `*` pending independent third-party replay.
 
 - [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) **replay recorded, marker kept**, 10 Dec 2026: the asterisked upper bound $C\_{3a} \le (1173e-596)/(814e-237)$\* [Eri2026] now records an independent replay by `@c-jeremy` ([#649](https://github.com/teorth/optimizationproblems/pull/649#issuecomment-7573170591)) of the entropy certificate and the Grid-lemma multipliers; the rules and transfer inherited from [K2026c] were not re-proved, so the marker stays.
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **marker removed**, 10 Dec 2026: the lower bound $3$ holds by the definition of $R$ and is no longer asterisked.
