@@ -93,7 +93,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.70700905654208317$\*) | 3.879 (3.590625*) |
 | [48](https://teorth.github.io/optimizationproblems/constants/48a.html) | One-dimensional convex sub-Gaussian comparison constant | $\approx 5.33386$ | $\approx 5.33386$ |
 | [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.567868436047630$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
-| [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.61480*) | $<1$ (0.5 for product states) |
+| [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.62156*) | $<1$ (0.5 for product states) |
 | [51](https://teorth.github.io/optimizationproblems/constants/51a.html) | Erdős maximum term problem | 0.5850788196744 | $\frac{31}{50} = 0.62$ |
 | [52](https://teorth.github.io/optimizationproblems/constants/52a.html) | Satisfiability threshold for random 3-SAT | 3.52 | 4.490 (4.2667842940288*) |
 | [53](https://teorth.github.io/optimizationproblems/constants/53a.html) | Davenport constant for $C_n^3$ | 3 | 4 (3.294118*) |
@@ -156,6 +156,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [50](https://teorth.github.io/optimizationproblems/constants/50a.html) **improved lower bound (unverified):** $C\_{50} \ge 15539/25000 = 0.62156$\* [Eri50a2026b] by Lluís Eriksson (`@lluiseriksson`), 10 Dec 2026 (previously $0.614$ [BBKL26] and $0.61480$\* [Eri50a2026]; exact infimum $0.62157292\ldots$, plus isotropic $\ge 497/800 = 0.62125$ and triangle-free $\ge 7821/12500 = 0.62568 > 5/8$): directly from polynomial-time Lasserre level-2 star monogamy with zero matching rounding, zero odd-set polytopes, zero Kikuchi hierarchy, and zero algorithm mixing, via oblate 3D Gaussian rounding ($\kappa = 4/5$), antipodally-conjugate Pythagorean tangent frames $(28/53, 45/53)$, and a single depth-1 commuting Pauli-rotation circuit ($\lambda = 79/1000$), verified by an AST-audited zero-float pure-`Fraction` Python checker (`7/7` pytest, $3{,}488$ rational subintervals, exact $\mathbb{Q}[i]$ $K\_4$ statevector) and 27 standalone `Init`-only Lean 4.36.0 theorems (`0 sorry`, `0 Classical.choice`, `0 native_decide`; [paper](https://airr.science/papers/ARR-2026-3WBG0NNYEG9FT9TJ/), [bundle @ `950774f`](https://github.com/lluiseriksson/qmc-c50-commuting-circuit/tree/950774f3eda01a0ef139ef367875f109db2d709b)). Prepared with AI assistance under human direction and review; marked `*` pending independent third-party replay.
 
 - [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) **replay recorded, marker kept**, 10 Dec 2026: the asterisked upper bound $C\_{3a} \le (1173e-596)/(814e-237)$\* [Eri2026] now records an independent replay by `@c-jeremy` ([#649](https://github.com/teorth/optimizationproblems/pull/649#issuecomment-7573170591)) of the entropy certificate and the Grid-lemma multipliers; the rules and transfer inherited from [K2026c] were not re-proved, so the marker stays.
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **marker removed**, 10 Dec 2026: the lower bound $3$ holds by the definition of $R$ and is no longer asterisked.
