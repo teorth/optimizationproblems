@@ -226,6 +226,137 @@ def test_slot_label():
     assert triage.slot_label(("1b", "Sam2026i")) == "1b [Sam2026i]"
 
 
+def test_asterisk_removal_is_not_superseded():
+    """#624 unstarred $9.3405$* -> $9.3405$ and $9.6803$* -> $9.6803$ on 22a.
+    A raw substring check matched '$9.3405$' inside '$9.3405$*', labelling the
+    PR SUPERSEDED before it landed."""
+    base_22a = """\
+# C_22a
+
+## Known upper bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $9.6803$* | [SCIEL2026c] | First. |
+| $9.3405$* | [V2026d] | Second. |
+
+## References
+
+- [SCIEL2026c] SCIEL.
+- [V2026d] Varlamov.
+"""
+    pr_624 = (base_22a
+              .replace("| $9.6803$* | [SCIEL2026c] |", "| $9.6803$ | [SCIEL2026c] |")
+              .replace("| $9.3405$* | [V2026d] |", "| $9.3405$ | [V2026d] |"))
+    req = triage._required_bound_counts(base_22a, pr_624)
+    assert req == {("upper", "$9.6803$"): 1, ("upper", "$9.3405$"): 1}, req
+
+    status_before, missing_before = triage._page_landed(base_22a, set(), req)
+    assert status_before == "pending" and len(missing_before) == 2, (status_before, missing_before)
+
+    partial = base_22a.replace("| $9.6803$* | [SCIEL2026c] |", "| $9.6803$ | [SCIEL2026c] |")
+    status_partial, missing_partial = triage._page_landed(partial, set(), req)
+    assert status_partial == "pending" and len(missing_partial) == 1
+
+    status_after, missing_after = triage._page_landed(pr_624, set(), req)
+    assert status_after == "landed" and missing_after == []
+
+    # Prefix collision ($2$ vs $2.5$) or same string inside Comments must not read as landed
+    base_p = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $2.5$ | [A] | Cf. $2$ earlier. |\n"
+    pr_p = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $2.5$ | [A] | Cf. $2$ earlier. |\n| $2$ | [B] | New. |\n"
+    req_p = triage._required_bound_counts(base_p, pr_p)
+    assert triage._page_landed(base_p, {"B"}, req_p)[0] == "pending"
+    # Even if key [B] landed on Comments-reworded page, bound cell check still passes on exact Bound match
+    reworded = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $2$ | [B], [C] | Reworded. |\n"
+    assert triage._page_landed(reworded, {"B"}, req_p)[0] == "landed"
+
+
+def test_claim_check_respects_scale_factors():
+    """#618 on 89d added $1.69556\\times 10^{-9}$* below $0.6869 \\cdot 2^{-20}$;
+    dropping scale factors compared 1.69556 against 0.6869 and flagged CROSSES."""
+    cells = {
+        "89d": (r"$1/\binom{539}{6}$ ($1.5\times 10^{-9}$*)",
+                r"$0.6869 \cdot 2^{-20}$ ($0.661372438711 \cdot 2^{-20}$*)"),
+        "101a": ("3", "$2^{143}$*"),
+    }
+    base_89d = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $1.5\\times 10^{-9}$* | [Old] | Prev. |\n"
+    pr_618 = base_89d + "| $1.69556\\times 10^{-9}$* | [Roe2026] | Improved. |\n"
+    vals_618 = triage._added_bound_entries(base_89d, pr_618)
+    assert len(vals_618) == 1 and vals_618[0][0] == "lower"
+    assert triage.claim_check("89d: improved lower bound", cells, ["constants/89d.md"], vals_618) == []
+
+    # True crossing: lower 1.0e-6 > upper 6.55e-7
+    pr_cross = base_89d + "| $1.0\\times 10^{-6}$* | [Bad] | Too high. |\n"
+    notes_cross = triage.claim_check(
+        "89d: lower", cells, ["constants/89d.md"], triage._added_bound_entries(base_89d, pr_cross))
+    assert any("CROSSES" in x for x in notes_cross), notes_cross
+
+    # Large binary exponent (#673 on 101a): 2^{112}* vs 2^{143}*
+    base_101a = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $2^{143}$* | [SA617c] | Cutoff. |\n"
+    pr_673 = base_101a + "| $2^{112}$* | [Iqb2026g] | Improved. |\n"
+    notes_101a = triage.claim_check(
+        "101a: improved upper bound", cells, ["constants/101a.md"],
+        triage._added_bound_entries(base_101a, pr_673))
+    assert notes_101a == [], notes_101a
+
+
+def test_claim_check_ignores_new_sibling_page():
+    """#629 proposed 9c (not yet in README); fallback matched 9a and flagged CROSSES."""
+    cells = {"9a": ("3.2588", "3.3177")}
+    base_9c = ""
+    pr_629 = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $>6.30293$* | [Sparks] | C13. |\n"
+    vals = triage._added_bound_entries(base_9c, pr_629)
+    assert triage.claim_check("9c: lower bound", cells, ["constants/9c.md"], vals) == []
+
+
+def test_claim_check_uses_row_side_and_ignores_marker_flips():
+    cells = {"93a": ("0.3028", "0.3035")}
+    base = UPPER_LOWER_PAGE
+    # Dual-side PR whose title omits 'lower'/'upper'
+    dual = (base
+            .replace("| $0.303490059061597222$* | [BCK2026] | Second. |",
+                     "| $0.303490059061597222$* | [BCK2026] | Second. |\n| $0.303400$* | [NewU] | Better upper. |")
+            .replace("| $>0.30283009$* | [AF2026] | Second. |",
+                     "| $>0.30283009$* | [AF2026] | Second. |\n| $>0.302900$* | [NewL] | Better lower. |"))
+    entries = triage._added_bound_entries(base, dual)
+    assert ("upper", triage.Decimal("0.303400")) in entries
+    assert ("lower", triage.Decimal("0.302900")) in entries
+    assert triage.claim_check("93a: tighten both sides", cells, ["constants/93a.md"], entries) == []
+
+    # Pure asterisk removal does not emit new bound entries
+    unstar = base.replace("| $0.303490059061597222$* | [BCK2026] |", "| $0.303490059061597222$ | [BCK2026] |")
+    assert triage._added_bound_entries(base, unstar) == []
+
+
+def test_missing_recent_progress_note():
+    row_fmt = "| [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon | %s | 1.50 | |"
+    before_readme = "\n".join([
+        row_fmt % "1.36",
+        "",
+        "## Recent progress",
+        "",
+        "- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **old**, 9 Dec 2026: old.",
+    ])
+    # #647: edits cell without adding a Recent progress bullet
+    after_no_prog = before_readme.replace(row_fmt % "1.36", row_fmt % "1.38*")
+    diff_no_prog = "\n".join([
+        "--- a/README.md", "+++ b/README.md",
+        "-" + (row_fmt % "1.36"), "+" + (row_fmt % "1.38*"),
+    ])
+    note = triage._missing_progress_note(before_readme, after_no_prog, diff_no_prog)
+    assert note is not None and "Recent progress" in note and "CROSSES" not in note, note
+
+    # Normal PR adds a Recent progress bullet
+    after_ok = after_no_prog.replace(
+        "## Recent progress\n\n",
+        "## Recent progress\n\n- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **new**, 10 Dec 2026: new.\n")
+    assert triage._missing_progress_note(before_readme, after_ok, diff_no_prog) is None
+
+    # Prose-only README edit without touching table cells -> None
+    diff_prose = "--- a/README.md\n+++ b/README.md\n-old\n+new\n"
+    assert triage._missing_progress_note(before_readme, before_readme.replace("old.", "new."), diff_prose) is None
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
