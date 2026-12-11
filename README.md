@@ -132,7 +132,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [83](https://teorth.github.io/optimizationproblems/constants/83a.html) | Wirsing Constant | 0.30366300 | 0.30366300 |
 | [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) | Erdős unit distance exponent | 1.03190 (1.0431722305539701*) | $\frac{4}{3}-\varepsilon$ ($\frac{4}{3}-\frac{2^{-2^{664}}}{514560000000}$* explicit) |
 | [84b](https://teorth.github.io/optimizationproblems/constants/84b.html) | Sum-product exponent for the reals | $\frac{4}{3}+\frac{10}{4407}\approx 1.3356$ | $<2$ (1.94828*) |
-| [85](https://teorth.github.io/optimizationproblems/constants/85a.html) | Exponent for commutators close to the identity | 1 | 4 (3*) |
+| [85](https://teorth.github.io/optimizationproblems/constants/85a.html) | Exponent for commutators close to the identity | 1 | 4 (2*) |
 | [86](https://teorth.github.io/optimizationproblems/constants/86a.html) | Schur–Siegel–Smyth trace constant | 1.80220 (1.802224680654*) | 1.8054838 |
 | [87](https://teorth.github.io/optimizationproblems/constants/87a.html) | Martinet's constant for totally real number fields | 60.8395 | 857.567 (833.2436469*) |
 | [88a](https://teorth.github.io/optimizationproblems/constants/88a.html) | Bounded prime gap constant | 2 | 186 |
@@ -156,6 +156,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [85](https://teorth.github.io/optimizationproblems/constants/85a.html) **improved upper bound (unverified):** $C\_{85}\le 2$* [Spa85a2026] by Zach Sparks (falsIF.ai), 10 Dec 2026 (previously $3$* [Jac2026]): a row-dependent Cuntz lift and a weighted boundary-source contraction give $m_H(\varepsilon)\le 22050000\log^2(1/\varepsilon)$ for $0<\varepsilon\le 1/2$ and all infinite-dimensional complex Hilbert spaces ([analytical proof and exact scalar checks](https://github.com/zpsparks2026/optimizationproblems/blob/8c5434b0dcdcebb1643a5a5bbbdc24d02e2682a9/falsifai-research/c85a-exponent-two/PROOF.md)). Developed with GPT-6.2 under owner direction; no independent third-party, full native or kernel certification claimed.
 
 - [90](https://teorth.github.io/optimizationproblems/constants/90a.html) **marker removed, certified upper bound improved**, 10 Dec 2026: $C\_{90} \le 13999$ [DLLY2026] (X. Dai, H. Li, J. Li, S. Yi, [arXiv:2611.15110](https://arxiv.org/abs/2611.15110)) is no longer asterisked, on review of the paper's exact-arithmetic verification; the certified upper bound falls from $615999$ [BBMST2022] to $13999$.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **index corrected**, 10 Dec 2026: the maximising knot of [Can2026b] is $m = 28803$ in the page's knot formula (convolution index $28802$), as `@mfethe1`'s replay observed; rechecked here from the pinned certificate. The bound is unchanged.
