@@ -153,7 +153,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (1189/3360*) |
 | [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.552317444*) |
 | [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $2^{112}$\* |
-| [102](https://teorth.github.io/optimizationproblems/constants/102a.html) | Packing density of regular tetrahedra | $.8563476771569257$ | $1-2.6\times10^{-25}$ ($1-3\times10^{-12}$*) |
+| [102](https://teorth.github.io/optimizationproblems/constants/102a.html) | Packing density of regular tetrahedra | $.8563476771569257$ | $1-2.6\times10^{-25}$ ($1-3\times 10^{-12}$ *) |
 
 
 ## Recent progress
