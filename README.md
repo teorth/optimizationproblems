@@ -90,7 +90,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.5 |
 | [45](https://teorth.github.io/optimizationproblems/constants/45a.html) | Density of odd integers that are the sum of a prime and a power of two | 0.107648 | 0.490180063290061 (0.48935468*) |
 | [46](https://teorth.github.io/optimizationproblems/constants/46a.html) | Fourier restriction constant for the 2-sphere | 3 |  $\frac{22}{7}\approx 3.142857$  |
-| [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.70700905654208317$\*) | 3.879 (3.590625*) |
+| [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.70700905654228802$\*) | 3.879 (3.590625*) |
 | [48](https://teorth.github.io/optimizationproblems/constants/48a.html) | One-dimensional convex sub-Gaussian comparison constant | $\approx 5.33386$ | $\approx 5.33386$ |
 | [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.567868436047630$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
 | [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.61480*) | $<1$ (0.5 for product states) |
@@ -156,6 +156,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [47](https://teorth.github.io/optimizationproblems/constants/47a.html) **improved lower bound (unverified):** $C\_{47}>1.70700905654228802$\* [Sparks2026c47] by Zach Sparks (falsIF.ai), 10 December 2026. [Exact finite proof and replay](https://github.com/zpsparks2026/optimizationproblems/tree/81f76a25985162b2a9c2732401f774a888988f4e/falsifai-research/c47a-centered-maximal).
 
 - [90](https://teorth.github.io/optimizationproblems/constants/90a.html) **marker removed, certified upper bound improved**, 10 Dec 2026: $C\_{90} \le 13999$ [DLLY2026] (X. Dai, H. Li, J. Li, S. Yi, [arXiv:2611.15110](https://arxiv.org/abs/2611.15110)) is no longer asterisked, on review of the paper's exact-arithmetic verification; the certified upper bound falls from $615999$ [BBMST2022] to $13999$.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **index corrected**, 10 Dec 2026: the maximising knot of [Can2026b] is $m = 28803$ in the page's knot formula (convolution index $28802$), as `@mfethe1`'s replay observed; rechecked here from the pinned certificate. The bound is unchanged.
