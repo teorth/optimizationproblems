@@ -62,7 +62,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [23a](https://teorth.github.io/optimizationproblems/constants/23a.html) | Smallest unsolved instance of the Hadamard conjecture | 2396 (2676*) | $\infty$ |
 | [23b](https://teorth.github.io/optimizationproblems/constants/23b.html) | Minimal condition number decay for sign matrices | $\frac{5}{23}$ | $1/2$ |
 | [23c](https://teorth.github.io/optimizationproblems/constants/23c.html) | Asymptotic counting exponent for partial Hadamard matrices | 1 | 3 (2*) |
-| [24](https://teorth.github.io/optimizationproblems/constants/24a.html) | Komlós discrepancy constant | $1+\sqrt{2}$ | 36 (6.9013*) |
+| [24](https://teorth.github.io/optimizationproblems/constants/24a.html) | Komlós discrepancy constant | $1+\sqrt{2}$ | 36 (6.83885*) |
 | [25](https://teorth.github.io/optimizationproblems/constants/25a.html) | Mahler volume product constant | $\pi$ (4*) | 4 |
 | [26a](https://teorth.github.io/optimizationproblems/constants/26a.html) | Bohnenblust--Hille constant on the Boolean cube | $2$ | $\infty$ |
 | [26b](https://teorth.github.io/optimizationproblems/constants/26b.html) | Multilinear Bohnenblust--Hille constant (real) | $2$ | $\infty$ |
@@ -156,6 +156,8 @@ Bounds for which the level of available verification is currently at minimal lev
 
 
 ## Recent progress
+
+- [24](https://teorth.github.io/optimizationproblems/constants/24a.html) **improved upper bound (unverified):** $C\_{24} \le 683885/100000 = 6.83885$\* [Eri24a2026] by Lluís Eriksson (`@lluiseriksson`), 10 Dec 2026 (previously $36$ [KL2026] and $6.9013$\* [AS2026]): replaces the uniform fiber of [AS2026] with a log-concave $z$-shifted Gaussian fiber-weighted Steiner-epigraph lift and an elementary two-sided cosine-transform Fourier enclosure valid in every dimension $d \ge 1$, verified by a zero-float exact-$\mathbb{Z}$ Python stdlib interval checker (`10/10` pytest), an independent 100-digit `mpmath.iv` verifier, and 18 standalone `Init`-only Lean 4.36.0 theorems (`0 sorry`, `0 Classical.choice`, `0 native_decide`; [paper](https://airr.science/papers/ARR-2026-5Q8FWAWMWD8TN986/), [bundle @ `d91e0f5`](https://github.com/lluiseriksson/komlos-weighted-epigraph-lift/tree/d91e0f5182e06ea9d68df4b13f83fc22ffa31c04)). Prepared with AI assistance under human direction and review; marked `*` pending independent third-party replay.
 
 - [90](https://teorth.github.io/optimizationproblems/constants/90a.html) **marker removed, certified upper bound improved**, 10 Dec 2026: $C\_{90} \le 13999$ [DLLY2026] (X. Dai, H. Li, J. Li, S. Yi, [arXiv:2611.15110](https://arxiv.org/abs/2611.15110)) is no longer asterisked, on review of the paper's exact-arithmetic verification; the certified upper bound falls from $615999$ [BBMST2022] to $13999$.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **index corrected**, 10 Dec 2026: the maximising knot of [Can2026b] is $m = 28803$ in the page's knot formula (convolution index $28802$), as `@mfethe1`'s replay observed; rechecked here from the pinned certificate. The bound is unchanged.
