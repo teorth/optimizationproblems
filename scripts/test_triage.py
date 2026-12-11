@@ -357,6 +357,27 @@ def test_missing_recent_progress_note():
     assert triage._missing_progress_note(before_readme, before_readme.replace("old.", "new."), diff_prose) is None
 
 
+def test_claim_check_ignores_parenthetical_prose_gloss():
+    """#667 on 50a had upper cell '$<1$ (0.5 for product states)': the parenthetical
+    is prose, not a starred bound, so claim_check must compare against 1 rather than 0.5."""
+    cells = {"50a": ("0.614 (0.61480*)", "$<1$ (0.5 for product states)")}
+    assert triage.plain(cells["50a"][1]) == [triage.Decimal("1")]
+    assert triage.claim_check(
+        "50a: improved lower bound 0.62156*",
+        cells,
+        ["constants/50a.md"],
+        [("lower", triage.Decimal("0.62156"))],
+    ) == []
+    # Genuine crossing (> 1) still flags CROSSES
+    cross = triage.claim_check(
+        "50a: improved lower bound 1.05*",
+        cells,
+        ["constants/50a.md"],
+        [("lower", triage.Decimal("1.05"))],
+    )
+    assert any("CROSSES" in x for x in cross), cross
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
