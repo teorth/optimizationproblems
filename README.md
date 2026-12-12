@@ -33,7 +33,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [7a](https://teorth.github.io/optimizationproblems/constants/7a.html) | Irrationality measure of $\pi$ | 2 | $<7.101862832357$ (2*) |
 | [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) | Irrationality measure of $\Gamma(1/4)$ | 2 | $9.10 \times 10^{20}$ ($7.02 \times 10^{20}$*) |
 | [8](https://teorth.github.io/optimizationproblems/constants/8a.html) | Classical zero-free region constant | 0.755106 | 4.896 (0.755107*) |
-| [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840746644975107662540776574*) | 3.3177 |
+| [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840747759329015143042308943*) | 3.3177 |
 | [10a](https://teorth.github.io/optimizationproblems/constants/10a.html) | The real Grothendieck constant | $\frac{6\pi}{11}\approx 1.71360$ (1.773*) | $\frac{\pi}{2\log(1+\sqrt{2})} - 10^{-4} \approx 1.78211$ (1.77966891*) |
 | [10b](https://teorth.github.io/optimizationproblems/constants/10b.html) | The complex Grothendieck constant | 1.35584631827168 (1.4*) | 1.40491 (1.404898*) |
 | [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) | Spencer discrepancy constant (“six standard deviations suffice”) | 1.767766 | 3.999112 (2.899*) |
@@ -157,6 +157,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [9](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified):** $C\_9 > 3.258840747759329015143042308943$\* by [R. R. Kawane](https://doi.org/10.5281/zenodo.25129482), 12 Dec 2026 — joint multi-row factor refinement in dimension 700 (324 five-coordinate factors; verified by independent zero-dependency Python and C++17 checkers on x86\_64 and ARM64).
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{1a} \le 1.502664613334430$\* [Du2026-1a] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its witness, posted in [#692](https://github.com/teorth/optimizationproblems/pull/692#issuecomment-7642660635) and verified here from the API; the marker stays with the maintainer.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{1d} \le 1.451299567137482$\* [Du2026-1d] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its witness, posted in [#694](https://github.com/teorth/optimizationproblems/pull/694#issuecomment-7642660985) and verified here from the API; the marker stays with the maintainer.
 - [89a](https://teorth.github.io/optimizationproblems/constants/89a.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{89a} \le 0.0301388301229196$\* [Du2026-89a] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its certificate, posted in [#697](https://github.com/teorth/optimizationproblems/pull/697#issuecomment-7640995477) and verified here from the API; the marker stays with the maintainer.
