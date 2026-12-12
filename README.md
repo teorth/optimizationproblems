@@ -137,7 +137,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [87](https://teorth.github.io/optimizationproblems/constants/87a.html) | Martinet's constant for totally real number fields | 60.8395 | 857.567 (770.643156*) |
 | [88a](https://teorth.github.io/optimizationproblems/constants/88a.html) | Bounded prime gap constant | 2 | 186 |
 | [88b](https://teorth.github.io/optimizationproblems/constants/88b.html) | Exponent for bounded gaps between many primes | 0 | 3.8075 |
-| [90](https://teorth.github.io/optimizationproblems/constants/90a.html) | Maximum minimum modulus of a distinct covering system | 42 (44*) | 13999 (13199*) |
+| [90](https://teorth.github.io/optimizationproblems/constants/90a.html) | Maximum minimum modulus of a distinct covering system | 42 (48*) | 13999 (13199*) |
 | [89a](https://teorth.github.io/optimizationproblems/constants/89a.html) | Ramsey multiplicity constant of $K\_4$ | 0.0296 | 0.0301388757 (0.0301388301229196*) |
 | [89b](https://teorth.github.io/optimizationproblems/constants/89b.html) | Ramsey multiplicity constant of $K\_5$ | 0.001524 | 0.001648970526 (0.001648779435*) |
 | [89c](https://teorth.github.io/optimizationproblems/constants/89c.html) | Ramsey multiplicity constant of $K\_6$ | $0.000033123924116$ | $0.7406877630 \cdot 2^{-14}$ |
@@ -157,6 +157,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [90](https://teorth.github.io/optimizationproblems/constants/90a.html) **Improved lower bound** $C\_{90} \ge 48$\* [ZB2026] by Chunyin Zhao and Jiachen Bi, 12 Dec 2026, up from $44$\* [M2026]. The finite construction comes with a Lean 4 proof using `native_decide`.
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{1a} \le 1.502664613334430$\* [Du2026-1a] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its witness, posted in [#692](https://github.com/teorth/optimizationproblems/pull/692#issuecomment-7642660635) and verified here from the API; the marker stays with the maintainer.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{1d} \le 1.451299567137482$\* [Du2026-1d] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its witness, posted in [#694](https://github.com/teorth/optimizationproblems/pull/694#issuecomment-7642660985) and verified here from the API; the marker stays with the maintainer.
 - [89a](https://teorth.github.io/optimizationproblems/constants/89a.html) **replay recorded, marker kept**, 12 Dec 2026: the asterisked upper bound $C\_{89a} \le 0.0301388301229196$\* [Du2026-89a] now records A. Can Li's ([@arhancanli](https://github.com/arhancanli)) independent exact replay of its certificate, posted in [#697](https://github.com/teorth/optimizationproblems/pull/697#issuecomment-7640995477) and verified here from the API; the marker stays with the maintainer.
