@@ -271,6 +271,72 @@ def test_w10_label_letters():
     assert len(check_pages.label_letters(prog, ids)) == 1
 
 
+def test_w11_reference_after_contribution_notes():
+    def run_damage(text):
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".md", delete=False) as tf:
+            tf.write(text)
+            path = tf.name
+        try:
+            return check_pages.page_damage(path, "constants/ex.md")
+        finally:
+            os.unlink(path)
+
+    # #627: reference appended under ## Contribution notes
+    bad = """\
+# C_90
+
+## References
+
+- [M2026] M. Author. *Paper.*
+
+## Contribution notes
+
+Added with AI assistance.
+- [DLLY2026] Dai et al. *Covering systems.* arXiv:2611.15110.
+"""
+    got = [item for item in run_damage(bad) if item[0] == "W11"]
+    assert len(got) == 1 and "[DLLY2026]" in got[0][2], got
+
+    # Anchor-style reference outside ## References also caught
+    bad_anchor = bad.replace(
+        "- [DLLY2026] Dai",
+        '- <a id="DLLY2026"></a>**[DLLY2026]** Dai')
+    got_anchor = [item for item in run_damage(bad_anchor) if item[0] == "W11"]
+    assert len(got_anchor) == 1 and "[DLLY2026]" in got_anchor[0][2], got_anchor
+
+    # Contribution-note label with colon, markdown link, or key already defined in References are ignored
+    ok = """\
+# C_1b
+
+## References
+
+- <a id="M2026"></a>**[M2026]** M. Author. *Paper.*
+
+## Contribution notes
+
+- [Son2026]: Human-guided research with full provenance.
+- [Details](https://example.com) on the run.
+- [M2026] row reviewed by human.
+"""
+    assert [item for item in run_damage(ok) if item[0] == "W11"] == []
+
+
+def test_w9_replay_self_contradiction():
+    # Pre-fix #657: starred row simultaneously says 'pending independent third-party replay' and 'Independently replayed'
+    page_bad = _tbl([
+        "$0.380855628332897922$* | [Pang2026b] | Asterisked pending independent third-party replay. Independently replayed by [WeiW2026b].",
+        # Fixed text narrows the pending clause
+        "$0.380855628332897923$* | [Pang2026c] | Asterisked at submission pending independent third-party replay. Independently replayed by [WeiW2026b].",
+        # Single pending claim without recorded replay (1d / 3b)
+        "$4/3$* | [Tom2026] | Nested-contour certificate; not yet independently replayed across all 2,048 parts here.",
+        # Replay recorded, marker kept pending maintainer review
+        "$1.451299672123143$* | [VH2026d] | Independently replayed by [WeiW2026c]; marker kept pending maintainer review.",
+    ])
+    got = check_pages.unstarred_unverified_prose(page_bad, "constants/ex.md")
+    assert len(got) == 1 and got[0][0] == "W9", got
+    assert got[0][1] == "constants/ex.md:7" and "contradicts" in got[0][2], got
+
+
 if __name__ == "__main__":
     test_opposite_signs_do_not_match()
     test_readme_sign_error_is_reported()
@@ -280,4 +346,6 @@ if __name__ == "__main__":
     test_w6_hybrid_and_closed_form()
     test_w7_and_w9()
     test_w10_label_letters()
+    test_w11_reference_after_contribution_notes()
+    test_w9_replay_self_contradiction()
     print("ok")

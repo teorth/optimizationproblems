@@ -19,8 +19,8 @@ separate, occasional audit rather than part of the gate.
 It is deliberately narrow. A small LaTeX vocabulary is translated to sympy and
 anything left holding an unrecognised token is **skipped and reported as
 skipped, never guessed at** -- silently "correcting" a bound on a misparse would
-be far worse than leaving a historical row unchecked. Of 88 closed forms in the
-tables it reads 79; the rest carry summations, named constants or free variables.
+be far worse than leaving a historical row unchecked. The audit covers the Bound
+column on constant pages, both README bounds and the Recent progress list.
 
 Usage:
     python scripts/audit_approx.py          # report disagreements
@@ -69,22 +69,18 @@ def to_sympy(tex):
     if not t or SKIP_TOKENS.search(t):
         return None
 
+    # Work from the inside out: 73a has a square root in a denominator,
+    # and other rows have fractions under square roots.
     frac = re.compile(r"\\[tdc]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
-    for _ in range(8):
-        t, n = frac.subn(r"((\1)/(\2))", t)
-        if not n:
-            break
     t = re.sub(r"\\[tdc]?frac\s*(\d)\s*(\d)", r"((\1)/(\2))", t)
-
     root = re.compile(r"\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]*)\}")
-    for _ in range(6):
-        t, n = root.subn(r"((\2)**(Rational(1,1)/(\1)))", t)
-        if not n:
-            break
     sq = re.compile(r"\\sqrt\s*\{([^{}]*)\}")
     for _ in range(8):
-        t, n = sq.subn(r"(sqrt(\1))", t)
-        if not n:
+        before = t
+        t = frac.sub(r"((\1)/(\2))", t)
+        t = root.sub(r"((\2)**(Rational(1,1)/(\1)))", t)
+        t = sq.sub(r"(sqrt(\1))", t)
+        if t == before:
             break
     t = re.sub(r"\\sqrt\s*(\d+|\\pi|e)", r"(sqrt(\1))", t)
 
@@ -138,18 +134,47 @@ def same(a, b):
     return norm(a) == norm(b)
 
 
+def audit_cells(path, is_readme):
+    """Yield page bound cells or individual README formulas with line numbers."""
+    section = None
+    with io.open(path, encoding="utf-8") as lines:
+        for ln, line in enumerate(lines, 1):
+            line = line.strip()
+            if is_readme and line.startswith("## "):
+                section = line[3:].strip()
+            if "\\approx" not in line:
+                continue
+            if not is_readme:
+                if line.startswith("|"):
+                    yield ln, line.split("|")[1] if line.count("|") > 2 else line
+                continue
+            if section == "Table of Constants" and line.startswith("|"):
+                # Exclude the number and description columns.
+                cells = re.split(r"(?<!\\)\|", line.strip("|"))[2:4]
+            elif section == "Recent progress" and line.startswith(("- ", "* ")):
+                cells = [line]
+            else:
+                continue
+            for cell in cells:
+                # Keep examples in inline code out of the audit.
+                cell = re.sub(r"`[^`]*`", "", cell)
+                for formula in re.findall(r"\$([^$]+)\$", cell):
+                    yield ln, formula
+
+
 def audit(root="."):
     bad, ok, skipped = [], 0, []
-    for path in sorted(glob.glob(os.path.join(root, "constants", "*.md"))):
+    paths = sorted(glob.glob(os.path.join(root, "constants", "*.md")))
+    readme = os.path.join(root, "README.md")
+    if os.path.isfile(readme):
+        paths.append(readme)
+    for path in paths:
         rel = os.path.basename(path)
-        for ln, line in enumerate(io.open(path, encoding="utf-8"), 1):
-            if "\\approx" not in line or not line.lstrip().startswith("|"):
-                continue
-            cell = line.split("|")[1] if line.count("|") > 2 else line
+        for ln, cell in audit_cells(path, path == readme):
             for m in APPROX.finditer(cell):
                 printed, exp = m.group(1), int(m.group(2) or 0)
-                # the closed form is whatever follows the last = or \approx before this
-                lhs = re.split(r"\\approx|(?<![<>=!])=(?!=)", cell[:m.start()])[-1]
+                # Progress entries often begin with a relation such as C_9 \ge ...
+                lhs = re.split(r"\\approx|\\(?:leq?|geq?)\b|[<>=]", cell[:m.start()])[-1]
                 lhs = lhs.strip().strip("$").strip()
                 if not lhs:
                     skipped.append((rel, ln, "(no closed form)", printed))

@@ -20,7 +20,12 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       unasterisked row on the page (or the table has no unasterisked row), so an asterisked
       or withdrawn row is being presented as certified (MAINTENANCE defect #9)
   W9  a bound-table row lacks an asterisk even though its comment still states it is
-      unverified or not independently replayed (MAINTENANCE defect #8)
+      unverified or not independently replayed (MAINTENANCE defect #8), or a bound-table
+      row's comment contradicts itself by stating both that it is still pending/not
+      replayed and that it was independently replayed
+  W10 a README label that has lost step with its variant family (bare when siblings
+      exist, or lettered when it is the sole variant)
+  W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -218,6 +223,7 @@ def conflict_markers(path, rel):
 
 
 REFKEY = re.compile(r"^- \[([^\]]+)\]")
+_REF_ANY = re.compile(r'^\s*-\s*(?:<a id="[^"]+"></a>\s*)?\*{0,2}\[([^\]]+)\]\*{0,2}(?!\s*:)(?:\s|$)')
 BULLET = re.compile(r"^- \*\*([^*]+)\*\*")
 
 
@@ -265,23 +271,34 @@ def control_damage(path, rel):
 def page_damage(path, rel):
     """Damage a merge or a script can leave in a page: a control character inside a line (read without newline
     translation, since universal newlines would split a stray carriage return into two lines), a reference key
-    defined twice under "## References", a table row repeated with the same reference and description, and a
-    bold bullet heading repeated within one section."""
+    defined twice under "## References", a reference entry placed outside "## References", a table row
+    repeated with the same reference and description, and a bold bullet heading repeated within one section."""
     out = control_damage(path, rel)
     raw = open(path, encoding="utf-8", newline="").read()
-    section, refs, rows, bullets = "", {}, {}, {}
+    section, refs, all_ref_keys, outside_refs, rows, bullets = "", {}, set(), [], {}, {}
+    seen_refs = False
     for ln, line in enumerate(raw.replace("\r\n", "\n").split("\n"), 1):
         st = line.strip()
         if line.startswith("#"):
             section, rows, bullets = st, {}, {}
+            if re.match(r"^##\s+References\s*$", section):
+                seen_refs = True
             continue
         if not st:
             rows = {}
+        in_refs = bool(re.match(r"^##\s+References\s*$", section))
         m = REFKEY.match(line)
-        if m and re.match(r"^##\s+References\s*$", section):
+        if m and in_refs:
             if m.group(1) in refs:
                 out.append(("E6", f"{rel}:{ln}", f"reference [{m.group(1)}] is defined twice (first at line {refs[m.group(1)]})"))
             refs.setdefault(m.group(1), ln)
+        m_any = _REF_ANY.match(line)
+        if m_any:
+            key = m_any.group(1)
+            if in_refs:
+                all_ref_keys.add(key)
+            elif re.match(r"^##\s+Contribution\s+notes\s*$", section, re.I) or seen_refs:
+                outside_refs.append((ln, section, key))
         if st.startswith("|") and not re.match(r"^\|\s*:?-", st):
             cells = [c.strip() for c in st.strip("|").split("|")]
             if len(cells) >= 3 and cells[1].startswith("[") and cells[2]:
@@ -294,6 +311,9 @@ def page_damage(path, rel):
             if m.group(1) in bullets:
                 out.append(("W4", f"{rel}:{ln}", f"bullet '{m.group(1)}' repeats line {bullets[m.group(1)]} in the same section"))
             bullets.setdefault(m.group(1), ln)
+    for ln, sec, key in outside_refs:
+        if key not in all_ref_keys:
+            out.append(("W11", f"{rel}:{ln}", f"reference entry [{key}] appears under {sec!r} instead of '## References'"))
     return out
 
 
@@ -364,6 +384,19 @@ UNVERIFIED_PROSE = re.compile(
     r"|\b(?:asterisk|marker)\s+(?:is\s+retained\s+pending|kept\s+pending|pending\s+a\s+second\s+party|remains|(?:therefore\s+)?stays)\b"
     r"|(?:^|[.;:)\]]\s+)(unverified(?:\.|(?:\s+by\s+a\s+third\s+party\b)|(?=\s*\()))"
     r"|(\(unverified\))",
+    re.I)
+
+_STILL_UNREPLAYED = re.compile(
+    r"\bnot\s+(?:yet\s+)?independently\s+replayed\b"
+    r"|(?<!at submission )(?<!originally )\bpending\s+independent(?:\s+(?:third-party|second-party|community))?\s+replay\b"
+    r"|\bno\s+independent(?:\s+(?:third-party|second-party))?\s+replay\b",
+    re.I)
+_NEG_REPLAY = re.compile(
+    r"\b(?:not(?:\s+yet)?|no|never|without|pending|awaiting)\s+(?:been\s+)?independently\s+(?:exact(?:ly)?\s+)?replayed\b",
+    re.I)
+_RECORDED_REPLAY = re.compile(
+    r"\bindependently\s+(?:exact(?:ly)?\s+)?replayed\b"
+    r"|\bindependent\s+(?:second-party|third-party)\s+(?:exact\s+)?replay\s+(?:by|recorded|confirmed|posted)\b",
     re.I)
 
 FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
@@ -775,19 +808,27 @@ def certified_cell_unbacked(cid, cells, page_text, where):
 
 
 def unstarred_unverified_prose(page_text, rel):
-    """W9: an unasterisked bound row whose comment still states it is unverified or not replayed."""
+    """W9: an unasterisked bound row stating it is unverified, or any row contradicting itself on replay status."""
     out = []
     raw_rows, _ = _bound_table_sections(page_text)
     for side in ("upper", "lower"):
         for ln, raw_cell, comments in raw_rows[side]:
-            if _has_any_star(raw_cell):
-                continue
-            m = UNVERIFIED_PROSE.search(comments)
-            if m:
-                phrase = next((g for g in m.groups() if g), m.group(0)).strip()
-                out.append(("W9", f"{rel}:{ln}",
-                            f"row is unasterisked, but its comment still says {phrase!r} "
-                            f"(update the prose or restore the asterisk)"))
+            if not _has_any_star(raw_cell):
+                m = UNVERIFIED_PROSE.search(comments)
+                if m:
+                    phrase = next((g for g in m.groups() if g), m.group(0)).strip()
+                    out.append(("W9", f"{rel}:{ln}",
+                                f"row is unasterisked, but its comment still says {phrase!r} "
+                                f"(update the prose or restore the asterisk)"))
+                    continue
+            m_pend = _STILL_UNREPLAYED.search(comments)
+            if m_pend:
+                cleaned = _NEG_REPLAY.sub("", _STILL_UNREPLAYED.sub("", comments))
+                m_rec = _RECORDED_REPLAY.search(cleaned)
+                if m_rec:
+                    out.append(("W9", f"{rel}:{ln}",
+                                f"row comment contradicts itself: states both {m_pend.group(0)!r} "
+                                f"and {m_rec.group(0)!r} (narrow the pending clause)"))
     return out
 
 
