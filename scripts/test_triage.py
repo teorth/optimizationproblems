@@ -287,13 +287,20 @@ def test_slot_label():
     assert triage.slot_label(("1b", "Sam2026i")) == "1b [Sam2026i]"
 
 
-def test_consolidation_request_recognises_the_issue_number():
-    # The 12 Dec requests cited #453 without either stock phrase.
+def test_asked_pattern():
+    """A consolidation request that cites only the issue number must register.
+
+    The pattern carried a literal 0x08 byte where its word boundary belonged,
+    so every request this pass posted -- all of which said "#453" -- read back
+    as never asked, and would have been re-posted every 48 hours on threads the
+    contributors cannot opt out of.
+    """
     for body in ("Please coordinate per #453.", "See #453", "issue #453",
                  "One consolidated branch is enough."):
         assert triage.ASKED.search(body), body
-    for body in ("See #4530", "issue #4530", "See #453a"):
+    for body in ("See #4530", "issue #4530", "See #453a", "nothing to see"):
         assert not triage.ASKED.search(body), body
+    assert "\x08" not in triage.ASKED.pattern
 
 
 def test_claim_check_respects_scale_factors():

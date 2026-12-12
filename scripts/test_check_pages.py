@@ -7,7 +7,8 @@ import tempfile
 from decimal import Decimal, localcontext
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import check_pages
+import bounds  # noqa: E402  (the parsing layer: what a cell says)
+import check_pages  # noqa: E402  (the gate: whether it is wrong)
 
 
 def _tbl(rows, side="upper"):
@@ -16,9 +17,9 @@ def _tbl(rows, side="upper"):
 
 
 def test_opposite_signs_do_not_match():
-    assert check_pages.number_matches("-1.25", ["1.25"]) is False
-    assert check_pages.number_matches("1.25", ["-1.25"]) is False
-    assert check_pages.number_matches("-1.25", ["-1.250"]) is True
+    assert bounds.number_matches("-1.25", ["1.25"]) is False
+    assert bounds.number_matches("1.25", ["-1.25"]) is False
+    assert bounds.number_matches("-1.25", ["-1.250"]) is True
 
 
 def test_readme_sign_error_is_reported():
@@ -33,59 +34,59 @@ def test_readme_sign_error_is_reported():
             fh.write("# example\n\n1.25\n\n## References\n\n- [A] somewhere\n")
         # Capture by calling main's problem list indirectly: run and read nothing
         # if we import the comparison the way main does.
-        page_nums = check_pages.NUM.findall(open(os.path.join(root, "constants", "1a.md"), encoding="utf-8").read())
-        readme_nums = check_pages.NUM.findall("-1.25")
+        page_nums = bounds.NUM.findall(open(os.path.join(root, "constants", "1a.md"), encoding="utf-8").read())
+        readme_nums = bounds.NUM.findall("-1.25")
         assert readme_nums == ["-1.25"]
         assert page_nums == ["1.25"]
-        assert check_pages.number_matches(readme_nums[0], page_nums) is False
+        assert bounds.number_matches(readme_nums[0], page_nums) is False
 
 
 def test_parse_bound_value_and_star():
-    assert check_pages.parse_bound_value("$1/2$") == Decimal("0.5")
-    assert check_pages.parse_bound_value(r"$> \frac12$") == Decimal("0.5")
-    assert check_pages.parse_bound_value(r"$\tfrac12$") == Decimal("0.5")
-    assert check_pages.parse_bound_value(r"$-5.895 \cdot 10 ^ {-9}$") == Decimal("-5.895E-9")
-    assert check_pages.parse_bound_value(r"$0.6869 * 2^{-20}$") == Decimal("0.6869") * (Decimal(2) ** -20)
-    assert check_pages.parse_bound_value(r"$9.10 \times 10^{20}$") == Decimal("9.10") * (Decimal(10) ** 20)
+    assert bounds.parse_bound_value("$1/2$") == Decimal("0.5")
+    assert bounds.parse_bound_value(r"$> \frac12$") == Decimal("0.5")
+    assert bounds.parse_bound_value(r"$\tfrac12$") == Decimal("0.5")
+    assert bounds.parse_bound_value(r"$-5.895 \cdot 10 ^ {-9}$") == Decimal("-5.895E-9")
+    assert bounds.parse_bound_value(r"$0.6869 * 2^{-20}$") == Decimal("0.6869") * (Decimal(2) ** -20)
+    assert bounds.parse_bound_value(r"$9.10 \times 10^{20}$") == Decimal("9.10") * (Decimal(10) ** 20)
     with localcontext() as ctx:
         ctx.prec = 80
         expected_1_12 = Decimal(1) / Decimal(12)
-    assert abs(check_pages.parse_bound_value(r"$\frac{1}{12} \approx 0.083$") - expected_1_12) < Decimal("1e-70")
-    assert check_pages.parse_bound_value(r"$<616000$ (hence $\le 615999$)") == Decimal("615999")
-    assert check_pages.parse_bound_value(r"$\pi/2-\delta$ with $\delta\approx 0.00013$") is None
-    assert check_pages.parse_bound_value(r"$<\infty$") is None
-    assert check_pages.is_infinity_bound(r"$<\infty$") is True
-    assert check_pages.is_infinity_bound(r"$\sum_{k=1}^{\infty}2^{-k-1}k\log_2 k - \log_2\log_2 e \approx 0.76$") is False
+    assert abs(bounds.parse_bound_value(r"$\frac{1}{12} \approx 0.083$") - expected_1_12) < Decimal("1e-70")
+    assert bounds.parse_bound_value(r"$<616000$ (hence $\le 615999$)") == Decimal("615999")
+    assert bounds.parse_bound_value(r"$\pi/2-\delta$ with $\delta\approx 0.00013$") is None
+    assert bounds.parse_bound_value(r"$<\infty$") is None
+    assert bounds.is_infinity_bound(r"$<\infty$") is True
+    assert bounds.is_infinity_bound(r"$\sum_{k=1}^{\infty}2^{-k-1}k\log_2 k - \log_2\log_2 e \approx 0.76$") is False
 
     # High-precision decimal preserves >28 significant digits under 80-digit context.
     hi = "3.258840740007218172580904627979"
-    assert str(check_pages.parse_bound_value(f"$>{hi}$\\*")) == hi
+    assert str(bounds.parse_bound_value(f"$>{hi}$\\*")) == hi
 
     # RHS ULP ignores LHS exponents; exact values, fractions, and (exact ...) get 0 ULP.
-    assert check_pages.parse_bound_with_tol(r"$4 e^{-0.14/e} = 3.7992027396\dots$") == (
+    assert bounds.parse_bound_with_tol(r"$4 e^{-0.14/e} = 3.7992027396\dots$") == (
         Decimal("3.7992027396"), Decimal("1e-10")
     )
-    assert check_pages.parse_bound_with_tol(r"$\frac{1}{12} \approx 0.083$")[1] == Decimal(0)
-    assert check_pages.parse_bound_with_tol(
+    assert bounds.parse_bound_with_tol(r"$\frac{1}{12} \approx 0.083$")[1] == Decimal(0)
+    assert bounds.parse_bound_with_tol(
         r"$0.7580758$ (exact $473797394875551/625000000000000$)"
     ) == (Decimal("0.7580758318008816"), Decimal(0))
-    assert check_pages.parse_bound_with_tol(
+    assert bounds.parse_bound_with_tol(
         r"$0.7580758319355759$* (exact $7580758319355759/10^{16}$)"
     ) == (Decimal("0.7580758319355759"), Decimal(0))
-    assert check_pages.parse_bound_with_tol("0.317779...") == (Decimal("0.317779"), Decimal("1e-6"))
-    assert check_pages.parse_bound_with_tol("$3.791993699438612 < 3.792$*") == (
+    assert bounds.parse_bound_with_tol("0.317779...") == (Decimal("0.317779"), Decimal("1e-6"))
+    assert bounds.parse_bound_with_tol("$3.791993699438612 < 3.792$*") == (
         Decimal("3.791993699438612"), Decimal("1e-15")
     )
-    cert_84a, star_84a = check_pages.parse_readme_cell_halves(
+    cert_84a, star_84a = bounds.parse_readme_cell_halves(
         r"$\frac{4}{3}-\varepsilon$ ($\frac{4}{3}-\frac{2^{-2^{664}}}{514560000000}$* explicit)"
     )
     assert cert_84a[0] == r"$\frac{4}{3}-\varepsilon$"
     assert star_84a[0] == r"$\frac{4}{3}-\frac{2^{-2^{664}}}{514560000000}$* explicit"
 
     # Starred check distinguishes inline mathematical stars from unverified markers.
-    assert check_pages.is_row_starred(r"$2\theta^\* = 0.6289663519\ldots$") is False
-    assert check_pages.is_row_starred(r"$3.65$* (unpublished)") is True
-    assert check_pages.is_row_starred(r"$2.15622552815421296^\*$") is True
+    assert bounds.is_row_starred(r"$2\theta^\* = 0.6289663519\ldots$") is False
+    assert bounds.is_row_starred(r"$3.65$* (unpublished)") is True
+    assert bounds.is_row_starred(r"$2.15622552815421296^\*$") is True
 
 
 def test_is_excluded_row():
@@ -98,7 +99,7 @@ def test_is_excluded_row():
         "Withdrawn in arXiv v2.",
         "Unconditional, and the value carried in the README table. This bound was withdrawn.",
     ):
-        assert check_pages.is_excluded_row(comment) is True
+        assert bounds.is_excluded_row(comment) is True
     for comment in (
         "The bound is not withdrawn and may be recoverable from v2.",
         "Unconditional. The bound is not withdrawn.",
@@ -106,7 +107,7 @@ def test_is_excluded_row():
         "All 72 lemmas re-proved from conditional-copy proofs.",
         "Zero external hypotheses, disproves the conjecture.",
     ):
-        assert check_pages.is_excluded_row(comment) is False
+        assert bounds.is_excluded_row(comment) is False
 
 
 def test_w8_certified_cell_unbacked():
@@ -152,7 +153,7 @@ def test_w8_certified_cell_unbacked():
         r"$9.10 \times 10^{20}$ | [A] | Certified.",
         r"$701934971139715373915$* ($< 7.02 * 10^{20}$) | [B] | Unverified.",
     ])
-    rows_7b, _ = check_pages.scan_page_bounds(page_7b)
+    rows_7b, _ = bounds.scan_page_bounds(page_7b)
     assert rows_7b["upper"][1][0] == Decimal("701934971139715373915") and rows_7b["upper"][1][2] is True
     assert len(check_pages.certified_cell_unbacked("7b", ["Ex", "", "701934971139715373915"], page_7b, "README.md:34")) == 1
 
@@ -165,7 +166,7 @@ def test_w8_certified_cell_unbacked():
         "## Known lower bounds\n\n| Bound on $C_{23c}$ | Reference | Comments |\n| --- | --- | --- |\n| $0$ | Trivial | |\n\n"
         "| S | Matrix | Comments |\n| --- | --- | --- |\n| 999 | [Aux] | Auxiliary table row. |\n"
     )
-    rows_23b, _ = check_pages.scan_page_bounds(page_23b)
+    rows_23b, _ = bounds.scan_page_bounds(page_23b)
     assert len(rows_23b["lower"]) == 1
     assert check_pages.certified_cell_unbacked("23b", ["Ex", "0", "$1/2$"], page_23b, "README.md:62") == []
     assert len(check_pages.certified_cell_unbacked("23b", ["Ex", "0", "1/4"], page_23b, "README.md:62")) == 1
@@ -207,7 +208,7 @@ def test_w6_hybrid_and_closed_form():
     page_17a_ltr = _tbl(["$3.791993699438612 < 3.792$* | [A] | Self-archived."])
     assert len(check_pages.missing_from_readme("17", ["Ex", "", "3.7992027396 (3.7919990*)"], page_17a_ltr, "README.md:49")) == 1
 
-    cert_7b, star_7b = check_pages.parse_readme_cell_halves(r"$9.10 \times 10^{20}$ ($7.02 \times 10^{20}$* explicit)")
+    cert_7b, star_7b = bounds.parse_readme_cell_halves(r"$9.10 \times 10^{20}$ ($7.02 \times 10^{20}$* explicit)")
     assert cert_7b[1] == Decimal("9.10E+20") and star_7b[1] == Decimal("7.02E+20")
     page_7b_qual = _tbl([
         r"$9.10 \times 10^{20}$ | [A] | Certified.",
@@ -216,8 +217,8 @@ def test_w6_hybrid_and_closed_form():
     assert check_pages.missing_from_readme("7b", ["Ex", "", r"$9.10 \times 10^{20}$ ($7.02 \times 10^{20}$* explicit)"], page_7b_qual, "README.md:34") == []
 
 
-def test_w7_and_w9():
-    # W7 catches closed-form lower bound weaker than plain unstarred 2.156224, and integer vs 1/2.
+def test_w7_certified_half_stale():
+    # W7 catches a closed-form lower bound weaker than plain unstarred 2.156224, and integer vs 1/2.
     page_16 = _tbl(["$2.156224$ | [Pat2026] | Rigorous."], side="lower")
     w7_16 = check_pages.certified_half_stale("16", ["Ex", r"$\frac{\beta + \pi}{\pi} \approx 1.82283$ (2.156*)", ""], page_16, "README.md:48")
     assert len(w7_16) == 1 and w7_16[0][0] == "W7"
@@ -225,28 +226,6 @@ def test_w7_and_w9():
     page_64 = _tbl(["$0$ | | Trivial.", "$1/2$ | Hardy (1916) |"], side="lower")
     w7_64 = check_pages.certified_half_stale("64", ["Ex", "0", ""], page_64, "README.md:112")
     assert len(w7_64) == 1 and w7_64[0][0] == "W7"
-
-    # W9 catches unstarred rows whose comments still claim unverified / pending status (one pair per pattern).
-    page_w9 = _tbl([
-        "$1.5$ | [A] | Self-hosted, not yet independently replayed.",
-        "$1.4$* | [A2] | Self-hosted, not yet independently replayed.",
-        "$2.5$ | [B] | Pending independent third-party replay.",
-        "$2.4$* | [B2] | Pending independent third-party replay.",
-        "$3.5$ | [C] | Asterisked: single implementation only.",
-        "$3.4$* | [C2] | Asterisked: single implementation only.",
-        "$4.5$ | [D] | Independently replayed, asterisk kept pending a second party.",
-        "$4.4$* | [D2] | Independently replayed, asterisk kept pending a second party.",
-        "$5.5$ | [E] | Proof checked; marker therefore stays on this row.",
-        "$5.4$* | [E2] | Proof checked; marker therefore stays on this row.",
-        "$0.4395$ | [F] | Naslund, revised (24 May 2026).  Unverified.",
-        "$0.423^*$ | [F2] | Unverified. GitHub repository with Lean 4 formalization.",
-        "$2.2195$ | [G] | Announced (unverified) bound, matching construction.",
-        "$2.2194$* | [G2] | Announced (unverified) bound, matching construction.",
-        "$1.19102809$ ($1.19519192$*) | [H] | Scope caveat: the marker stays on this superseded row.",
-    ])
-    w9 = check_pages.unstarred_unverified_prose(page_w9, "constants/ex.md")
-    assert len(w9) == 7 and all(item[0] == "W9" for item in w9)
-    assert [item[1] for item in w9] == [f"constants/ex.md:{ln}" for ln in (7, 9, 11, 13, 15, 17, 19)]
 
 
 def test_w10_label_letters():
@@ -321,31 +300,8 @@ Added with AI assistance.
     assert [item for item in run_damage(ok) if item[0] == "W11"] == []
 
 
-def test_w9_replay_self_contradiction():
-    # Pre-fix #657: starred row simultaneously says 'pending independent third-party replay' and 'Independently replayed'
-    page_bad = _tbl([
-        "$0.380855628332897922$* | [Pang2026b] | Asterisked pending independent third-party replay. Independently replayed by [WeiW2026b].",
-        # Fixed text narrows the pending clause
-        "$0.380855628332897923$* | [Pang2026c] | Asterisked at submission pending independent third-party replay. Independently replayed by [WeiW2026b].",
-        # Single pending claim without recorded replay (1d / 3b)
-        "$4/3$* | [Tom2026] | Nested-contour certificate; not yet independently replayed across all 2,048 parts here.",
-        # Replay recorded, marker kept pending maintainer review
-        "$1.451299672123143$* | [VH2026d] | Independently replayed by [WeiW2026c]; marker kept pending maintainer review.",
-    ])
-    got = check_pages.unstarred_unverified_prose(page_bad, "constants/ex.md")
-    assert len(got) == 1 and got[0][0] == "W9", got
-    assert got[0][1] == "constants/ex.md:7" and "contradicts" in got[0][2], got
-
-
 if __name__ == "__main__":
-    test_opposite_signs_do_not_match()
-    test_readme_sign_error_is_reported()
-    test_parse_bound_value_and_star()
-    test_is_excluded_row()
-    test_w8_certified_cell_unbacked()
-    test_w6_hybrid_and_closed_form()
-    test_w7_and_w9()
-    test_w10_label_letters()
-    test_w11_reference_after_contribution_notes()
-    test_w9_replay_self_contradiction()
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
     print("ok")

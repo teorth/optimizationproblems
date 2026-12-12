@@ -39,10 +39,8 @@ import re
 import subprocess
 import sys
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-if _HERE not in sys.path:
-    sys.path.insert(0, _HERE)
-import check_pages  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bounds  # noqa: E402
 
 # Pull request titles carry mathematics -- superscripts, dashes, accented names.
 # On a cp1252 console, printing one raised UnicodeEncodeError and the report
@@ -58,7 +56,6 @@ OWNER = REPO.split("/")[0]
 
 KEYDEF = re.compile(r'^([+-])\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
 ROW = re.compile(r"^\|\s*\[([^\]]+)\]\(([^)]*)\)\s*\|")
-NUM = re.compile(r"\d+\.\d+")
 
 REPLAY = re.compile(r"independent(ly)?\s+(exact\s+)?replay|second-party replay|replayed",
                     re.I)
@@ -80,6 +77,10 @@ REPLAY_ASK = re.compile(
 # twenty contributor-facing comments a pass, indefinitely. So the fact is
 # computed here rather than judged from prose: the pass asks only where no
 # request is recorded, or where the cluster has grown since one was.
+# The word boundary has to be a real one. This line held a literal 0x08 byte
+# in its place for days, so "#453" matched only "#453 followed by a backspace"
+# -- and a request that cited the issue number read back as never asked, and
+# was re-posted every 48 hours. test_asked_pattern pins it.
 ASKED = re.compile(r"one consolidated branch|#453\b", re.I)
 
 OBJECT = re.compile(
@@ -323,7 +324,7 @@ def readme_cells(root):
 
 def plain(cell):
     """Parsed numeric values in a README cell (as Decimals), skipping unparsed closed forms."""
-    (_, cert_val, _), (_, star_val, _) = check_pages.parse_readme_cell_halves(cell)
+    (_, cert_val, _), (_, star_val, _) = bounds.parse_readme_cell_halves(cell)
     return [v for v in (cert_val, star_val) if v is not None]
 
 
@@ -469,13 +470,13 @@ def _added_bound_entries(before_text, after_text):
         removed_vals = set()
         for (old_bound, old_ref), old_count in before_rows[side].items():
             if old_count > after_rows[side].get((old_bound, old_ref), 0):
-                ov = check_pages.parse_bound_value(old_bound)
+                ov = bounds.parse_bound_value(old_bound)
                 if ov is not None:
                     removed_vals.add(ov)
         for (bound, ref_col), count in after_rows[side].items():
             if count <= before_rows[side].get((bound, ref_col), 0):
                 continue
-            val = check_pages.parse_bound_value(bound)
+            val = bounds.parse_bound_value(bound)
             if val is None or val in removed_vals:
                 continue
             entries.append((side, val))
@@ -485,7 +486,7 @@ def _added_bound_entries(before_text, after_text):
 def added_bound_values(base, ref, pages):
     """The (side, Decimal) values in the Bound cell of every new bound row added.
 
-    Parses scale factors (e.g. 10^{-9}, 2^{-20}, 2^{112}) via check_pages so
+    Parses scale factors (e.g. 10^{-9}, 2^{-20}, 2^{112}) via bounds so
     scientific and binary-scaled bounds keep their true magnitude, and ignores
     non-bound tables, comments-only edits, and pure marker removals.
 
