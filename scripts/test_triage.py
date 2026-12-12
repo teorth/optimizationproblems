@@ -226,6 +226,15 @@ def test_slot_label():
     assert triage.slot_label(("1b", "Sam2026i")) == "1b [Sam2026i]"
 
 
+def test_consolidation_request_recognises_the_issue_number():
+    # The 12 Dec requests cited #453 without either stock phrase.
+    for body in ("Please coordinate per #453.", "See #453", "issue #453",
+                 "One consolidated branch is enough."):
+        assert triage.ASKED.search(body), body
+    for body in ("See #4530", "issue #4530", "See #453a"):
+        assert not triage.ASKED.search(body), body
+
+
 def test_asterisk_removal_is_not_superseded():
     """#624 unstarred $9.3405$* -> $9.3405$ and $9.6803$* -> $9.6803$ on 22a.
     A raw substring check matched '$9.3405$' inside '$9.3405$*', labelling the

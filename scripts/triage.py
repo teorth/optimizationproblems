@@ -80,7 +80,7 @@ REPLAY_ASK = re.compile(
 # twenty contributor-facing comments a pass, indefinitely. So the fact is
 # computed here rather than judged from prose: the pass asks only where no
 # request is recorded, or where the cluster has grown since one was.
-ASKED = re.compile(r"issue #453|one consolidated branch|#453", re.I)
+ASKED = re.compile(r"one consolidated branch|#453\b", re.I)
 
 OBJECT = re.compile(
     r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
