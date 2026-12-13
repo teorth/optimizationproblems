@@ -130,7 +130,14 @@ Settled, so they need not be reopened:
   *can* check the work, and this asks who *has*. Read against that file's list
   of sufficient evidence, the two are the submitter's own replay plus one
   independent party; a lone unconfirmed replay is still not enough, and a
-  reputable source still clears the marker by itself.
+  reputable source still clears the marker by itself. Confirmed 13 Dec 2026 by
+  the maintainer, who read it back the same way: the submitter counts as one
+  of the two, *provided a human did the work*. Nothing has yet arrived here
+  from an unattended pipeline. When one does, its credibility is a judgement
+  to be made then, and the line to draw is between a high-quality automated
+  submission and slop rather than between automated and not -- so this
+  bullet's arithmetic presumes two human readers, and whether a machine can be
+  either of them is an open question rather than a settled no.
 * **The scripts are layered, and the gate reads structure only.** Decided
   12 Dec 2026 by the maintainer, on a tech-debt reading of `scripts/`.
   `bounds.py` answers what a cell *says* -- what number, to what precision,
