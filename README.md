@@ -31,7 +31,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [5b](https://teorth.github.io/optimizationproblems/constants/5b.html) | Sidon set density inside (4,5) sets | 0.5333 (0.53846*) | 0.5556 |
 | [6](https://teorth.github.io/optimizationproblems/constants/6a.html) | Union-closed sets conjecture constant | 0.38271 (0.3828852549*) | 0.5 |
 | [7a](https://teorth.github.io/optimizationproblems/constants/7a.html) | Irrationality measure of $\pi$ | 2 | $<7.101862832357$ (2*) |
-| [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) | Irrationality measure of $\Gamma(1/4)$ | 2 | $9.10 \times 10^{20}$ ($7.02 \times 10^{20}$*) |
+| [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) | Irrationality measure of $\Gamma(1/4)$ | 2 | $9.10 \times 10^{20}$ ($6.77 \times 10^{20}$*) |
 | [8](https://teorth.github.io/optimizationproblems/constants/8a.html) | Classical zero-free region constant | 0.755106 | 4.896 (0.755107*) |
 | [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840747759329015143042308943*) | 3.3177 |
 | [10a](https://teorth.github.io/optimizationproblems/constants/10a.html) | The real Grothendieck constant | $\frac{6\pi}{11}\approx 1.71360$ (1.773*) | $\frac{\pi}{2\log(1+\sqrt{2})} - 10^{-4} \approx 1.78211$ (1.77966891*) |
@@ -158,6 +158,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) **improved upper bound (unverified):** $\mu(\Gamma(1/4)) \le 676192086804691384797 < 6.77 \times 10^{20}$* [Du2026-7b] by G. Du, 13 Dec 2026 (Lean 4.37.0-rc1 formalization).
 - [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) **improved upper bound (unverified):** $C\_{1c} \le 8215343/20000000 = 0.41076715$* [Du2026-1c] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [100](https://teorth.github.io/optimizationproblems/constants/100a.html) **improved upper bound (unverified):** $C\_{100} \le 5494172/10000000 = 0.5494172$\* [Du2026-100a] by G. Du, 13 Dec 2026 (previously $0.549921200356064$\* [RoeTriangle25], margin $0.000504000356064$): self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization (standard axioms only, zero `sorry`, zero `native_decide`) combining a 19-point Moser-ring configuration (15 forbidden triangles, 20 pair-distance classes with squared distances in $\mathbb{Q}(\sqrt{33})$, 14,526 real $E(2)$ congruences, 159,060 admissible subsets) with a 512-segment plus Sonine–Lyapunov radial Bochner certificate and direct planar square/ball Banach density bridge ([Lean 4 formalization @ `daec52a64fc1`](https://github.com/math-optimization-problems/c100a-unit-equilateral-triangle-density/tree/daec52a64fc1e4d487759c9a8457801e6a407dfa/upper-bound-lean)). Prepared with AI assistance; marked `*` pending independent verification.
 - [83](https://teorth.github.io/optimizationproblems/constants/83a.html) **tighter spectral enclosure (unverified):** 221-digit rational enclosure (width $10^{-221}$)* [Du2026-83a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
