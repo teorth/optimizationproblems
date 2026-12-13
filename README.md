@@ -16,7 +16,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | ------ | ----------- | ---------------- | ---------------- |
 | [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon set autocorrelation constant | 1.38 (1.43*) | 1.502664613439360 (1.502664613334430*) |
 | [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) | Erdős minimum overlap constant | 0.38063623 (0.38063625*) | 0.380855628332898537 (0.380854896843841683*) |
-| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 (0.410767175*) |
+| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 (0.41076715*) |
 | [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) | Signed third autocorrelation constant | 1 (1.333333333441*) | 1.4513064006879361 (1.451299567137482*) |
 | [2](https://teorth.github.io/optimizationproblems/constants/2a.html) | Crouzeix constant | 2 | 2 |
 | [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) | Gyarmati-Hennecart-Ruzsa sum-difference constant | 1.21418 (1.214181425095*) | 1.31237331 (1.31222807*) |
@@ -158,6 +158,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) **improved upper bound (unverified):** $C\_{1c} \le 8215343/20000000 = 0.41076715$* [Du2026-1c] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [100](https://teorth.github.io/optimizationproblems/constants/100a.html) **improved upper bound (unverified):** $C\_{100} \le 5494172/10000000 = 0.5494172$\* [Du2026-100a] by G. Du, 13 Dec 2026 (previously $0.549921200356064$\* [RoeTriangle25], margin $0.000504000356064$): self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization (standard axioms only, zero `sorry`, zero `native_decide`) combining a 19-point Moser-ring configuration (15 forbidden triangles, 20 pair-distance classes with squared distances in $\mathbb{Q}(\sqrt{33})$, 14,526 real $E(2)$ congruences, 159,060 admissible subsets) with a 512-segment plus Sonine–Lyapunov radial Bochner certificate and direct planar square/ball Banach density bridge ([Lean 4 formalization @ `daec52a64fc1`](https://github.com/math-optimization-problems/c100a-unit-equilateral-triangle-density/tree/daec52a64fc1e4d487759c9a8457801e6a407dfa/upper-bound-lean)). Prepared with AI assistance; marked `*` pending independent verification.
 - [83](https://teorth.github.io/optimizationproblems/constants/83a.html) **tighter spectral enclosure (unverified):** 221-digit rational enclosure (width $10^{-221}$)* [Du2026-83a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [16](https://teorth.github.io/optimizationproblems/constants/16a.html) **50-digit two-sided bounds (unverified):** $2.15622552815421295612\ldots 530 \le C\_{16a} \le 2.15622552815421295612\ldots 531$* [Du2026-16a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
