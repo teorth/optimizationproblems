@@ -105,7 +105,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ (0.51*) | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
 | [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) | Univalent Bloch constant | 0.612242 (0.6124*) | 0.6562681 |
 | [58](https://teorth.github.io/optimizationproblems/constants/58a.html) | Zaremba’s conjecture constant | 5 | $\infty$ ($<\infty$*) |
-| [59](https://teorth.github.io/optimizationproblems/constants/59a.html) | Bohr radius for the bidisc | 0.3024 (0.302824532254*) | 0.302825279490988 (0.302825279490987594821834194063173855726*) |
+| [59](https://teorth.github.io/optimizationproblems/constants/59a.html) | Bohr radius for the bidisc | 0.3024 (0.302825021620*) | 0.302825279490988 (0.302825279490987594821834194063173855726*) |
 | [60](https://teorth.github.io/optimizationproblems/constants/60a.html) | Favard-length decay exponent | $\frac{1}{4}$ | 1 |
 | [61](https://teorth.github.io/optimizationproblems/constants/61a.html) | Selberg congruence spectral-gap constant | 0 | $\frac{7}{64}$ |
 | [62a](https://teorth.github.io/optimizationproblems/constants/62a.html) | Lindelof (pointwise growth) exponent for the Riemann zeta function | 0 | $\frac{13}{84}$ (0*) |
@@ -158,6 +158,7 @@ Bounds for which the level of available verification is currently at minimal lev
 
 ## Recent progress
 
+- [59](https://teorth.github.io/optimizationproblems/constants/59a.html) **improved lower bound (unverified):** $C\_{59a} \ge 2101/6938 = 0.302825021620\ldots$* [Du2026-59a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) **improved upper bound (unverified):** $\mu(\Gamma(1/4)) \le 676192086804691384797 < 6.77 \times 10^{20}$* [Du2026-7b] by G. Du, 13 Dec 2026 (Lean 4.37.0-rc1 formalization).
 - [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) **improved upper bound (unverified):** $C\_{1c} \le 8215343/20000000 = 0.41076715$* [Du2026-1c] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [100](https://teorth.github.io/optimizationproblems/constants/100a.html) **improved upper bound (unverified):** $C\_{100} \le 5494172/10000000 = 0.5494172$\* [Du2026-100a] by G. Du, 13 Dec 2026 (previously $0.549921200356064$\* [RoeTriangle25], margin $0.000504000356064$): self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization (standard axioms only, zero `sorry`, zero `native_decide`) combining a 19-point Moser-ring configuration (15 forbidden triangles, 20 pair-distance classes with squared distances in $\mathbb{Q}(\sqrt{33})$, 14,526 real $E(2)$ congruences, 159,060 admissible subsets) with a 512-segment plus Sonine–Lyapunov radial Bochner certificate and direct planar square/ball Banach density bridge ([Lean 4 formalization @ `daec52a64fc1`](https://github.com/math-optimization-problems/c100a-unit-equilateral-triangle-density/tree/daec52a64fc1e4d487759c9a8457801e6a407dfa/upper-bound-lean)). Prepared with AI assistance; marked `*` pending independent verification.
