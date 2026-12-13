@@ -97,6 +97,42 @@ def sh(args, check=False):
     return p.stdout
 
 
+def fold_comment(n, who, body, when, replays, objections, asked, owner=None):
+    """Fold one issue comment into the three per-branch signals it can carry.
+
+    These three rules are the only places where prose sets state that the pass
+    then acts on, so they are here, out of the fetch loop, where a test can
+    reach them.
+
+    A replay is credited to anybody *except* the maintainer. A maintainer
+    signoff is one of the four grounds for clearing an asterisk in its own
+    right and is recorded deliberately, never inferred from prose -- and the
+    maintainer writes about replays constantly, so every such comment would
+    otherwise read as evidence of one.
+
+    An objection counts from anybody, the maintainer included. Reading the
+    thread for objections is the whole point of reading the thread.
+
+    Asking is the opposite of both: only the maintainer can have asked, because
+    the request comes from the pass. Counting it from anybody meant the flag
+    that *suppresses* a consolidation request could be set by the very person
+    it would be sent to -- write "#453" on your own branch and the cluster
+    reads as already asked. Nothing has abused it; it is prose setting state,
+    which is the shape the threat model is about. When this was tightened, 94
+    of the 116 ASKED-matching comments in the repository were the maintainer's
+    and the other 22 were incidental mentions of the issue number, all on
+    closed branches, so no open cluster changed state.
+    """
+    owner = OWNER if owner is None else owner
+    if who != owner and REPLAY.search(body) and not REPLAY_ASK.search(body):
+        replays[n].add(who)
+    if OBJECT.search(body):
+        objections[n].add(who)
+    if who == owner and ASKED.search(body):
+        if n not in asked or when > asked[n][0]:
+            asked[n] = (when, who)
+
+
 def die(msg):
     """Stop with a non-zero exit. Never report an empty queue we cannot see."""
     sys.stderr.write("triage.py: %s\n" % msg)
@@ -603,22 +639,9 @@ def main(argv=None):
                     n = int(c["issue_url"].rsplit("/", 1)[-1])
                 except (KeyError, ValueError):
                     continue
-                body, who = c.get("body") or "", (c.get("user") or {}).get("login", "")
-                # The maintainer is never counted as a third-party replayer. A
-                # maintainer signoff is one of the four grounds in its own right
-                # and is recorded deliberately, never inferred from prose -- and
-                # the maintainer writes about replays constantly, so every such
-                # comment would otherwise show up as evidence of one.
-                if who == OWNER:
-                    pass
-                elif REPLAY.search(body) and not REPLAY_ASK.search(body):
-                    replays[n].add(who)
-                if OBJECT.search(body):
-                    objections[n].add(who)
-                if ASKED.search(body):
-                    when = (c.get("created_at") or "")[:10]
-                    if n not in asked or when > asked[n][0]:
-                        asked[n] = (when, who)
+                fold_comment(n, (c.get("user") or {}).get("login", ""),
+                             c.get("body") or "", (c.get("created_at") or "")[:10],
+                             replays, objections, asked)
 
     by_page = collections.defaultdict(list)
     for p in prs:

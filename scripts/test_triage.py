@@ -9,6 +9,7 @@ had done nothing wrong.
 
 Run:  python scripts/test_triage.py
 """
+import collections
 import os
 import sys
 
@@ -301,6 +302,45 @@ def test_asked_pattern():
     for body in ("See #4530", "issue #4530", "See #453a", "nothing to see"):
         assert not triage.ASKED.search(body), body
     assert "\x08" not in triage.ASKED.pattern
+
+
+def _fold(comments, owner="maint"):
+    """Run fold_comment over (author, body) pairs on one branch, newest date last."""
+    replays, objections, asked = (collections.defaultdict(set),
+                                  collections.defaultdict(set), {})
+    for k, (who, body) in enumerate(comments):
+        triage.fold_comment(7, who, body, "2026-12-%02d" % (k + 1),
+                            replays, objections, asked, owner=owner)
+    return replays[7], objections[7], asked.get(7)
+
+
+def test_only_the_maintainer_can_have_asked():
+    """The flag that suppresses a consolidation request must not be settable by
+    the person it would be sent to. Before this, an author writing "#453" on
+    their own branch made the cluster read as already asked."""
+    _, _, asked = _fold([("maint", "Please open one consolidated branch, see #453.")])
+    assert asked == ("2026-12-01", "maint")
+
+    _, _, asked = _fold([("author", "Happy to consolidate, see #453.")])
+    assert asked is None
+
+    # and the author cannot pre-empt it either: the maintainer's later comment
+    # is what registers, with the maintainer's date
+    _, _, asked = _fold([("author", "per #453"), ("maint", "per #453")])
+    assert asked == ("2026-12-02", "maint")
+
+
+def test_a_replay_is_credited_to_a_third_party_and_never_to_the_maintainer():
+    replays, _, _ = _fold([("maint", "Independently replayed by someone, I expect.")])
+    assert replays == set()
+    replays, _, _ = _fold([("wei", "I independently replayed this and got the same value.")])
+    assert replays == {"wei"}
+
+
+def test_an_objection_counts_from_anybody():
+    _, obj, _ = _fold([("maint", "This does not hold: the exponent is wrong."),
+                       ("reader", "I cannot reproduce it either.")])
+    assert obj == {"maint", "reader"}
 
 
 def test_claim_check_respects_scale_factors():

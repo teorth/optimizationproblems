@@ -29,6 +29,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Tests
+        id: tests
+        # Stdlib only, so there is no install step. The status is deferred to
+        # the last step for the same reason the checker's is: a failure here
+        # must fail the run, but it must not cost the maintainer the day's
+        # triage report.
+        run: |
+          set +e
+          python scripts/test_all.py | tee tests.txt
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
       - name: Consistency check
         id: check
         run: |
@@ -36,6 +48,11 @@ jobs:
           python scripts/check_pages.py | tee check.txt
           echo "status=$?" >> "$GITHUB_OUTPUT"
           set -e
+
+      - name: Prose audit
+        # Advisory, and never fails the job: this one reads English, so it is
+        # fallible in both directions. See scripts/audit_prose.py.
+        run: python scripts/audit_prose.py | tee prose.txt || true
 
       - name: Triage the open pull requests
         env:
@@ -52,17 +69,31 @@ jobs:
             echo
             echo "This run **reads only**. It does not merge, close or edit anything."
             echo
+            echo '## Tests'
+            echo
+            echo '```'
+            tail -12 tests.txt
+            echo '```'
+            echo
             echo '## Consistency check'
             echo
             echo '```'
             tail -40 check.txt
             echo '```'
             echo
+            echo '## Prose audit (advisory)'
+            echo
+            echo '```'
+            tail -20 prose.txt
+            echo '```'
+            echo
             echo '## Pull request triage'
             echo
-            echo 'SUPERSEDED: reference keys already on the page, so a consolidation carried it.'
-            echo 'MERGEABLE: alone on its page, no conflict, not a draft.'
-            echo 'CLUSTER: shares a page, so it needs one consolidated branch, not a merge.'
+            echo 'SUPERSEDED: every bound row and reference key this branch adds is already'
+            echo '            on the page, so a consolidation carried its content.'
+            echo 'MERGEABLE: contests no cell another open branch contests, no conflict, not a draft.'
+            echo 'CLUSTER: two authors contest the same cell half, so it needs one consolidated'
+            echo '         branch rather than two merges. Same author on one half is a stack.'
             echo 'HOLD: draft, flagged in its thread, or a claim that fails a direction check.'
             echo
             echo '```'
@@ -82,7 +113,11 @@ jobs:
             gh issue create --title "$TITLE" --body-file body.md
           fi
 
-      - name: Fail if the checker found an error
+      - name: Fail if a test failed or the checker found an error
         run: |
+          rc=0
+          test "${{ steps.tests.outputs.status }}" = "0" \
+            || { echo "test_all.py reported a failing test"; rc=1; }
           test "${{ steps.check.outputs.status }}" = "0" \
-            || { echo "check_pages.py reported an E-level problem"; exit 1; }
+            || { echo "check_pages.py reported an E-level problem"; rc=1; }
+          exit $rc
