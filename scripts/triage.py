@@ -421,15 +421,18 @@ def _bound_counts(rows_by_side):
 
 
 def _added_bound_counts(before_text, after_text):
-    """{(side, Bound cell): how many more times it appears after}."""
+    """Required totals for (side, Bound cell) pairs whose count increased.
+
+    Compare like with like in landed(): main's total must reach the branch's
+    total. In #764 a single copy already on main satisfied a delta of one.
+    """
     before = _bound_counts(_page_rows(before_text)[0])
     after = _bound_counts(_page_rows(after_text)[0])
-    return dict((k, n - before.get(k, 0)) for k, n in after.items()
-                if n - before.get(k, 0) > 0)
+    return {k: n for k, n in after.items() if n > before.get(k, 0)}
 
 
 def added_rows(base, ref, path):
-    """{(side, Bound cell): count} this branch adds to path's bound tables."""
+    """Counts main must reach for the rows this branch adds to path."""
     return _added_bound_counts(sh(["git", "show", "%s:%s" % (base, path)]),
                                sh(["git", "show", "%s:%s" % (ref, path)]))
 

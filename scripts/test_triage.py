@@ -270,6 +270,17 @@ def test_the_row_test_still_tolerates_a_reworded_consolidation():
     assert _missing(added, consolidated) == []
 
 
+def test_an_existing_copy_cannot_satisfy_a_request_for_another():
+    """In #764 the only parsed addition was a repeat of an existing row.
+    The measurement on the next line lacked its opening pipe."""
+    row = "| $9.3405$* | [V2026d] | A certified bound. |"
+    branch = STARRED_PAGE + row + "\n9.4 | [V2026d] | Measurement. |\n"
+    added = triage._added_bound_counts(STARRED_PAGE, branch)
+    assert _missing(added, STARRED_PAGE) == ["$9.3405$*"]
+    # Two copies on the same side suffice even if the reference changes.
+    assert _missing(added, STARRED_PAGE + row.replace("V2026d", "X2026")) == []
+
+
 def test_a_row_on_the_other_side_does_not_count_as_landed():
     """An upper bound is not carried by the same cell appearing under lower."""
     branch = STARRED_PAGE.replace(
