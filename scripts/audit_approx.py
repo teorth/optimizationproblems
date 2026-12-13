@@ -66,6 +66,10 @@ def to_sympy(tex):
     t = re.sub(r"\\[,;:! ]", "", t)
     t = t.replace("{,}", "")
     t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    # 35a uses a base-two log. Only translate a single, delimited
+    # argument so a trailing term cannot end up inside the logarithm.
+    t = re.sub(r"^\\log_(?:2|\{2\})\s*\(([^()]*)\)$",
+               r"(\\log(\1)/\\log(2))", t)
     if not t or SKIP_TOKENS.search(t):
         return None
 

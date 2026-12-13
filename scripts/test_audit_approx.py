@@ -39,6 +39,21 @@ def test_readme_bounds_and_progress():
         assert [s[2] for s in skipped] == ["(no closed form)", "x"], skipped
 
 
+def test_base_two_log():
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "constants").mkdir()
+        (root / "constants/35a.md").write_text(
+            r"| $\log_2(1+\sqrt{2}) \approx 1.271$ | [AP24] | |" "\n"
+            r"| $\log_{2}(1+\sqrt{2}) \approx 1.2716$ | [YL2026] | |" "\n"
+            r"| $\log_2(3)+(1) \approx 2.585$ | [Ref] | |" "\n"
+            r"| $\log_2 x \approx 1.0$ | [Ref] | |", encoding="utf-8")
+        bad, ok, skipped = run_audit(tmp)
+        assert [(row[1], row[4]) for row in bad] == [(1, "1.272")], bad
+        assert ok == 1, ok
+        assert [row[1] for row in skipped] == [3, 4], skipped
+
+
 def test_page_only():
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -53,6 +68,7 @@ def test_page_only():
 if __name__ == "__main__":
     try:
         test_readme_bounds_and_progress()
+        test_base_two_log()
         test_page_only()
     except SkipTest as exc:
         print("skipped:", exc)
