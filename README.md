@@ -152,12 +152,13 @@ Bounds for which the level of available verification is currently at minimal lev
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.851051117980*) | 0.851127036596 (0.85105111965443898551934756*) |
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 3/2 (1.5630813*) | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (1785064249/5079674880*) |
-| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.549921200356064*) |
+| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.5494172*) |
 | [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $7{,}529{,}536{,}000{,}000{,}000$\* |
 
 
 ## Recent progress
 
+- [100](https://teorth.github.io/optimizationproblems/constants/100a.html) **improved upper bound (unverified):** $C\_{100} \le 5494172/10000000 = 0.5494172$\* [Du2026-100a] by G. Du, 13 Dec 2026 (previously $0.549921200356064$\* [RoeTriangle25], margin $0.000504000356064$): self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization (standard axioms only, zero `sorry`, zero `native_decide`) combining a 19-point Moser-ring configuration (15 forbidden triangles, 20 pair-distance classes with squared distances in $\mathbb{Q}(\sqrt{33})$, 14,526 real $E(2)$ congruences, 159,060 admissible subsets) with a 512-segment plus Sonine–Lyapunov radial Bochner certificate and direct planar square/ball Banach density bridge ([Lean 4 formalization @ `daec52a64fc1`](https://github.com/math-optimization-problems/c100a-unit-equilateral-triangle-density/tree/daec52a64fc1e4d487759c9a8457801e6a407dfa/upper-bound-lean)). Prepared with AI assistance; marked `*` pending independent verification.
 - [83](https://teorth.github.io/optimizationproblems/constants/83a.html) **tighter spectral enclosure (unverified):** 221-digit rational enclosure (width $10^{-221}$)* [Du2026-83a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [16](https://teorth.github.io/optimizationproblems/constants/16a.html) **50-digit two-sided bounds (unverified):** $2.15622552815421295612\ldots 530 \le C\_{16a} \le 2.15622552815421295612\ldots 531$* [Du2026-16a] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization).
 - [82a](https://teorth.github.io/optimizationproblems/constants/82a.html) **improved lower bound (unverified) and refreshed upper-bound link:** $C\_{82a} \ge 99933/400000 = 0.2498325$* [Du2026-82a-LB] by G. Du, 13 Dec 2026 (Lean 4.36.0 formalization; [Du2026-82a] upper-bound link updated to merged repository commit `a22a095ec805`).
