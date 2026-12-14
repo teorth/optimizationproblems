@@ -170,6 +170,24 @@ Settled, so they need not be reopened:
   reader who wants the best *formally verified* bound, rather than the best
   bound, cannot get it from the README; if that is ever asked for often
   enough, it is a column or a view, not a change to this rule.
+* **A single author, or an unregistered Lean proof, keeps the marker.**
+  Decided 14 Dec 2026 by the maintainer, on #791: "single author and bare lean
+  not registered at a trusted repository will remain an asterisk." This
+  settles how the #688 clause on reputable sources is read, and it reads it
+  narrowly. A *formalization* clears a marker only when some service has
+  checked the proof against the stated theorem and **recorded that check** --
+  a registry entry, with its editorial review, its trust level, its permitted-
+  axiom set and its `challenge_sha256`. A build that passes, even Palomar's
+  own comparator run by the author through `workflow_dispatch`, is not that: a
+  run can be re-run or deleted and pins no statement. And a result by the
+  authors of the bound it would clear is not a second party, however much
+  stronger it is. #791 failed both limbs and was merged marker-kept: the
+  substance went on the page, the cell did not move, and Zolotarev's
+  conjecture is not recorded here as settled. The practical test, in order: is
+  there a registration identifier on the page, and is the party who produced
+  the evidence someone other than the submitter. Note what this does *not* say
+  -- it is not a judgement on the mathematics, and #791's statement was read
+  here in full and found faithful.
 * **An asterisked row may pin a constant.** Decided 14 Dec 2026 by the
   maintainer, on #757 and #798, both of which were escalated here and should
   not have been. Each added an asterisked upper bound equal to its page's own
