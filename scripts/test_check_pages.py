@@ -305,3 +305,24 @@ if __name__ == "__main__":
         if name.startswith("test_") and callable(fn):
             fn()
     print("ok")
+
+
+def test_repeated_progress_reads_progress_md_and_names_it():
+    """E8 followed the list out of README.md on 14 Dec 2026."""
+    lines = [
+        "## Recent progress",
+        "",
+        "- [1a](x) **improved**, 1 Dec 2026: a.",
+        "- [1b](y) **improved**, 2 Dec 2026: b.",
+        "- [1a](x) **improved**, 1 Dec 2026: a.",
+    ]
+    found = check_pages.repeated_progress(lines, "progress.md")
+    assert [f[0] for f in found] == ["E8"], found
+    assert found[0][1] == "progress.md:5", found
+    assert "progress.md:3" in found[0][2], found
+    # and the README is still read, so a stray entry left behind is caught
+    assert check_pages.repeated_progress(lines, "README.md")[0][1] == "README.md:5"
+
+
+def test_repeated_progress_is_silent_without_the_section():
+    assert check_pages.repeated_progress(["# Title", "", "- not a progress entry"]) == []

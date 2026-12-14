@@ -426,18 +426,39 @@ def test_missing_recent_progress_note():
         "--- a/README.md", "+++ b/README.md",
         "-" + (row_fmt % "1.36"), "+" + (row_fmt % "1.38*"),
     ])
-    note = triage._missing_progress_note(before_readme, after_no_prog, diff_no_prog)
+    note = triage._missing_progress_note(
+        [before_readme, ""], [after_no_prog, ""], diff_no_prog)
     assert note is not None and "Recent progress" in note and "CROSSES" not in note, note
 
     # Normal PR adds a Recent progress bullet
     after_ok = after_no_prog.replace(
         "## Recent progress\n\n",
         "## Recent progress\n\n- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **new**, 10 Dec 2026: new.\n")
-    assert triage._missing_progress_note(before_readme, after_ok, diff_no_prog) is None
+    assert triage._missing_progress_note(
+        [before_readme, ""], [after_ok, ""], diff_no_prog) is None
+
+    # Since 14 Dec 2026 the entry normally lands in progress.md instead, with
+    # the README carrying only the cell change.
+    prog_before = "## Recent progress\n\n- [1a](x) **old**, 9 Dec 2026: old."
+    prog_after = prog_before.replace("## Recent progress\n\n",
+                                     "## Recent progress\n\n- [1a](x) **new**, 10 Dec 2026: new.\n")
+    assert triage._missing_progress_note(
+        [before_readme, prog_before], [after_no_prog, prog_after], diff_no_prog) is None
+    # ... and a cell change with no entry in either file is still flagged.
+    assert triage._missing_progress_note(
+        [before_readme, prog_before], [after_no_prog, prog_before], diff_no_prog) is not None
+    # A bare string is a programming error, not a quiet zero.
+    try:
+        triage._missing_progress_note(before_readme, after_no_prog, diff_no_prog)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("a single string should be refused")
 
     # Prose-only README edit without touching table cells -> None
     diff_prose = "--- a/README.md\n+++ b/README.md\n-old\n+new\n"
-    assert triage._missing_progress_note(before_readme, before_readme.replace("old.", "new."), diff_prose) is None
+    assert triage._missing_progress_note(
+        [before_readme, ""], [before_readme.replace("old.", "new."), ""], diff_prose) is None
 
 
 def test_claim_check_ignores_parenthetical_prose_gloss():

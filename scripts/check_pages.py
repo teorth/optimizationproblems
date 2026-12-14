@@ -33,8 +33,11 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       "\approx" written out as a carriage return or a bell)
   E6  a reference key defined twice under "## References" (a stale branch merged after the page moved on)
   E7  a table row repeated with the same reference and the same description (same cause)
-  E8  a "Recent progress" entry in the README repeated verbatim (same cause; one sat in the list
-      twice from September until it was spotted by sorting the section)
+  E8  a "Recent progress" entry repeated verbatim (same cause; one sat in the list
+      twice from September until it was spotted by sorting the section). The list lived in
+      README.md until 14 Dec 2026 and now lives in progress.md; both files are read, so a
+      stray entry left behind in the README is still caught
+  E9  progress.md is missing
   W4  a bold bullet heading ("- **Name.**") repeated within one section (same cause)
   I1  constants/ page not linked from the README (often intentional while a number is assigned)
   I2  a README cell half that W1, W6 and W7 cannot check, because it is a closed form rather
@@ -451,8 +454,12 @@ def certified_cell_unbacked(cid, cells, page_text, where):
     return out
 
 
-def repeated_progress(lines):
-    """E8: an entry under "## Recent progress" that appears more than once, verbatim."""
+def repeated_progress(lines, rel="progress.md"):
+    """E8: an entry under "## Recent progress" that appears more than once, verbatim.
+
+    The list lived in README.md until 14 Dec 2026 and now lives in progress.md;
+    `rel` only names the file in the message, so this reads either.
+    """
     out = []
     start = None
     for n, line in enumerate(lines):
@@ -470,8 +477,8 @@ def repeated_progress(lines):
         if not line.startswith("- "):
             continue
         if line in seen:
-            out.append(("E8", f"README.md:{ln + 1}",
-                        f"Recent progress entry repeats README.md:{seen[line]} verbatim"))
+            out.append(("E8", f"{rel}:{ln + 1}",
+                        f"Recent progress entry repeats {rel}:{seen[line]} verbatim"))
         else:
             seen[line] = ln + 1
     return out
@@ -552,7 +559,15 @@ def main(root):
     readme = open(readme_path, encoding="utf-8").read().splitlines()
     problems += conflict_markers(readme_path, "README.md")
     problems += control_damage(readme_path, "README.md")
-    problems += repeated_progress(readme)
+    progress_path = os.path.join(root, "progress.md")
+    if os.path.exists(progress_path):
+        progress = open(progress_path, encoding="utf-8").read().splitlines()
+        problems += conflict_markers(progress_path, "progress.md")
+        problems += control_damage(progress_path, "progress.md")
+        problems += repeated_progress(progress, "progress.md")
+    else:
+        problems += [("E9", "progress.md", "the Recent progress list is missing")]
+    problems += repeated_progress(readme, "README.md")
     seen_id, seen_file, linked = {}, {}, set()
     for ln, line in enumerate(readme, 1):
         m = ROW.match(line)

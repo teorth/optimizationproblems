@@ -575,7 +575,11 @@ def claim_check(title, cells, pages, vals):
 
 
 def _progress_entries(readme_text):
-    """Counter of bullet lines under '## Recent progress'."""
+    """Counter of bullet lines under '## Recent progress'.
+
+    The list moved from README.md to progress.md on 14 Dec 2026. This reads
+    whichever text it is given, so a branch cut before the move still parses.
+    """
     counts = collections.Counter()
     in_progress = False
     for line in readme_text.split("\n"):
@@ -591,13 +595,24 @@ def _progress_entries(readme_text):
     return counts
 
 
-def _missing_progress_note(before_readme, after_readme, readme_diff):
-    """Flag branches that change a README bound cell without adding a Recent progress entry."""
+def _missing_progress_note(before_texts, after_texts, readme_diff):
+    """Flag branches that change a README bound cell without adding a Recent progress entry.
+
+    Since 14 Dec 2026 the entry may be in progress.md or, on a branch cut
+    before the move, still in README.md. Both are counted, so neither a new
+    branch nor a stale one is told to add an entry it has already added.
+    """
+    if isinstance(before_texts, str) or isinstance(after_texts, str):
+        # A bare string is iterable, so zip() would pair it character by
+        # character and silently count nothing. Refuse rather than mislead.
+        raise TypeError("pass one text per file, not a single string")
     if not _readme_halves(readme_diff):
         return None
-    before_c = _progress_entries(before_readme)
-    after_c = _progress_entries(after_readme)
-    added = sum(max(0, after_c[line] - before_c[line]) for line in after_c)
+    added = 0
+    for before, after in zip(before_texts, after_texts):
+        before_c = _progress_entries(before)
+        after_c = _progress_entries(after)
+        added += sum(max(0, after_c[line] - before_c[line]) for line in after_c)
     if added == 0:
         return "README bound cell changed without adding a Recent progress entry"
     return None
@@ -680,8 +695,10 @@ def main(argv=None):
                             added_bound_values(base, ref, p["_pages"]))
         if "README.md" in p["_files"]:
             prog_note = _missing_progress_note(
-                sh(["git", "show", "%s:README.md" % base]),
-                sh(["git", "show", "%s:README.md" % ref]),
+                [sh(["git", "show", "%s:%s" % (base, f)], check=False)
+                 for f in ("README.md", "progress.md")],
+                [sh(["git", "show", "%s:%s" % (ref, f)], check=False)
+                 for f in ("README.md", "progress.md")],
                 sh(["git", "diff", base, ref, "--", "README.md"]),
             )
             if prog_note:

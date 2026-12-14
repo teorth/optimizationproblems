@@ -138,6 +138,30 @@ Settled, so they need not be reopened:
   submission and slop rather than between automated and not -- so this
   bullet's arithmetic presumes two human readers, and whether a machine can be
   either of them is an open question rather than a settled no.
+* **Recent progress lives in `progress.md`, not in the README.** Moved 14 Dec
+  2026 by the maintainer. The numbers made the case: README.md was 399,282
+  bytes, of which the 588 progress entries were **371,318 -- 93% of the file**
+  -- against 23,682 for the 144-row table and 4,282 for everything else. The
+  table of constants, which is what the README is for, was 6% of its own front
+  page. README.md is now 28,286 bytes. All 588 entries moved byte-identical
+  and in order, checked by comparing the extracted lists. **What had to move
+  with it**, since the list is read by three scripts: `E8` in `check_pages.py`
+  now reads `progress.md` and names it in the message, and still reads the
+  README too so a stray entry left behind there is caught; `audit_approx.py`
+  treats both files as section-aware, which keeps its count at 172 closed
+  forms across the move; and `triage.py`'s missing-entry note counts entries
+  in both files, so neither a new branch nor one cut before the move is told
+  to add an entry it has already added. `_config.yml` gives `progress.md` the
+  `default` layout, because without it the generated `progress.html` would
+  load neither MathJax nor the stylesheet, and that page is almost entirely
+  inline LaTeX. The GitHub Actions report needed no change: it invokes the
+  four scripts and reads nothing itself. **What this does not fix:** the
+  conflicts follow the list. Fourteen of this session's conflicts were in that
+  section and they will now be in `progress.md` instead, because every branch
+  still prepends to the same line. What would fix that is appending rather
+  than prepending, or a file per month -- at 254 entries in the first fourteen
+  days of December against 133 in all of November, a monthly split is worth
+  costing before `progress.md` reaches a megabyte.
 * **The certified half ranks by confirmation, not by venue.** Decided 13 Dec
   2026 by the maintainer, on 4a: asked whether clearing a marker should be
   allowed to move the certified lower bound off a literature result, the

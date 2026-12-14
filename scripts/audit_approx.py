@@ -20,7 +20,8 @@ It is deliberately narrow. A small LaTeX vocabulary is translated to sympy and
 anything left holding an unrecognised token is **skipped and reported as
 skipped, never guessed at** -- silently "correcting" a bound on a misparse would
 be far worse than leaving a historical row unchecked. The audit covers the Bound
-column on constant pages, both README bounds and the Recent progress list.
+column on constant pages, the README bounds, and the Recent progress
+list in progress.md (which was part of README.md until 14 Dec 2026).
 
 Usage:
     python scripts/audit_approx.py          # report disagreements
@@ -139,7 +140,12 @@ def same(a, b):
 
 
 def audit_cells(path, is_readme):
-    """Yield page bound cells or individual README formulas with line numbers."""
+    """Yield page bound cells, or individual formulas from README.md / progress.md.
+
+    is_readme selects the section-aware reading used for both of those files:
+    the table halves under "Table of Constants" and whole bullets under
+    "Recent progress", which moved to progress.md on 14 Dec 2026.
+    """
     section = None
     with io.open(path, encoding="utf-8") as lines:
         for ln, line in enumerate(lines, 1):
@@ -169,12 +175,11 @@ def audit_cells(path, is_readme):
 def audit(root="."):
     bad, ok, skipped = [], 0, []
     paths = sorted(glob.glob(os.path.join(root, "constants", "*.md")))
-    readme = os.path.join(root, "README.md")
-    if os.path.isfile(readme):
-        paths.append(readme)
+    sectioned = [os.path.join(root, name) for name in ("README.md", "progress.md")]
+    paths += [p for p in sectioned if os.path.isfile(p)]
     for path in paths:
         rel = os.path.basename(path)
-        for ln, cell in audit_cells(path, path == readme):
+        for ln, cell in audit_cells(path, path in sectioned):
             for m in APPROX.finditer(cell):
                 printed, exp = m.group(1), int(m.group(2) or 0)
                 # Progress entries often begin with a relation such as C_9 \ge ...
