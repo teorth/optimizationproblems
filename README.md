@@ -153,11 +153,12 @@ Bounds for which the level of available verification is currently at minimal lev
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 3/2 (1.5630813*) | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (1785064249/5079674880*) |
 | [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.547646912173*) |
-| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $2{,}980{,}000$\* |
+| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $200{,}000$\* |
 
 
 ## Recent progress
 
+- [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 200{,}000$\* by [André Röhrig](https://github.com/AndreRoehrig), 13 Dec 2026. [Proof and Lean formalization](https://github.com/AndreRoehrig/optimization-constants-certificates/tree/08f9d3795bdcbfa2bdba6e7b618c4f0b4083fdf8/balanced-coloring-200000).
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 2{,}980{,}000$\* by Robert Sneiderman, 13 Dec 2026. [Proof and Lean source](https://github.com/Robby955/erdos-617-fixed-cases/releases/tag/cutoff-2980000).
 - [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) **asterisk removed**, 13 Dec 2026: the lower bound $C\_{4} \ge 2.229671139787$ [Qian2026] by Jing Qian (`@Civitasmass`, originally recorded 12 Dec 2026) has been independently replayed by A. Canli (`@arhancanli`) in [#733](https://github.com/teorth/optimizationproblems/pull/733#issuecomment-7656254732), two separately written programs reproducing the entire bootstrap from $z = 2$ under two different normalizations, with Lemma 2.1, Corollaries 2.3 and 2.6, Theorem 2.7 and Lemma 4.1's monotonicity re-derived by hand and six negative controls refused. This raises the certified lower bound from $2.2292$ [L2026]; the asterisked half stays at $2.22967738323$\* [WU2026-v2], which has no replay. Both the submission and the replay were prepared with AI assistance, disclosed on both sides.
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 25{,}000{,}000$\* by Robert Sneiderman, 13 Dec 2026. [Proof and Lean source](https://github.com/Robby955/erdos-617-fixed-cases/releases/tag/cutoff-2026-12-13).
