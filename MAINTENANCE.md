@@ -16,12 +16,20 @@ python scripts/test_all.py           # every test in scripts/test_*.py; must end
 python scripts/triage.py             # sorts the open pull requests
 python scripts/audit_prose.py        # advisory: comments that contradict their asterisk
 python scripts/audit_approx.py       # advisory: `\approx` against nearest rounding (needs sympy)
+python scripts/check_stale.py main triage/prN   # advisory: what resolving a branch could undo
 ```
 
 The first three are the gate and are stdlib-only, so they run anywhere with no
-install step. The two audits are advisory and may be skipped on a pass that is
+install step. The audits are advisory and may be skipped on a pass that is
 only merging; run them after a batch of merges, and read
 `scripts/audit_prose.py`'s own docstring before trusting a quiet result.
+
+`check_stale.py` is per branch rather than per repository: it takes `main` and a
+branch and says which edits on `main` a conflict resolution could silently undo.
+Run it before resolving a conflict, not after -- and after resolving, run it
+again with `--result` on the resolved tree, which is the only mode that sees a
+dropped `progress.md` entry. The daily report runs it for every open branch.
+`triage.py` leaves the `triage/pr<N>` refs behind, so it costs no extra fetch.
 
 `triage.py` puts each open pull request in one of four buckets:
 
