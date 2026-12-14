@@ -151,6 +151,28 @@ Settled, so they need not be reopened:
   submission and slop rather than between automated and not -- so this
   bullet's arithmetic presumes two human readers, and whether a machine can be
   either of them is an open question rather than a settled no.
+* **Further structural change is deferred.** Decided 14 Dec 2026 by the
+  maintainer, straight after the progress-list migration: no more changes to
+  the fundamental shape of the repository until the legacy pull requests are
+  processed and the features of this migration have been exercised. **This
+  parks a specific proposal**, so that it is not quietly restarted: generating
+  the README table from the constant pages, which are already the ground
+  truth, with the gate checking the committed table against the generated one
+  -- and, only after that, per-page YAML front matter for the machine-readable
+  fields. The case for it stands (a README cell left behind by its page is
+  still the standing recurring defect, and `bounds.py` already computes what
+  each cell should say in order to check it), and nothing below weakens it.
+  **What has to happen first, concretely, so this is a condition and not a
+  feeling:** the three legacy branches (#688, #771, #803) are still cut from
+  before the move and each will produce the 600-line conflict #814 produced;
+  the daily workflow has not yet run once with either the moved file or the
+  new `check_stale.py` step, so `E9`, the two-file entry counting in
+  `triage.py`, and the per-branch preview have all been tested here by hand
+  and never in a real pass; and `check_stale.py`'s `progress.md` coverage has
+  been exercised on one synthetic probe in `--result` mode, not on a live
+  resolution. **Verified already:** the Pages build picked up the layout --
+  `progress.html` serves 200 at 446 KB with the same three MathJax references
+  a constant page has.
 * **Recent progress lives in `progress.md`, not in the README.** Moved 14 Dec
   2026 by the maintainer. The numbers made the case: README.md was 399,282
   bytes, of which the 588 progress entries were **371,318 -- 93% of the file**
