@@ -7,8 +7,14 @@ Run from the repository root with two local refs, e.g.
 
 By default simulate taking the PR side of conflicting hunks in Markdown
 tables. With --result, inspect the actual resolved tree instead. In both
-cases use the pre-merge main ref. Only README bound cells and constant
-page bound tables are in scope. An exact rollback can also be found
+cases use the pre-merge main ref. README bound cells, constant page
+bound tables and the Recent progress entries of progress.md are in scope.
+
+progress.md only engages with --result. A branch cut before the list moved
+there on 14 Dec 2026 does not carry the file at all, so there is nothing it
+could revert and the preview stays quiet; but resolving such a branch means
+discarding hundreds of lines that look like the old list, and --result on the
+resolved tree is what checks none of them went missing. An exact rollback can also be found
 one file revision before the merge base, as in #764. Review findings by
 hand. Exit 0 for no findings, 1 for review, 2 for an incomplete check.
 """
@@ -39,6 +45,20 @@ def cells(path, text):
                 raise ValueError(f"Cannot split README row for {match[1]}")
             for side, value in zip(("lower", "upper"), parts[2:]):
                 out[match[1] + " " + side][value.strip()] += 1
+    elif path == "progress.md":
+        # One Counter per constant, holding whole entries, so an edited entry
+        # shows as a change within its key while a dropped one shows as a loss,
+        # and a constant with several entries does not collapse them.
+        section = False
+        for line in lines:
+            if line.startswith("## "):
+                section = line.startswith("## Recent progress")
+                continue
+            entry = line.strip()
+            if not section or not entry.startswith("- "):
+                continue
+            match = ROW_KEY.search(entry)
+            out[(match[1] if match else "unlinked") + " progress"][entry] += 1
     else:
         rows, _ = bounds.bound_table_sections(text)
         for side, records in rows.items():
@@ -79,10 +99,11 @@ def git(*args):
 
 def files(commit):
     blobs = {}
-    for entry in git("ls-tree", "-rz", commit, "--", "README.md", "constants").split("\0"):
+    for entry in git("ls-tree", "-rz", commit, "--",
+                     "README.md", "progress.md", "constants").split("\0"):
         if entry:
             meta, path = entry.split("\t", 1)
-            if path == "README.md" or re.fullmatch(r"constants/\d+[a-z]\.md", path):
+            if path in ("README.md", "progress.md") or re.fullmatch(r"constants/\d+[a-z]\.md", path):
                 blobs[path] = meta.split()[2]
     return blobs
 
@@ -165,7 +186,7 @@ def main():
     print("Resolved tree" if args.result else "Preview taking the PR side of conflicts")
     for path, key, reason, old, new in findings:
         print(f"{path} {key} ({reason}): {excerpt(old, new)}")
-    print(f"Table entries to review: {len(findings)}")
+    print(f"Entries to review: {len(findings)}")
     return int(bool(findings))
 
 

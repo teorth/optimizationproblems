@@ -101,3 +101,58 @@ def test_excerpt_shows_the_changed_digit_in_a_long_comment():
     prefix = "unchanged text " * 30
     line = stale.excerpt(prefix + "7.081649", prefix + "7.081648")
     assert len(line) < 180 and "7.081649" in line and "7.081648" in line
+
+
+def progress(*entries):
+    """A progress.md section. Each entry is (page, text)."""
+    return ("# Recent progress\n\nPreamble with a [link](README.md).\n\n"
+            "## Recent progress\n\n"
+            + "".join(f"- [{pg}](https://example.org/constants/{pg}.html) {txt}\n"
+                      for pg, txt in entries))
+
+
+def test_a_dropped_progress_entry_is_found():
+    """#814's resolution discarded 588 lines that looked like the old list."""
+    base = progress(("4a", "**old**, 1 Dec 2026: a."))
+    main = progress(("4a", "**new**, 14 Dec 2026: b."), ("4a", "**old**, 1 Dec 2026: a."))
+    # A resolution that keeps only the branch's own entry loses main's.
+    found = diff(base, main, progress(("4a", "**old**, 1 Dec 2026: a.")), path="progress.md")
+    assert len(found) == 1, found
+    key, reason, old, new = found[0]
+    assert key == "4a progress" and reason == "changed on main", found
+    assert "**new**, 14 Dec 2026" in old, old
+
+
+def test_entries_of_one_constant_do_not_collapse():
+    """Several entries share a key, so losing the new one among them still shows.
+
+    As everywhere else here, only a loss of something main changed since the
+    fork is reported: a branch simply deleting an old entry is a different
+    defect and not what this checker is for.
+    """
+    rows = [("4a", "**one**, 1 Dec 2026: a."), ("4a", "**two**, 2 Dec 2026: b."),
+            ("4a", "**three**, 3 Dec 2026: c.")]
+    base, main = progress(*rows[1:]), progress(*rows)
+    assert not diff(base, main, main, path="progress.md")
+    found = diff(base, main, progress(*rows[1:]), path="progress.md")
+    assert len(found) == 1 and found[0][0] == "4a progress", found
+    assert "**one**" in found[0][2], found
+    # the two untouched siblings are not reported as missing
+    assert all("**two**" not in f[2] and "**three**" not in f[2] for f in found), found
+
+
+def test_progress_preamble_and_other_sections_are_ignored():
+    """Only bullets under the section count; the file header has links too."""
+    main = progress(("4a", "**x**, 1 Dec 2026: a."))
+    trimmed = main.replace("Preamble with a [link](README.md).\n", "")
+    assert not diff(main, main, trimmed, path="progress.md")
+    tail = main + "\n## Something else\n\n- [4a](https://example.org/constants/4a.html) not progress\n"
+    assert not diff(tail, tail, main, path="progress.md")
+
+
+def test_an_edited_progress_entry_reads_as_a_change_not_a_loss():
+    base = progress(("1b", "**bound**, 1 Dec 2026: 0.3808548869841266."))
+    main = progress(("1b", "**bound**, 1 Dec 2026: 0.3808548869841267."))
+    found = diff(base, main, base, path="progress.md")
+    assert len(found) == 1 and found[0][0] == "1b progress", found
+    assert "-> " in stale.excerpt(found[0][2], found[0][3]), found
