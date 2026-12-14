@@ -153,7 +153,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 1.56400215 | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (7/20*) |
 | [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.547646912173*) |
-| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $26{,}500$\* |
+| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $20{,}000$\* |
 | [102a](https://teorth.github.io/optimizationproblems/constants/102a.html) | Packing density of congruent regular tetrahedra in $\mathbb{R}^3$ | $\frac{4000}{4671} \approx 0.8563476771569257$ | $1 - 2.6 \times 10^{-25}$ ($1 - 8.42091720 \times 10^{-10}$\*) |
 | [102b](https://teorth.github.io/optimizationproblems/constants/102b.html) | Packing density of congruent regular octahedra in $\mathbb{R}^3$ | $\frac{18}{19} \approx 0.947368421$ | $1 - 1.42 \times 10^{-12}$ (0.995449115*) |
 | [102c](https://teorth.github.io/optimizationproblems/constants/102c.html) | Packing density of congruent regular dodecahedra in $\mathbb{R}^3$ | $(5 + \sqrt{5})/8 \approx 0.904508497$ | $\sqrt{13000 - 5800\sqrt{5}}/(4\sqrt{2}) \approx 0.981162106$ (0.974382123*) |
