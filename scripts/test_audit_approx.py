@@ -13,6 +13,10 @@ def run_audit(root):
 
 
 def test_readme_bounds_and_progress():
+    """A README carrying its own progress list, which is how it looked before
+    14 Dec 2026. Kept deliberately: both files are read section-aware, so this
+    is the compatibility case, not a stale fixture to be tidied away.
+    """
     # The 73a table rounded up at five places. Its page was correct at six.
     with TemporaryDirectory() as tmp:
         root = Path(tmp)

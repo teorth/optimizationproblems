@@ -30,7 +30,7 @@ If a constant has been worked out exactly, this site may not be the most appropr
    - Include the current best known bounds with citations.
    - Incomplete submissions are welcome; just provide as much information as you have.
 5. **Submit a pull request**
-6. If approved, I will assign it a number and link to it from the main README.
+6. If approved, I will assign it a number and link to it from the main README.  A new constant gets a "Recent progress" entry in [progress.md](progress.md) too, the same as an improved bound; this step went unwritten here until December 2026, so earlier new-constant pull requests often arrived without one.
 
 ### Updating Existing Bounds
 

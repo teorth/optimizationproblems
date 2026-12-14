@@ -47,6 +47,11 @@ only merging; run them after a batch of merges, and read
   repair. A branch cut weeks ago reasserts its own value for a shared cell, so
   read the cell off `main` and re-apply. `W6` and `W7` catch it only when both
   halves are plain decimals.
+  Since 14 Dec 2026 the same repair applies to the progress entry, which now
+  lives in `progress.md`: a branch cut before the move puts its entry in the
+  README's old section and conflicts against all of it, so check the entry
+  survived the resolution as well as the cell. `check_stale.py --result` reads
+  `progress.md` and will say if one was dropped.
 * Closing a `SUPERSEDED` branch, after checking each reference key it adds is
   present on the page — and, for branches that add no key, that the specific
   wording landed.
@@ -450,7 +455,8 @@ rediscover them.
 3. **Rounding the wrong way for the side.**
 4. **Reference-key collisions** between branches on the same page (`E6`).
 5. **Progress entries duplicated** by a branch re-adding a line that has moved
-   elsewhere in the list (`E8`).
+   elsewhere in the list (`E8`). The list is in `progress.md` since 14 Dec 2026;
+   `E8` reads the README too, so an entry left behind there is still caught.
 6. **Unescaped `_` and `*` in inline `$…$`** (`W2`); the escaping rule is
    inverted between `$…$` and `$$…$$`.
 7. **A tool reporting more than it knows.** `triage.py` once printed
