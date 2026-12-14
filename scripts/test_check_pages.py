@@ -250,6 +250,56 @@ def test_w10_label_letters():
     assert len(check_pages.label_letters(prog, ids)) == 1
 
 
+def test_w11_reference_after_contribution_notes():
+    def run_damage(text):
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".md", delete=False) as tf:
+            tf.write(text)
+            path = tf.name
+        try:
+            return check_pages.page_damage(path, "constants/ex.md")
+        finally:
+            os.unlink(path)
+
+    # #627: reference appended under ## Contribution notes
+    bad = """\
+# C_90
+
+## References
+
+- [M2026] M. Author. *Paper.*
+
+## Contribution notes
+
+Added with AI assistance.
+- [DLLY2026] Dai et al. *Covering systems.* arXiv:2611.15110.
+"""
+    got = [item for item in run_damage(bad) if item[0] == "W11"]
+    assert len(got) == 1 and "[DLLY2026]" in got[0][2], got
+
+    # Anchor-style reference outside ## References also caught
+    bad_anchor = bad.replace(
+        "- [DLLY2026] Dai",
+        '- <a id="DLLY2026"></a>**[DLLY2026]** Dai')
+    got_anchor = [item for item in run_damage(bad_anchor) if item[0] == "W11"]
+    assert len(got_anchor) == 1 and "[DLLY2026]" in got_anchor[0][2], got_anchor
+
+    # Contribution-note label with colon, markdown link, or key already defined in References are ignored
+    ok = """\
+# C_1b
+
+## References
+
+- <a id="M2026"></a>**[M2026]** M. Author. *Paper.*
+
+## Contribution notes
+
+- [Son2026]: Human-guided research with full provenance.
+- [Details](https://example.com) on the run.
+- [M2026] row reviewed by human.
+"""
+    assert [item for item in run_damage(ok) if item[0] == "W11"] == []
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

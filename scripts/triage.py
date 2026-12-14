@@ -32,11 +32,15 @@ Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
 import argparse
 import collections
+from decimal import Decimal
 import json
 import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bounds  # noqa: E402
 
 # Pull request titles carry mathematics -- superscripts, dashes, accented names.
 # On a cp1252 console, printing one raised UnicodeEncodeError and the report
@@ -52,7 +56,6 @@ OWNER = REPO.split("/")[0]
 
 KEYDEF = re.compile(r'^([+-])\s*-\s*(?:<a id="([^"]+)"></a>\s*)?\*{0,2}\[([^\]]+)\]')
 ROW = re.compile(r"^\|\s*\[([^\]]+)\]\(([^)]*)\)\s*\|")
-NUM = re.compile(r"\d+\.\d+")
 
 REPLAY = re.compile(r"independent(ly)?\s+(exact\s+)?replay|second-party replay|replayed",
                     re.I)
@@ -356,8 +359,22 @@ def readme_cells(root):
 
 
 def plain(cell):
-    """The decimals in a cell, as floats, or [] when it is a closed form."""
-    return [float(x) for x in NUM.findall(cell)]
+    """Parsed numeric values in a README cell (as Decimals), skipping unparsed closed forms."""
+    (_, cert_val, _), (_, star_val, _) = bounds.parse_readme_cell_halves(cell)
+    return [v for v in (cert_val, star_val) if v is not None]
+
+
+def _fmt_num(v):
+    """Format a Decimal (or float) without float overflow or hiding high-precision diffs."""
+    if isinstance(v, Decimal):
+        if v == 0:
+            return "0"
+        nv = v.normalize()
+        if -5 <= nv.adjusted() <= 12 and len(nv.as_tuple().digits) <= 22:
+            fixed = format(nv, "f")
+            return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
+        return format(nv, ".16g")
+    return "%g" % v
 
 
 HELD = re.compile(r"\*\*#(\d+)\*\*")
@@ -483,69 +500,107 @@ def landed(root, pages, base, ref):
 
 # ------------------------------------------------------------- claim checking
 
+def _added_bound_entries(before_text, after_text):
+    """(side, Decimal) for genuinely new bound rows added between before_text and after_text."""
+    before_rows, _ = _page_rows(before_text)
+    after_rows, _ = _page_rows(after_text)
+    entries = []
+    for side in ("upper", "lower"):
+        removed_vals = set()
+        for (old_bound, old_ref), old_count in before_rows[side].items():
+            if old_count > after_rows[side].get((old_bound, old_ref), 0):
+                ov = bounds.parse_bound_value(old_bound)
+                if ov is not None:
+                    removed_vals.add(ov)
+        for (bound, ref_col), count in after_rows[side].items():
+            if count <= before_rows[side].get((bound, ref_col), 0):
+                continue
+            val = bounds.parse_bound_value(bound)
+            if val is None or val in removed_vals:
+                continue
+            entries.append((side, val))
+    return entries
+
+
 def added_bound_values(base, ref, pages):
-    """The decimals in the Bound cell of every bound row this branch adds.
+    """The (side, Decimal) values in the Bound cell of every new bound row added.
 
-    The direction check used to read the title, which is prose and may name any
-    quantity at all. #548 was titled
+    Parses scale factors (e.g. 10^{-9}, 2^{-20}, 2^{112}) via bounds so
+    scientific and binary-scaled bounds keep their true magnitude, and ignores
+    non-bound tables, comments-only edits, and pure marker removals.
 
-        93a: improved lower bound A_+(1) > 0.5503 (C_93 > 0.30283009*)
-
-    and the check compared 0.5503 -- which is A_+(1), not the constant -- against
-    the C_93 cell, and reported CROSSES on a row that crosses nothing: the page
-    defines C_93 = A_+(1)^2, and 0.5503^2 = 0.30283009 sits correctly between the
-    cell's two halves. Reading the Bound cell of the rows actually added gets the
-    claim about the constant instead of whatever the title happens to mention.
-
-    Returns an empty list when no bound row is added, in which case the caller says
-    nothing: silence is the right failure here, not a guess.
+    Returns an empty list when no new bound value is added.
     """
     out = []
     for page in pages:
-        diff = sh(["git", "diff", base, ref, "--", page])
-        for line in diff.split("\n"):
-            if not line.startswith("+|") or line.startswith("+++"):
-                continue
-            cells = line[1:].split("|")
-            if len(cells) < 3:
-                continue
-            bound = cells[1]
-            if bound.strip().lower() in ("bound", "") or set(bound.strip()) <= set("- :"):
-                continue
-            out.extend(float(x) for x in NUM.findall(bound))
+        out.extend(_added_bound_entries(
+            sh(["git", "show", "%s:%s" % (base, page)]),
+            sh(["git", "show", "%s:%s" % (ref, page)]),
+        ))
     return out
 
-def claim_check(title, cells, pages, vals):
-    """Compare decimals in the title against the page's current cell.
 
-    Returns a list of human-readable notes. Deliberately conservative: it only
-    speaks when it can read both the claim and the cell as plain decimals.
+def claim_check(title, cells, pages, vals):
+    """Compare added bound values against the page's exact current README cell.
+
+    Returns a list of human-readable notes. Deliberately conservative: only
+    speaks when the exact constant page exists in the README table and both the
+    claim and the cell parse cleanly. Never falls back to a sibling page.
     """
     notes = []
     if not vals or len(pages) != 1:
         return notes
     page = pages[0][len("constants/"):-len(".md")]
-    cell = cells.get(page) or cells.get(page.rstrip("ab cdef")) or None
-    if cell is None:
-        for k in cells:
-            if page.startswith(k) or k.startswith(page[:-1]):
-                cell = cells[k]
-                break
+    cell = cells.get(page)
     if cell is None:
         return notes
     lo, up = plain(cell[0]), plain(cell[1])
     t = title.lower()
-    side = ("lower" if "lower" in t else "upper" if "upper" in t else None)
-    for v in vals:
+    title_side = ("lower" if "lower" in t else "upper" if "upper" in t else None)
+    for item in vals:
+        if isinstance(item, tuple) and len(item) == 2:
+            side, raw_v = item
+        else:
+            side, raw_v = title_side, item
+        v = raw_v if isinstance(raw_v, Decimal) else Decimal(str(raw_v))
         if side == "upper" and up and v >= max(up):
-            notes.append("claimed upper %g is not below the cell's %g" % (v, max(up)))
+            notes.append("claimed upper %s is not below the cell's %s" % (_fmt_num(v), _fmt_num(max(up))))
         if side == "lower" and lo and v <= min(lo):
-            notes.append("claimed lower %g is not above the cell's %g" % (v, min(lo)))
+            notes.append("claimed lower %s is not above the cell's %s" % (_fmt_num(v), _fmt_num(min(lo))))
         if side == "lower" and up and v > max(up):
-            notes.append("CROSSES: claimed lower %g exceeds the upper cell %g" % (v, max(up)))
+            notes.append("CROSSES: claimed lower %s exceeds the upper cell %s" % (_fmt_num(v), _fmt_num(max(up))))
         if side == "upper" and lo and v < min(lo):
-            notes.append("CROSSES: claimed upper %g is below the lower cell %g" % (v, min(lo)))
+            notes.append("CROSSES: claimed upper %s is below the lower cell %s" % (_fmt_num(v), _fmt_num(min(lo))))
     return notes
+
+
+def _progress_entries(readme_text):
+    """Counter of bullet lines under '## Recent progress'."""
+    counts = collections.Counter()
+    in_progress = False
+    for line in readme_text.split("\n"):
+        st = line.strip()
+        if st.startswith("## "):
+            if st.startswith("## Recent progress"):
+                in_progress = True
+                continue
+            if in_progress:
+                break
+        elif in_progress and st.startswith("- "):
+            counts[st] += 1
+    return counts
+
+
+def _missing_progress_note(before_readme, after_readme, readme_diff):
+    """Flag branches that change a README bound cell without adding a Recent progress entry."""
+    if not _readme_halves(readme_diff):
+        return None
+    before_c = _progress_entries(before_readme)
+    after_c = _progress_entries(after_readme)
+    added = sum(max(0, after_c[line] - before_c[line]) for line in after_c)
+    if added == 0:
+        return "README bound cell changed without adding a Recent progress entry"
+    return None
 
 
 # ------------------------------------------------------------------- the pass
@@ -623,6 +678,14 @@ def main(argv=None):
         flags = sorted(objections.get(n, set()) - {author})
         notes = claim_check(p["title"], cells, p["_pages"],
                             added_bound_values(base, ref, p["_pages"]))
+        if "README.md" in p["_files"]:
+            prog_note = _missing_progress_note(
+                sh(["git", "show", "%s:README.md" % base]),
+                sh(["git", "show", "%s:README.md" % ref]),
+                sh(["git", "diff", base, ref, "--", "README.md"]),
+            )
+            if prog_note:
+                notes = notes + [prog_note]
         if contested_by.get(n):
             cluster = max(len(races[s]) for s in contested_by[n])
         else:

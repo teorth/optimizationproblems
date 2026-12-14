@@ -19,6 +19,9 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
   W8  the unasterisked (certified) half of a README bound cell is stronger than every
       unasterisked row on the page (or the table has no unasterisked row), so an asterisked
       or withdrawn row is being presented as certified (MAINTENANCE defect #9)
+  W10 a README label that has lost step with its variant family (bare when siblings
+      exist, or lettered when it is the sole variant)
+  W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -218,8 +221,7 @@ def conflict_markers(path, rel):
 
 
 REFKEY = re.compile(r"^- \[([^\]]+)\]")
-
-
+_REF_ANY = re.compile(r'^\s*-\s*(?:<a id="[^"]+"></a>\s*)?\*{0,2}\[([^\]]+)\]\*{0,2}(?!\s*:)(?:\s|$)')
 BULLET = re.compile(r"^- \*\*([^*]+)\*\*")
 
 
@@ -267,23 +269,34 @@ def control_damage(path, rel):
 def page_damage(path, rel):
     """Damage a merge or a script can leave in a page: a control character inside a line (read without newline
     translation, since universal newlines would split a stray carriage return into two lines), a reference key
-    defined twice under "## References", a table row repeated with the same reference and description, and a
-    bold bullet heading repeated within one section."""
+    defined twice under "## References", a reference entry placed outside "## References", a table row
+    repeated with the same reference and description, and a bold bullet heading repeated within one section."""
     out = control_damage(path, rel)
     raw = open(path, encoding="utf-8", newline="").read()
-    section, refs, rows, bullets = "", {}, {}, {}
+    section, refs, all_ref_keys, outside_refs, rows, bullets = "", {}, set(), [], {}, {}
+    seen_refs = False
     for ln, line in enumerate(raw.replace("\r\n", "\n").split("\n"), 1):
         st = line.strip()
         if line.startswith("#"):
             section, rows, bullets = st, {}, {}
+            if re.match(r"^##\s+References\s*$", section):
+                seen_refs = True
             continue
         if not st:
             rows = {}
+        in_refs = bool(re.match(r"^##\s+References\s*$", section))
         m = REFKEY.match(line)
-        if m and re.match(r"^##\s+References\s*$", section):
+        if m and in_refs:
             if m.group(1) in refs:
                 out.append(("E6", f"{rel}:{ln}", f"reference [{m.group(1)}] is defined twice (first at line {refs[m.group(1)]})"))
             refs.setdefault(m.group(1), ln)
+        m_any = _REF_ANY.match(line)
+        if m_any:
+            key = m_any.group(1)
+            if in_refs:
+                all_ref_keys.add(key)
+            elif re.match(r"^##\s+Contribution\s+notes\s*$", section, re.I) or seen_refs:
+                outside_refs.append((ln, section, key))
         if st.startswith("|") and not re.match(r"^\|\s*:?-", st):
             cells = [c.strip() for c in st.strip("|").split("|")]
             if len(cells) >= 3 and cells[1].startswith("[") and cells[2]:
@@ -296,6 +309,9 @@ def page_damage(path, rel):
             if m.group(1) in bullets:
                 out.append(("W4", f"{rel}:{ln}", f"bullet '{m.group(1)}' repeats line {bullets[m.group(1)]} in the same section"))
             bullets.setdefault(m.group(1), ln)
+    for ln, sec, key in outside_refs:
+        if key not in all_ref_keys:
+            out.append(("W11", f"{rel}:{ln}", f"reference entry [{key}] appears under {sec!r} instead of '## References'"))
     return out
 
 

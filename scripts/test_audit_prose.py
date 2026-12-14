@@ -52,6 +52,22 @@ def test_w9_says_nothing_about_a_row_it_cannot_read():
     assert audit_prose.unstarred_unverified_prose(page, "constants/ex.md") == []
 
 
+def test_w9_replay_self_contradiction():
+    # Pre-fix #657: starred row simultaneously says 'pending independent third-party replay' and 'Independently replayed'
+    page_bad = _tbl([
+        "$0.380855628332897922$* | [Pang2026b] | Asterisked pending independent third-party replay. Independently replayed by [WeiW2026b].",
+        # Fixed text narrows the pending clause
+        "$0.380855628332897923$* | [Pang2026c] | Asterisked at submission pending independent third-party replay. Independently replayed by [WeiW2026b].",
+        # Single pending claim without recorded replay (1d / 3b)
+        "$4/3$* | [Tom2026] | Nested-contour certificate; not yet independently replayed across all 2,048 parts here.",
+        # Replay recorded, marker kept pending maintainer review
+        "$1.451299672123143$* | [VH2026d] | Independently replayed by [WeiW2026c]; marker kept pending maintainer review.",
+    ])
+    got = audit_prose.unstarred_unverified_prose(page_bad, "constants/ex.md")
+    assert len(got) == 1 and got[0][0] == "W9", got
+    assert got[0][1] == "constants/ex.md:7" and "contradicts" in got[0][2], got
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

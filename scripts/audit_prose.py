@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""W9: bound-table rows whose comment contradicts their asterisk.
+"""W9: comments that contradict their asterisk or give conflicting replay statuses.
 
 Advisory, and deliberately *not* part of the merge gate.
 
@@ -11,6 +11,9 @@ been replayed -- a real defect, and the only way to catch it is to recognise
 the phrasing, which means a regex that needs a new alternative every time a
 contributor words a comment differently. Inside the gate that is an arms race
 against English, and each new alternative erodes what a clean gate run means.
+
+It also flags rows that say a replay is pending and record a completed
+replay in the same comment, even when the asterisk is still present.
 
 So it lives here instead, and a pass runs it beside the rounding audit. Being
 advisory does not make it optional -- it makes it fallible, which is the
@@ -42,20 +45,42 @@ UNVERIFIED_PROSE = re.compile(
     re.I)
 
 
+_STILL_UNREPLAYED = re.compile(
+    r"\bnot\s+(?:yet\s+)?independently\s+replayed\b"
+    r"|(?<!at submission )(?<!originally )\bpending\s+independent(?:\s+(?:third-party|second-party|community))?\s+replay\b"
+    r"|\bno\s+independent(?:\s+(?:third-party|second-party))?\s+replay\b",
+    re.I)
+_NEG_REPLAY = re.compile(
+    r"\b(?:not(?:\s+yet)?|no|never|without|pending|awaiting)\s+(?:been\s+)?independently\s+(?:exact(?:ly)?\s+)?replayed\b",
+    re.I)
+_RECORDED_REPLAY = re.compile(
+    r"\bindependently\s+(?:exact(?:ly)?\s+)?replayed\b"
+    r"|\bindependent\s+(?:second-party|third-party)\s+(?:exact\s+)?replay\s+(?:by|recorded|confirmed|posted)\b",
+    re.I)
+
+
 def unstarred_unverified_prose(page_text, rel):
-    """W9: an unasterisked bound row whose comment still states it is unverified or not replayed."""
+    """W9: an unasterisked bound row stating it is unverified, or any row contradicting itself on replay status."""
     out = []
     raw_rows, _ = bound_table_sections(page_text)
     for side in ("upper", "lower"):
         for ln, raw_cell, comments in raw_rows[side]:
-            if has_any_star(raw_cell):
-                continue
-            m = UNVERIFIED_PROSE.search(comments)
-            if m:
-                phrase = next((g for g in m.groups() if g), m.group(0)).strip()
-                out.append(("W9", f"{rel}:{ln}",
-                            f"row is unasterisked, but its comment still says {phrase!r} "
-                            f"(update the prose or restore the asterisk)"))
+            if not has_any_star(raw_cell):
+                m = UNVERIFIED_PROSE.search(comments)
+                if m:
+                    phrase = next((g for g in m.groups() if g), m.group(0)).strip()
+                    out.append(("W9", f"{rel}:{ln}",
+                                f"row is unasterisked, but its comment still says {phrase!r} "
+                                f"(update the prose or restore the asterisk)"))
+                    continue
+            m_pend = _STILL_UNREPLAYED.search(comments)
+            if m_pend:
+                cleaned = _NEG_REPLAY.sub("", _STILL_UNREPLAYED.sub("", comments))
+                m_rec = _RECORDED_REPLAY.search(cleaned)
+                if m_rec:
+                    out.append(("W9", f"{rel}:{ln}",
+                                f"row comment contradicts itself: states both {m_pend.group(0)!r} "
+                                f"and {m_rec.group(0)!r} (narrow the pending clause)"))
     return out
 
 
