@@ -16,12 +16,20 @@ python scripts/test_all.py           # every test in scripts/test_*.py; must end
 python scripts/triage.py             # sorts the open pull requests
 python scripts/audit_prose.py        # advisory: comments that contradict their asterisk
 python scripts/audit_approx.py       # advisory: `\approx` against nearest rounding (needs sympy)
+python scripts/check_stale.py main triage/prN   # advisory: what resolving a branch could undo
 ```
 
 The first three are the gate and are stdlib-only, so they run anywhere with no
-install step. The two audits are advisory and may be skipped on a pass that is
+install step. The audits are advisory and may be skipped on a pass that is
 only merging; run them after a batch of merges, and read
 `scripts/audit_prose.py`'s own docstring before trusting a quiet result.
+
+`check_stale.py` is per branch rather than per repository: it takes `main` and a
+branch and says which edits on `main` a conflict resolution could silently undo.
+Run it before resolving a conflict, not after -- and after resolving, run it
+again with `--result` on the resolved tree, which is the only mode that sees a
+dropped `progress.md` entry. The daily report runs it for every open branch.
+`triage.py` leaves the `triage/pr<N>` refs behind, so it costs no extra fetch.
 
 `triage.py` puts each open pull request in one of four buckets:
 
@@ -47,6 +55,11 @@ only merging; run them after a batch of merges, and read
   repair. A branch cut weeks ago reasserts its own value for a shared cell, so
   read the cell off `main` and re-apply. `W6` and `W7` catch it only when both
   halves are plain decimals.
+  Since 14 Dec 2026 the same repair applies to the progress entry, which now
+  lives in `progress.md`: a branch cut before the move puts its entry in the
+  README's old section and conflicts against all of it, so check the entry
+  survived the resolution as well as the cell. `check_stale.py --result` reads
+  `progress.md` and will say if one was dropped.
 * Closing a `SUPERSEDED` branch, after checking each reference key it adds is
   present on the page — and, for branches that add no key, that the specific
   wording landed.
@@ -138,6 +151,52 @@ Settled, so they need not be reopened:
   submission and slop rather than between automated and not -- so this
   bullet's arithmetic presumes two human readers, and whether a machine can be
   either of them is an open question rather than a settled no.
+* **Further structural change is deferred.** Decided 14 Dec 2026 by the
+  maintainer, straight after the progress-list migration: no more changes to
+  the fundamental shape of the repository until the legacy pull requests are
+  processed and the features of this migration have been exercised. **This
+  parks a specific proposal**, so that it is not quietly restarted: generating
+  the README table from the constant pages, which are already the ground
+  truth, with the gate checking the committed table against the generated one
+  -- and, only after that, per-page YAML front matter for the machine-readable
+  fields. The case for it stands (a README cell left behind by its page is
+  still the standing recurring defect, and `bounds.py` already computes what
+  each cell should say in order to check it), and nothing below weakens it.
+  **What has to happen first, concretely, so this is a condition and not a
+  feeling:** the three legacy branches (#688, #771, #803) are still cut from
+  before the move and each will produce the 600-line conflict #814 produced;
+  the daily workflow has not yet run once with either the moved file or the
+  new `check_stale.py` step, so `E9`, the two-file entry counting in
+  `triage.py`, and the per-branch preview have all been tested here by hand
+  and never in a real pass; and `check_stale.py`'s `progress.md` coverage has
+  been exercised on one synthetic probe in `--result` mode, not on a live
+  resolution. **Verified already:** the Pages build picked up the layout --
+  `progress.html` serves 200 at 446 KB with the same three MathJax references
+  a constant page has.
+* **Recent progress lives in `progress.md`, not in the README.** Moved 14 Dec
+  2026 by the maintainer. The numbers made the case: README.md was 399,282
+  bytes, of which the 588 progress entries were **371,318 -- 93% of the file**
+  -- against 23,682 for the 144-row table and 4,282 for everything else. The
+  table of constants, which is what the README is for, was 6% of its own front
+  page. README.md is now 28,286 bytes. All 588 entries moved byte-identical
+  and in order, checked by comparing the extracted lists. **What had to move
+  with it**, since the list is read by three scripts: `E8` in `check_pages.py`
+  now reads `progress.md` and names it in the message, and still reads the
+  README too so a stray entry left behind there is caught; `audit_approx.py`
+  treats both files as section-aware, which keeps its count at 172 closed
+  forms across the move; and `triage.py`'s missing-entry note counts entries
+  in both files, so neither a new branch nor one cut before the move is told
+  to add an entry it has already added. `_config.yml` gives `progress.md` the
+  `default` layout, because without it the generated `progress.html` would
+  load neither MathJax nor the stylesheet, and that page is almost entirely
+  inline LaTeX. The GitHub Actions report needed no change: it invokes the
+  four scripts and reads nothing itself. **What this does not fix:** the
+  conflicts follow the list. Fourteen of this session's conflicts were in that
+  section and they will now be in `progress.md` instead, because every branch
+  still prepends to the same line. What would fix that is appending rather
+  than prepending, or a file per month -- at 254 entries in the first fourteen
+  days of December against 133 in all of November, a monthly split is worth
+  costing before `progress.md` reaches a megabyte.
 * **The certified half ranks by confirmation, not by venue.** Decided 13 Dec
   2026 by the maintainer, on 4a: asked whether clearing a marker should be
   allowed to move the certified lower bound off a literature result, the
@@ -408,6 +467,11 @@ rediscover them.
 | Wrong-way rounding: scanned and clean, 14 Dec | Recorded so the next pass does not redo it, with the limit stated honestly. **Every decimal added by the three merges was checked against its own row's exact value and all round correctly for their side.** 93a `0.303413075969702755`\* is $60682615193940551/2\cdot10^{17}$ and **terminates at exactly the printed 18 places**, so no rounding question arises; its claimed gain of $6.6832535\times10^{-5}$ over [Du2026-93a] and its $12.40\%$ share of the gap to [Feng2026f] are both exact. 101a `139,900`\* is an integer, and the row's own inequality is exact ($0.01219999 - 2\times0.00862786 = -0.00505573$). 45a `0.11140885`\* is a truncation of the smaller of the row's two evaluations ($0.11140885461778269$ against $0.11140885461906316$), the right direction for a lower bound. **The limit:** 45a's `0.111362`\* states no exact value of its own and is unchecked, not cleared, and all three rows rest on artifacts nobody here built or ran. The two cluster members were checked the same way and both truncate correctly (above). `audit_approx.py` **172 read / 0 disagree / 84 skipped**, identical before and after the merges, so no `\approx` row moved; `pip install sympy` is still needed every pass. |
 | The *Recent progress* list is out of date order at its head, and nothing checks that | Noted 14 Dec, not fixed. At the start of this pass the top of the list read 98a (12 Dec), 94a (14 Dec), 19a (13 Dec), 103a (13 Dec) -- newest-first by the rule, but not in fact ordered, which an earlier merge introduced. `E8` compares whole entries for repeats and nothing reads the dates, so the gate is silent. This pass placed its own three entries by date among themselves (45a and 93a both 14 Dec above 101a's 13 Dec) and **left the existing head alone**: reordering a contributor's entry is neither a rounding correction nor a cell re-apply. Cheap to detect and worth a checker rule, since the list is the credit record and the dates in it are what the order is keyed on. |
 | Stray write-test branches: now **ten** | `claude/write-check-1214` joined on 14 Dec, tenth pass running, same outcome exactly. The push half of the write check succeeded and the comment half again cost nothing -- the 11 Dec refinement was used, so the placeholder went on **#511** (`7692771867`) and was edited into the final report, leaving no throwaway behind. Deletion was refused by a **third** mechanism this time, after the proxy cut-off (8-13 Dec) and the auto-mode classifier's *Destructive or Unwanted Actions* (12 Dec): `git push --delete` returned `RPC failed; HTTP 403` from the proxy and then `Everything up-to-date` while the ref was still on `origin`, and `DELETE /git/refs/heads/...` was denied **before it ran** by the session's own classifier as *Undermining Oversight*, which also instructs against routing the same action through another tool -- so it was not retried. Reading `/root/.ccr/README.md`, which the environment notes suggest on a cut-off transfer, was denied as *Unauthorized Access*. It points at `0d1498a` and holds nothing. `claude/write-test-554` (11 Dec), `claude/write-test-1212` (12 Dec) and `claude/write-check-553` (13 Dec) are all still on `origin`; delete the four from a normal environment. **The standing suggestion is now worth acting on: have the check stop creating a branch.** The push half can be confirmed just as well by pushing the pass's own first real commit, which every pass makes anyway. |
+| The 14 Dec evening pass: six merged, one closed, and a phantom cluster that was my own stale clone | **The first thing this pass did was wrong, and it is worth recording because it will recur.** `triage.py` reported a **seven-branch cluster** on 101a, 45a, 93a and 17a spanning #803, #807, #808, #809, #810, #812 and #813 -- branches on 85a, 49a, 1b, 83a, 30a, 1a and 1b, which share no constant at all. The cause was not a bug: the 14 Dec **scheduled pass had pushed eight commits** while the maintainer's session was running, local `main` was five commits behind at `0d1498a`, and every branch cut from the newer `5bf13b6` therefore appeared to add every row that had landed in between. Fast-forwarding and re-running reduced it to the two real clusters. **So: `git fetch` and fast-forward before triaging, and treat a cluster spanning unrelated constants as a staleness signal about the local clone rather than about the branches.** Merged after that: #808 (1b shift sign), #813 (1b `0.380854886984126670`\*), #810 (30a `13.080539616`\*), #812 (1a `1.44`\*), #809 (83a, below), #807 (49a consolidation, #806 closed). |
+| #809 (83a): a progress entry filed into the list of *other databases*, and a cell the checks cannot reach | 14 Dec, two defects, neither visible to the gate. **The Recent progress entry was appended at the very end of `README.md`, after the BibTeX block**, as the fourth bullet under the external-database links, directly below the Fast matrix multiplication catalogue. Moved to the head of Recent progress. **Nothing checks section membership**: `E8` compares whole entries for repeats and the cell checks read the table, so an entry can land anywhere in the file and the gate still reports 0/0/0. That is the second placement defect in two days, after the out-of-order head this morning's scheduled pass logged. **And the README cell still reads `0.30366300 | 0.30366300` although the new lower endpoint is better**: the Bound cells are written with an elision, `$0.303...859\!\ldots\!7134114710$`, which `bounds.py` cannot read as a number, so `W6`/`W7` stay silent. Left as the branch wrote it -- how an elided 349-digit endpoint should appear in a README half is the maintainer's presentation call, and inventing one would put a number in the index that no row states. |
+| #801 (`scripts/check_stale.py`): read, clean, and blocked at the last step | 14 Dec. This is the checker for the defect this week has produced eight times -- which edits on `main` a conflict resolution could silently undo, including the #764 shape where the rollback sits one file revision before the merge base. **Read statically and it is clean:** two files added, none changed, so `check_pages.py` cannot change behaviour; the only outside-world calls are `git` through `subprocess` and a `TemporaryDirectory` that `preview()` writes into, with a docstring promising the worktree, index and object database are untouched, which `git merge-file -p` on temp files does keep. It is not inert, because `test_all.py` discovers `scripts/test_check_stale.py`. **Running it needs a worktree and that action was refused by the sandbox classifier**, so the tests are unrun and the branch is unmerged. Nothing is wrong with it as far as reading can tell. |
+| #814 (4a) was the migration's first test, and it passed | 14 Dec. Merged `2.229710563`\* [Gu2026], taking 4a's asterisked lower half from `2.22967738323`\* by 3.318e-5. **The branch predated the move by one commit and adds its entry to the README's old section**, so git paired its single new line against all 588 that had moved: **one conflict block, 5 lines on the HEAD side and 591 on the branch's, for a one-line addition.** That is the shape every branch cut before `8a56db0` will take. The resolution was checked rather than assumed -- before discarding the branch's other 588 lines, each was confirmed present in `progress.md`, so nothing was dropped for merely resembling the old list -- and the entry went to the head of `progress.md`, now 589. **The compatibility layer was then exercised directly on the branch, which is the half that could have failed quietly:** a pre-move branch with its entry in `README.md` gets no note, and a post-move change with its entry in `progress.md` gets no note. So neither a stale branch nor a current one is told to add an entry it has already added. CONTRIBUTING.md now warns about the conflict and gives the fix. |
+| A gap the migration opens: `check_stale.py` does not watch `progress.md` | Noted 14 Dec, not fixed. The new checker's scope is "README bound cells and constant page bound tables", which was the whole of the mutable record when it was written. It is no longer: **588 progress entries now sit in a file it does not read**, and #814 showed that resolving a pre-move branch means discarding hundreds of lines that look like the old list. Here each was verified present before being dropped, but that was a hand-written assertion of the kind `check_stale.py` exists to replace. A missing entry is a smaller defect than a reverted bound -- it loses a record, not a number -- so this is a feature request rather than a fault, and it belongs to @willk30's script. **Closed the same hour at `f914e79`**, on the maintainer’s word that a routine modification needs no request: `cells()` keys `progress.md` by constant id with one Counter of whole entries each, so an edited entry reads as a change and a dropped one as a loss without siblings collapsing; `files()` lists it; the summary says “Entries to review”. It engages only with `--result`, since a pre-move branch carries no such file to revert. Verified on the real repository, not only in tests: a probe commit dropping the newest 4a entry was caught (`progress.md 4a progress (changed on main): ... -> removed`), and the probe and its revert sit in the history because `git reset --hard` is refused here. Four tests, 59 passing. |
 
 ## Recurring defects, in the order they are worth checking
 
@@ -421,7 +485,8 @@ rediscover them.
 3. **Rounding the wrong way for the side.**
 4. **Reference-key collisions** between branches on the same page (`E6`).
 5. **Progress entries duplicated** by a branch re-adding a line that has moved
-   elsewhere in the list (`E8`).
+   elsewhere in the list (`E8`). The list is in `progress.md` since 14 Dec 2026;
+   `E8` reads the README too, so an entry left behind there is still caught.
 6. **Unescaped `_` and `*` in inline `$…$`** (`W2`); the escaping rule is
    inverted between `$…$` and `$$…$$`.
 7. **A tool reporting more than it knows.** `triage.py` once printed
