@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [95](https://teorth.github.io/optimizationproblems/constants/95a.html) **improved upper bound** $C\_{95}\leq 459/368$\* [Xu2026-95a] by Jiarui Xu, 15 Dec 2026. [Proof and manuscript](https://github.com/kryptonite309/ring-loading-459-368/tree/6ff2b3e7576f5117ea0c0bcc286e271b70d396a6). Improves $19999/16000$ [Qian2026] by $977/368000$. Self-hosted, pending outside verification.
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 12{,}500$\* by [wanli1145](https://github.com/wanli1145), 15 Dec 2026. [Proof and Lean reproduction package](https://github.com/wanli1145/erdos-617-cutoff-17000/tree/1d6a86a0888fd6524959a470c60019a538ce994e/cutoff-12500).
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 13{,}500$\* by Rob Sneiderman, 15 Dec 2026. [Proof and Lean reproduction package](https://github.com/Robby955/erdos-617-fixed-cases/tree/19ce5d361a30b1a718a563b1630e0bcb6d7d6087/cutoff-13500).
 - [101](https://teorth.github.io/optimizationproblems/constants/101a.html) **upper bound** $C\_{101} \le 15{,}500$\* by [Svyable](https://github.com/Svyable), 15 Dec 2026. [Proof and Lean reproduction package](https://github.com/Svyable/500/tree/2403acaec886b643d2d22aeec8aec77a8bd40c42/novel/c101a-15500).
