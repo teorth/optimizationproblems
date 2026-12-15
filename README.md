@@ -125,7 +125,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [75](https://teorth.github.io/optimizationproblems/constants/75a.html) | Metric TSP subtour-LP integrality-gap constant | $\frac{4}{3}$ | $\frac{3}{2} - 2.18 \cdot 10^{-34}$ ($\frac{3}{2} - 4.90 \cdot 10^{-18}$*) |
 | [76](https://teorth.github.io/optimizationproblems/constants/76a.html) | Asymptotic line-count constant for smooth surfaces of degree $d$ in $\mathbb{P}^3$ in characteristic $0$ | 3 | 11 |
 | [77](https://teorth.github.io/optimizationproblems/constants/77a.html) | 3D critical Bochner–Riesz exponent | 3 | $\frac{13}{4}$ |
-| [78](https://teorth.github.io/optimizationproblems/constants/78a.html) | Conway thrackle constant | 1 | $\frac{4}{3}$ ($\frac{5}{4}$*) |
+| [78](https://teorth.github.io/optimizationproblems/constants/78a.html) | Conway thrackle constant | 1 | $\frac{4}{3}$ ($\frac{28}{23}$*) |
 | [79](https://teorth.github.io/optimizationproblems/constants/79a.html) | Asymptotic essential-dimension ratio of the symmetric groups | $\frac{1}{2}$ | 1 |
 | [80](https://teorth.github.io/optimizationproblems/constants/80a.html) | Ising perceptron capacity threshold | >0 (0.8330785997395*) | 0.847 (0.8330785997396*) |
 | [81](https://teorth.github.io/optimizationproblems/constants/81a.html) | Brun's constant | 1.840503 (1.84180169665638*) | 2.288490 (2.076423*) |
