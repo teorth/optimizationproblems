@@ -151,6 +151,40 @@ Settled, so they need not be reopened:
   submission and slop rather than between automated and not -- so this
   bullet's arithmetic presumes two human readers, and whether a machine can be
   either of them is an open question rather than a settled no.
+* **A registration whose editorial review carries substantial reservations may
+  not be authoritative enough to clear a marker.** Decided 15 Dec 2026 by the
+  maintainer, on #855 and #856. The bullet above makes a registry that
+  mechanically checks the proof against the stated theorem a reputable source;
+  this qualifies that. A Palomar entry carries two separate things -- a
+  mechanical result (status, trust level, permitted axioms, the
+  `challenge_sha256` that pins the statement) and an **editorial review** whose
+  `warnings` are written by a reader of the account. When the mechanical part
+  passes and the review is clean, nothing changes: the registration clears the
+  marker. When the review carries reservations, the question is **whether they
+  are substantial**, and that is what has to be read and judged, not counted.
+  The distinction to draw:
+  * **Presentational** -- an overstated claim in the abstract, a figure quoted
+    at the wrong scale, a missing citation, a naming or formatting request.
+    These do not touch what was proved. The registration still clears the
+    marker; note the reservation in the Comments column if it bears on how the
+    row reads.
+  * **Substantial** -- the review cannot follow how the proof establishes some
+    part of what it claims, or asks for an explanation of a step the account
+    omits. Then the registration does **not** clear the marker by itself. The
+    row is recorded asterisked and the entry counts as one confirmation, not as
+    a reputable source, so a second independent confirmation would still clear
+    it by the ordinary route.
+  The reason the two cannot be collapsed: the mechanical check certifies that
+  the recorded proof proves the recorded statement, and the statement is pinned
+  by hash, so a warning can never mean the Lean is unsound. What it can mean is
+  that **no human has been able to follow the argument**, and the asterisk has
+  marked exactly that since 12 Dec -- who has checked the work, not whether it
+  compiles. A warning asking how the proof bounds 33 cover intervals is a
+  reader saying they could not see it; recording the row unasterisked would
+  assert the opposite. **Who judges:** the unattended pass may not. It may read
+  the review and report the warnings, and it buckets any marker-clearing row
+  whose registration has a non-empty `warnings` array as needing the
+  maintainer, whatever the warnings say.
 * **Further structural change is deferred.** Decided 14 Dec 2026 by the
   maintainer, straight after the progress-list migration: no more changes to
   the fundamental shape of the repository until the legacy pull requests are
