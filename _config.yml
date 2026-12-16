@@ -9,3 +9,11 @@ defaults:
       type: "pages"
     values:
       layout: default
+  # progress.md left README.md on 14 Dec 2026. It is almost entirely inline
+  # LaTeX, so it needs the same layout as a constant page: without it the
+  # generated progress.html would load neither MathJax nor the stylesheet.
+  - scope:
+      path: "progress.md"
+      type: "pages"
+    values:
+      layout: default

@@ -9,6 +9,7 @@ had done nothing wrong.
 
 Run:  python scripts/test_triage.py
 """
+import collections
 import os
 import sys
 
@@ -221,9 +222,264 @@ def test_added_bounds_tolerates_a_consolidation_rewording_other_columns():
     assert bound in consolidated
 
 
+STARRED_PAGE = """\
+# C_22a
+
+## Known upper bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $9.3405$* | [V2026d] | A certified bound. |
+"""
+CLEARED_PAGE = STARRED_PAGE.replace("$9.3405$*", "$9.3405$")
+
+
+def _missing(added, page_text):
+    have = triage._bound_counts(triage._page_rows(page_text)[0])
+    return [b for (side, b), n in added.items() if have.get((side, b), 0) < n]
+
+
+def test_an_asterisk_removal_is_not_landed_while_main_still_has_the_marker():
+    """@willk30 found this in #678. The row test used to be a substring match,
+    so a branch whose whole purpose is removing an asterisk turned "$9.3405$*"
+    into "$9.3405$" -- a substring of the still-asterisked cell on main. The
+    branch read as SUPERSEDED, and a pass is told to CLOSE a superseded branch,
+    so an asterisk-removal request would have been closed ungranted."""
+    added = triage._added_bound_counts(STARRED_PAGE, CLEARED_PAGE)
+    assert added == {("upper", "$9.3405$"): 1}, added
+    # substring logic would find nothing missing here; cell logic must
+    assert _missing(added, STARRED_PAGE) == ["$9.3405$"]
+    assert "$9.3405$" in STARRED_PAGE, "the substring really is present"
+    # and once the removal has landed, it is landed
+    assert _missing(added, CLEARED_PAGE) == []
+
+
+def test_the_row_test_still_tolerates_a_reworded_consolidation():
+    """Bound cells are compared exactly, but Reference and Comments are not,
+    so a consolidation may reword those and still carry the row."""
+    branch = STARRED_PAGE.replace(
+        "| $9.3405$* | [V2026d] | A certified bound. |",
+        "| $9.3405$* | [V2026d] | A certified bound. |" + "\n"
+        "| $9.1$* | [X2026] | As submitted. |")
+    added = triage._added_bound_counts(STARRED_PAGE, branch)
+    assert added == {("upper", "$9.1$*"): 1}, added
+    consolidated = STARRED_PAGE.replace(
+        "| $9.3405$* | [V2026d] | A certified bound. |",
+        "| $9.3405$* | [V2026d] | A certified bound. |" + "\n"
+        "| $9.1$* | [X2026], [Oth2026] | Carried, wording changed. |")
+    assert _missing(added, consolidated) == []
+
+
+def test_an_existing_copy_cannot_satisfy_a_request_for_another():
+    """In #764 the only parsed addition was a repeat of an existing row.
+    The measurement on the next line lacked its opening pipe."""
+    row = "| $9.3405$* | [V2026d] | A certified bound. |"
+    branch = STARRED_PAGE + row + "\n9.4 | [V2026d] | Measurement. |\n"
+    added = triage._added_bound_counts(STARRED_PAGE, branch)
+    assert _missing(added, STARRED_PAGE) == ["$9.3405$*"]
+    # Two copies on the same side suffice even if the reference changes.
+    assert _missing(added, STARRED_PAGE + row.replace("V2026d", "X2026")) == []
+
+
+def test_a_row_on_the_other_side_does_not_count_as_landed():
+    """An upper bound is not carried by the same cell appearing under lower."""
+    branch = STARRED_PAGE.replace(
+        "| $9.3405$* | [V2026d] | A certified bound. |",
+        "| $9.3405$* | [V2026d] | A certified bound. |" + "\n"
+        "| $9.1$* | [X2026] | As submitted. |")
+    added = triage._added_bound_counts(STARRED_PAGE, branch)
+    other_side = STARRED_PAGE.replace("Known upper bounds", "Known lower bounds") \
+        .replace("| $9.3405$* | [V2026d] | A certified bound. |",
+                 "| $9.1$* | [X2026] | On the other side. |")
+    assert _missing(added, other_side) == ["$9.1$*"]
+
+
 def test_slot_label():
     assert triage.slot_label(("93a", "upper")) == "93a upper"
     assert triage.slot_label(("1b", "Sam2026i")) == "1b [Sam2026i]"
+
+
+def test_asked_pattern():
+    """A consolidation request that cites only the issue number must register.
+
+    The pattern carried a literal 0x08 byte where its word boundary belonged,
+    so every request this pass posted -- all of which said "#453" -- read back
+    as never asked, and would have been re-posted every 48 hours on threads the
+    contributors cannot opt out of.
+    """
+    for body in ("Please coordinate per #453.", "See #453", "issue #453",
+                 "One consolidated branch is enough."):
+        assert triage.ASKED.search(body), body
+    for body in ("See #4530", "issue #4530", "See #453a", "nothing to see"):
+        assert not triage.ASKED.search(body), body
+    assert "\x08" not in triage.ASKED.pattern
+
+
+def _fold(comments, owner="maint"):
+    """Run fold_comment over (author, body) pairs on one branch, newest date last."""
+    replays, objections, asked = (collections.defaultdict(set),
+                                  collections.defaultdict(set), {})
+    for k, (who, body) in enumerate(comments):
+        triage.fold_comment(7, who, body, "2026-12-%02d" % (k + 1),
+                            replays, objections, asked, owner=owner)
+    return replays[7], objections[7], asked.get(7)
+
+
+def test_only_the_maintainer_can_have_asked():
+    """The flag that suppresses a consolidation request must not be settable by
+    the person it would be sent to. Before this, an author writing "#453" on
+    their own branch made the cluster read as already asked."""
+    _, _, asked = _fold([("maint", "Please open one consolidated branch, see #453.")])
+    assert asked == ("2026-12-01", "maint")
+
+    _, _, asked = _fold([("author", "Happy to consolidate, see #453.")])
+    assert asked is None
+
+    # and the author cannot pre-empt it either: the maintainer's later comment
+    # is what registers, with the maintainer's date
+    _, _, asked = _fold([("author", "per #453"), ("maint", "per #453")])
+    assert asked == ("2026-12-02", "maint")
+
+
+def test_a_replay_is_credited_to_a_third_party_and_never_to_the_maintainer():
+    replays, _, _ = _fold([("maint", "Independently replayed by someone, I expect.")])
+    assert replays == set()
+    replays, _, _ = _fold([("wei", "I independently replayed this and got the same value.")])
+    assert replays == {"wei"}
+
+
+def test_an_objection_counts_from_anybody():
+    _, obj, _ = _fold([("maint", "This does not hold: the exponent is wrong."),
+                       ("reader", "I cannot reproduce it either.")])
+    assert obj == {"maint", "reader"}
+
+
+def test_claim_check_respects_scale_factors():
+    """#618 on 89d added $1.69556\\times 10^{-9}$* below $0.6869 \\cdot 2^{-20}$;
+    dropping scale factors compared 1.69556 against 0.6869 and flagged CROSSES."""
+    cells = {
+        "89d": (r"$1/\binom{539}{6}$ ($1.5\times 10^{-9}$*)",
+                r"$0.6869 \cdot 2^{-20}$ ($0.661372438711 \cdot 2^{-20}$*)"),
+        "101a": ("3", "$2^{143}$*"),
+    }
+    base_89d = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $1.5\\times 10^{-9}$* | [Old] | Prev. |\n"
+    pr_618 = base_89d + "| $1.69556\\times 10^{-9}$* | [Roe2026] | Improved. |\n"
+    vals_618 = triage._added_bound_entries(base_89d, pr_618)
+    assert len(vals_618) == 1 and vals_618[0][0] == "lower"
+    assert triage.claim_check("89d: improved lower bound", cells, ["constants/89d.md"], vals_618) == []
+
+    # True crossing: lower 1.0e-6 > upper 6.55e-7
+    pr_cross = base_89d + "| $1.0\\times 10^{-6}$* | [Bad] | Too high. |\n"
+    notes_cross = triage.claim_check(
+        "89d: lower", cells, ["constants/89d.md"], triage._added_bound_entries(base_89d, pr_cross))
+    assert any("CROSSES" in x for x in notes_cross), notes_cross
+
+    # Large binary exponent (#673 on 101a): 2^{112}* vs 2^{143}*
+    base_101a = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $2^{143}$* | [SA617c] | Cutoff. |\n"
+    pr_673 = base_101a + "| $2^{112}$* | [Iqb2026g] | Improved. |\n"
+    notes_101a = triage.claim_check(
+        "101a: improved upper bound", cells, ["constants/101a.md"],
+        triage._added_bound_entries(base_101a, pr_673))
+    assert notes_101a == [], notes_101a
+
+
+def test_claim_check_ignores_new_sibling_page():
+    """#629 proposed 9c (not yet in README); fallback matched 9a and flagged CROSSES."""
+    cells = {"9a": ("3.2588", "3.3177")}
+    base_9c = ""
+    pr_629 = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n| $>6.30293$* | [Sparks] | C13. |\n"
+    vals = triage._added_bound_entries(base_9c, pr_629)
+    assert triage.claim_check("9c: lower bound", cells, ["constants/9c.md"], vals) == []
+
+
+def test_claim_check_uses_row_side_and_ignores_marker_flips():
+    cells = {"93a": ("0.3028", "0.3035")}
+    base = UPPER_LOWER_PAGE
+    # Dual-side PR whose title omits 'lower'/'upper'
+    dual = (base
+            .replace("| $0.303490059061597222$* | [BCK2026] | Second. |",
+                     "| $0.303490059061597222$* | [BCK2026] | Second. |\n| $0.303400$* | [NewU] | Better upper. |")
+            .replace("| $>0.30283009$* | [AF2026] | Second. |",
+                     "| $>0.30283009$* | [AF2026] | Second. |\n| $>0.302900$* | [NewL] | Better lower. |"))
+    entries = triage._added_bound_entries(base, dual)
+    assert ("upper", triage.Decimal("0.303400")) in entries
+    assert ("lower", triage.Decimal("0.302900")) in entries
+    assert triage.claim_check("93a: tighten both sides", cells, ["constants/93a.md"], entries) == []
+
+    # Pure asterisk removal does not emit new bound entries
+    unstar = base.replace("| $0.303490059061597222$* | [BCK2026] |", "| $0.303490059061597222$ | [BCK2026] |")
+    assert triage._added_bound_entries(base, unstar) == []
+
+
+def test_missing_recent_progress_note():
+    row_fmt = "| [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon | %s | 1.50 | |"
+    before_readme = "\n".join([
+        row_fmt % "1.36",
+        "",
+        "## Recent progress",
+        "",
+        "- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **old**, 9 Dec 2026: old.",
+    ])
+    # #647: edits cell without adding a Recent progress bullet
+    after_no_prog = before_readme.replace(row_fmt % "1.36", row_fmt % "1.38*")
+    diff_no_prog = "\n".join([
+        "--- a/README.md", "+++ b/README.md",
+        "-" + (row_fmt % "1.36"), "+" + (row_fmt % "1.38*"),
+    ])
+    note = triage._missing_progress_note(
+        [before_readme, ""], [after_no_prog, ""], diff_no_prog)
+    assert note is not None and "Recent progress" in note and "CROSSES" not in note, note
+
+    # Normal PR adds a Recent progress bullet
+    after_ok = after_no_prog.replace(
+        "## Recent progress\n\n",
+        "## Recent progress\n\n- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **new**, 10 Dec 2026: new.\n")
+    assert triage._missing_progress_note(
+        [before_readme, ""], [after_ok, ""], diff_no_prog) is None
+
+    # Since 14 Dec 2026 the entry normally lands in progress.md instead, with
+    # the README carrying only the cell change.
+    prog_before = "## Recent progress\n\n- [1a](x) **old**, 9 Dec 2026: old."
+    prog_after = prog_before.replace("## Recent progress\n\n",
+                                     "## Recent progress\n\n- [1a](x) **new**, 10 Dec 2026: new.\n")
+    assert triage._missing_progress_note(
+        [before_readme, prog_before], [after_no_prog, prog_after], diff_no_prog) is None
+    # ... and a cell change with no entry in either file is still flagged.
+    assert triage._missing_progress_note(
+        [before_readme, prog_before], [after_no_prog, prog_before], diff_no_prog) is not None
+    # A bare string is a programming error, not a quiet zero.
+    try:
+        triage._missing_progress_note(before_readme, after_no_prog, diff_no_prog)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("a single string should be refused")
+
+    # Prose-only README edit without touching table cells -> None
+    diff_prose = "--- a/README.md\n+++ b/README.md\n-old\n+new\n"
+    assert triage._missing_progress_note(
+        [before_readme, ""], [before_readme.replace("old.", "new."), ""], diff_prose) is None
+
+
+def test_claim_check_ignores_parenthetical_prose_gloss():
+    """#667 on 50a had upper cell '$<1$ (0.5 for product states)': the parenthetical
+    is prose, not a starred bound, so claim_check must compare against 1 rather than 0.5."""
+    cells = {"50a": ("0.614 (0.61480*)", "$<1$ (0.5 for product states)")}
+    assert triage.plain(cells["50a"][1]) == [triage.Decimal("1")]
+    assert triage.claim_check(
+        "50a: improved lower bound 0.62156*",
+        cells,
+        ["constants/50a.md"],
+        [("lower", triage.Decimal("0.62156"))],
+    ) == []
+    # Genuine crossing (> 1) still flags CROSSES
+    cross = triage.claim_check(
+        "50a: improved lower bound 1.05*",
+        cells,
+        ["constants/50a.md"],
+        [("lower", triage.Decimal("1.05"))],
+    )
+    assert any("CROSSES" in x for x in cross), cross
 
 
 if __name__ == "__main__":

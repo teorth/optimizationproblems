@@ -29,6 +29,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Tests
+        id: tests
+        # Stdlib only, so there is no install step. The status is deferred to
+        # the last step for the same reason the checker's is: a failure here
+        # must fail the run, but it must not cost the maintainer the day's
+        # triage report.
+        run: |
+          set +e
+          python scripts/test_all.py | tee tests.txt
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
       - name: Consistency check
         id: check
         run: |
@@ -37,10 +49,45 @@ jobs:
           echo "status=$?" >> "$GITHUB_OUTPUT"
           set -e
 
+      - name: Prose audit
+        # Advisory, and never fails the job: this one reads English, so it is
+        # fallible in both directions. See scripts/audit_prose.py.
+        run: python scripts/audit_prose.py | tee prose.txt || true
+
       - name: Triage the open pull requests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/triage.py --json triage.json | tee triage.txt
+
+      - name: Stale-edit preview for each open pull request
+        # Runs after the triage step and reuses the triage/pr<N> refs it already
+        # fetched, so no pull request is fetched twice and no new permission is
+        # needed: contents:read already covers pull/N/head, which triage.py has
+        # been fetching since it was written.
+        #
+        # Nothing from a branch is checked out or executed. check_stale.py reads
+        # blobs with cat-file, parses them with regexes, and runs merge-file on
+        # temporary copies; the refs are named from the integer pull request
+        # number rather than from the contributor's branch name, and the script
+        # passes --end-of-options to rev-parse, so a ref cannot become a flag.
+        #
+        # Advisory, like the prose audit, and never fails the job: it reports
+        # what a conflict resolution *could* undo, not a defect in main.
+        run: |
+          set +e
+          : > stale.txt
+          for ref in $(git for-each-ref --format='%(refname:short)' 'refs/heads/triage/pr*'); do
+            out=$(python scripts/check_stale.py HEAD "$ref" 2>&1)
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              printf '%s (exit %s)\n%s\n\n' "${ref#triage/}" "$rc" "$out" >> stale.txt
+            fi
+          done
+          if [ ! -s stale.txt ]; then
+            echo "No open branch would undo an edit on main." > stale.txt
+          fi
+          cat stale.txt
+          set -e
 
       - name: Post or update the report issue
         env:
@@ -52,17 +99,42 @@ jobs:
             echo
             echo "This run **reads only**. It does not merge, close or edit anything."
             echo
+            echo '## Tests'
+            echo
+            echo '```'
+            tail -12 tests.txt
+            echo '```'
+            echo
             echo '## Consistency check'
             echo
             echo '```'
             tail -40 check.txt
             echo '```'
             echo
+            echo '## Prose audit (advisory)'
+            echo
+            echo '```'
+            tail -20 prose.txt
+            echo '```'
+            echo
+            echo '## Stale-edit preview (advisory)'
+            echo
+            echo 'Per open pull request: which edits on main a conflict resolution could'
+            echo 'silently undo -- README bound cells, constant page rows, and since'
+            echo '14 Dec 2026 the progress.md entries. Exit 1 means findings to read by'
+            echo 'hand; exit 2 means the check could not run for that branch.'
+            echo
+            echo '```'
+            tail -60 stale.txt
+            echo '```'
+            echo
             echo '## Pull request triage'
             echo
-            echo 'SUPERSEDED: reference keys already on the page, so a consolidation carried it.'
-            echo 'MERGEABLE: alone on its page, no conflict, not a draft.'
-            echo 'CLUSTER: shares a page, so it needs one consolidated branch, not a merge.'
+            echo 'SUPERSEDED: every bound row and reference key this branch adds is already'
+            echo '            on the page, so a consolidation carried its content.'
+            echo 'MERGEABLE: contests no cell another open branch contests, no conflict, not a draft.'
+            echo 'CLUSTER: two authors contest the same cell half, so it needs one consolidated'
+            echo '         branch rather than two merges. Same author on one half is a stack.'
             echo 'HOLD: draft, flagged in its thread, or a claim that fails a direction check.'
             echo
             echo '```'
@@ -82,7 +154,11 @@ jobs:
             gh issue create --title "$TITLE" --body-file body.md
           fi
 
-      - name: Fail if the checker found an error
+      - name: Fail if a test failed or the checker found an error
         run: |
+          rc=0
+          test "${{ steps.tests.outputs.status }}" = "0" \
+            || { echo "test_all.py reported a failing test"; rc=1; }
           test "${{ steps.check.outputs.status }}" = "0" \
-            || { echo "check_pages.py reported an E-level problem"; exit 1; }
+            || { echo "check_pages.py reported an E-level problem"; rc=1; }
+          exit $rc
