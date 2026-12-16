@@ -15,9 +15,9 @@ Bounds for which the level of available verification is currently at minimal lev
 | Number | Description | Best lower bound | Best upper bound |
 | ------ | ----------- | ---------------- | ---------------- |
 | [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) | Sidon set autocorrelation constant | 1.38 (1.44*) | 1.502664613439360 (1.502664613333028237*) |
-| [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) | Erdős minimum overlap constant | 0.38063623 (0.38068316600012*) | 0.380854891578882760 (0.380854886794216462*) |
-| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 (0.41076715*) |
-| [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) | Signed third autocorrelation constant | 1 (1.333333333441*) | 1.4513064006879361 (1.451299567137482*) |
+| [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) | Erdős minimum overlap constant | 0.38063623 (0.38068316600012*) | 0.380854891578882760 (0.380854886788635666*) |
+| [1c](https://teorth.github.io/optimizationproblems/constants/1c.html) | Barnard–Steinerberger autocorrelation constant | 0.410378195 | 0.4107675 (0.4107671442*) |
+| [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) | Signed third autocorrelation constant | 1 (1.333333333441*) | 1.4513064006879361 (1.451299567136535138*) |
 | [2](https://teorth.github.io/optimizationproblems/constants/2a.html) | Crouzeix constant | 2 | 2 |
 | [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) | Gyarmati-Hennecart-Ruzsa sum-difference constant | 1.21418 (1.214181425095*) | 1.31237331 (1.31222807*) |
 | [3b](https://teorth.github.io/optimizationproblems/constants/3b.html) | Kakeya sums-differences constant | 1.77898884 | 1.82634837 (1.82089122*) |
@@ -26,22 +26,22 @@ Bounds for which the level of available verification is currently at minimal lev
 | [3e](https://teorth.github.io/optimizationproblems/constants/3e.html) | Unnormalized single-set sum-difference exponent | 1.2725583638973 | 1.33334 |
 | [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) | Cap set constant | 2.229671139787 (2.2297163382*) | 2.756 |
 | [4b](https://teorth.github.io/optimizationproblems/constants/4b.html) | Furstenberg–Sárközy square-difference constant | 0.7580758 (0.75807646554*) | $<1$ |
-| [4c](https://teorth.github.io/optimizationproblems/constants/4c.html) | Behrend constant for three-term progression-free sets | 0 | 2.60685 (2.505332492*) |
+| [4c](https://teorth.github.io/optimizationproblems/constants/4c.html) | Behrend constant for three-term progression-free sets | 0 | 2.60685 (2.505332346*) |
 | [5a](https://teorth.github.io/optimizationproblems/constants/5a.html) | Sidon set size constant | 0 | $\frac{2\sqrt{2}}{3} \approx 0.9428090416$ |
-| [5b](https://teorth.github.io/optimizationproblems/constants/5b.html) | Sidon set density inside (4,5) sets | 0.53846 | 0.5556 |
+| [5b](https://teorth.github.io/optimizationproblems/constants/5b.html) | Sidon set density inside (4,5) sets | 0.53846 (0.54545*) | 0.5556 |
 | [6](https://teorth.github.io/optimizationproblems/constants/6a.html) | Union-closed sets conjecture constant | 0.38271 (0.4000110449*) | 0.5 |
 | [7a](https://teorth.github.io/optimizationproblems/constants/7a.html) | Irrationality measure of $\pi$ | 2 | $<7.101862832357$ (2*) |
 | [7b](https://teorth.github.io/optimizationproblems/constants/7b.html) | Irrationality measure of $\Gamma(1/4)$ | 2 | $9.10 \times 10^{20}$ ($6.77 \times 10^{20}$*) |
 | [8](https://teorth.github.io/optimizationproblems/constants/8a.html) | Classical zero-free region constant | 0.755106 | 4.896 (0.755107*) |
-| [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840747759329015143042308943*) | 3.3177 |
+| [9](https://teorth.github.io/optimizationproblems/constants/9a.html) | Shannon capacity of the 7-cycle | 3.25883262 (3.258840747759352572653472940016*) | 3.3177 |
 | [10a](https://teorth.github.io/optimizationproblems/constants/10a.html) | The real Grothendieck constant | $\frac{6\pi}{11}\approx 1.71360$ (1.77325751406846*) | $\frac{\pi}{2\log(1+\sqrt{2})} - 10^{-4} \approx 1.78211$ (1.77966856*) |
 | [10b](https://teorth.github.io/optimizationproblems/constants/10b.html) | The complex Grothendieck constant | 1.35584631827168 (1.4*) | 1.40491 (1.404898*) |
-| [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) | Spencer discrepancy constant (“six standard deviations suffice”) | 1.767766 | 2.8925 (2.778*) |
+| [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) | Spencer discrepancy constant (“six standard deviations suffice”) | 1.767766 | 2.8925 (2.7776191*) |
 | [11a](https://teorth.github.io/optimizationproblems/constants/11a.html) | $L^1$ Poincaré constant on the Hamming cube | $\sqrt{\pi/2} \approx 1.2533$ | $\pi/2 - 0.00013 \approx 1.5707$ ($\sqrt{\pi/2}$*) |
 | [11b](https://teorth.github.io/optimizationproblems/constants/11b.html) | Critical exponent for isoperimetric inequality on the Hamming cube | 0.5 | 0.5 |
 | [12](https://teorth.github.io/optimizationproblems/constants/12a.html) | The Beardwood–Halton–Hammersley constant | 0.6277 (0.66575*) | 0.8810 (0.83422*) |
 | [13a](https://teorth.github.io/optimizationproblems/constants/13a.html) | Moser's convex worm cover constant | 0.232239 (0.239*) | 0.2617993878 (0.257574723012772*) |
-| [13b](https://teorth.github.io/optimizationproblems/constants/13b.html) | Lebesgue's convex universal cover constant | 0.832 (0.8372*) | 0.8440935944 (0.84408618768656634*) |
+| [13b](https://teorth.github.io/optimizationproblems/constants/13b.html) | Lebesgue's convex universal cover constant | 0.832 (0.8372*) | 0.8440935944 (0.844085539018*) |
 | [14](https://teorth.github.io/optimizationproblems/constants/14a.html) | Smallest $n$ for which the value of $BB(n)$ is undecidable | 6 | 432 (172*) |
 | [15a](https://teorth.github.io/optimizationproblems/constants/15a.html) | Matrix multiplication exponent | 2 (2.25*) | 2.371177 (2.25*) |
 | [15b](https://teorth.github.io/optimizationproblems/constants/15b.html) | Dual matrix multiplication exponent | >0.321334 (>0.46652562338232*) | 1 |
@@ -78,34 +78,34 @@ Bounds for which the level of available verification is currently at minimal lev
 | [34](https://teorth.github.io/optimizationproblems/constants/34a.html) | Falconer distance problem in $\mathbb{R}^2$ | 1 | 1 |
 | [35a](https://teorth.github.io/optimizationproblems/constants/35a.html) | Gradient Descent Exponent | $\log_2(1+\sqrt{2}) \approx 1.272$ | $\log_2(1+\sqrt{2}) \approx 1.2716$ |
 | [35b](https://teorth.github.io/optimizationproblems/constants/35b.html) | Deterministic Heavy-Ball Exponent (Bounded Momentum) | $\log_2(1+\sqrt{2}) \approx 1.2716$ | $\frac{1+\sqrt{5}}{2} \approx 1.6180$ ($\log_2(1+\sqrt{2}) \approx 1.2716$\*) |
-| [36](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.636108 |
+| [36](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.636108 (0.633338969*) |
 | [37](https://teorth.github.io/optimizationproblems/constants/37a.html) | The degree--sensitivity exponent | $\log_{3}(6) \approx 1.63093$ | 2 |
-| [38](https://teorth.github.io/optimizationproblems/constants/38a.html) | Square-lattice self-avoiding walk connective constant | 2.6273856 (2.633*) | 2.662343 (2.6586513*) |
+| [38](https://teorth.github.io/optimizationproblems/constants/38a.html) | Square-lattice self-avoiding walk connective constant | 2.6273856 (2.6333075*) | 2.662343 (2.6586513*) |
 | [39](https://teorth.github.io/optimizationproblems/constants/39a.html) | Hadwiger covering / illumination number in $\mathbb{R}^3$ | 8 | 8 |
 | [40a](https://teorth.github.io/optimizationproblems/constants/40a.html) | Lehmer’s Mahler measure constant | 1 | 1.176280... |
 | [40b](https://teorth.github.io/optimizationproblems/constants/40b.html) | Asymptotic Dobrowolski constant for Lehmer’s problem | $9/4$ | $\infty$ |
 | [41a](https://teorth.github.io/optimizationproblems/constants/41a.html) | Moving sofa constant | 2.2195 | 2.37 (2.2195*)|
 | [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 2.2195 (1.7268*) |
-| [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | >0.5 (0.50332*) | 0.686360751 (0.6863607438*) |
+| [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | >0.5 (0.50332*) | 0.686360751 (0.68636074237*) |
 | [43](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | 0.8559 (0.860*) | 0.86602540378 |
 | [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.5 |
 | [45](https://teorth.github.io/optimizationproblems/constants/45a.html) | Density of odd integers that are the sum of a prime and a power of two | 0.107648 (0.11140885*) | 0.490180063290061 (0.48926165*) |
 | [46](https://teorth.github.io/optimizationproblems/constants/46a.html) | Fourier restriction constant for the 2-sphere | 3 |  $\frac{22}{7}\approx 3.142857$  |
-| [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.707175791470$\*) | 3.879 (3.589013*) |
+| [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.7072190420678$\*) | 3.879 (3.589013*) |
 | [48](https://teorth.github.io/optimizationproblems/constants/48a.html) | One-dimensional convex sub-Gaussian comparison constant | $\approx 5.33386$ | $\approx 5.33386$ |
-| [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.57073277$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
+| [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.57162506806634606505$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
 | [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.62156*) | $<1$ (0.5 for product states) |
 | [51](https://teorth.github.io/optimizationproblems/constants/51a.html) | Erdős maximum term problem | 0.58507881967451358 | $\frac{31}{50} = 0.62$ (0.605*) |
 | [52](https://teorth.github.io/optimizationproblems/constants/52a.html) | Satisfiability threshold for random 3-SAT | 3.52 (3.555*) | 4.490 (4.2667842940288*) |
 | [53](https://teorth.github.io/optimizationproblems/constants/53a.html) | Davenport constant for $C_n^3$ | 3 | 4 (3.263158*) |
 | [54](https://teorth.github.io/optimizationproblems/constants/54a.html) | Beurling–Ahlfors transform constant | 1 | 1 |
-| [55](https://teorth.github.io/optimizationproblems/constants/55a.html) | Coefficient of the acyclic chromatic index | 1 | 3.142 (3.047766084*) |
+| [55](https://teorth.github.io/optimizationproblems/constants/55a.html) | Coefficient of the acyclic chromatic index | 1 | 3.142 (3.0477660838335740*) |
 | [56](https://teorth.github.io/optimizationproblems/constants/56a.html) | $\mathrm{GL}_2$ Ramanujan conjecture exponent | 0 | $\tfrac{7}{64}=0.109375$ |
 | [57a](https://teorth.github.io/optimizationproblems/constants/57a.html) | Bloch’s constant | $\frac{\sqrt{3}}{4}+2\times 10^{-4}$ ($\frac{\sqrt{3}}{4}+0.0153 \approx 0.4483127$*) | $\dfrac{1}{\sqrt{1+\sqrt{3}}}\,\dfrac{\Gamma(1/3)\Gamma(11/12)}{\Gamma(1/4)}\approx 0.4719$ (0.47185675*) |
-| [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ (0.5210*) | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
-| [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) | Univalent Bloch constant | 0.612242 (0.6124*) | 0.6562681 (0.6562680045*) |
+| [57b](https://teorth.github.io/optimizationproblems/constants/57b.html) | Landau's constant | $\frac{1}{2}+10^{-335}$ (0.5220*) | $\dfrac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)}\approx 0.5433$ |
+| [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) | Univalent Bloch constant | 0.612242 (0.6124*) | 0.6562681 (0.65626800389*) |
 | [58](https://teorth.github.io/optimizationproblems/constants/58a.html) | Zaremba’s conjecture constant | 5 | $\infty$ ($<\infty$*) |
-| [59](https://teorth.github.io/optimizationproblems/constants/59a.html) | Bohr radius for the bidisc | 0.3024 (0.302825179360*) | 0.302825279490988 (0.302825279490987594821834194063173855726*) |
+| [59](https://teorth.github.io/optimizationproblems/constants/59a.html) | Bohr radius for the bidisc | 0.3024 (0.302825198405*) | 0.302825279490988 (0.302825279490987594821834194063173855726*) |
 | [60](https://teorth.github.io/optimizationproblems/constants/60a.html) | Favard-length decay exponent | $\frac{1}{4}$ | 1 |
 | [61](https://teorth.github.io/optimizationproblems/constants/61a.html) | Selberg congruence spectral-gap constant | 0 | $\frac{7}{64}$ |
 | [62a](https://teorth.github.io/optimizationproblems/constants/62a.html) | Lindelof (pointwise growth) exponent for the Riemann zeta function | 0 | $\frac{13}{84}$ (0*) |
@@ -145,15 +145,15 @@ Bounds for which the level of available verification is currently at minimal lev
 | [89d](https://teorth.github.io/optimizationproblems/constants/89d.html) | Ramsey multiplicity constant of $K\_7$ | $1/\binom{539}{6}$ ($4.7282007 \times 10^{-9}$\*) | $0.6869 \cdot 2^{-20}$ ($0.661372438711 \cdot 2^{-20}$*) |
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2729*) | 0.315514 (0.2993752*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
-| [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.30294082048036* | 0.3033145476* |
+| [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.30294082048036* | 0.30330496479969* |
 | [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | 1.570479158429 (1.569206000001*) |
 | [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 13/10 (459/368*) |
 | [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.3385*) |
-| [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.851051117980*) | 0.851127036596 (0.85105111965443898551934756*) |
-| [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 1.56400215 (1.5681104948*) | 2 |
+| [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.85105111803932*) | 0.851127036596 (0.85105111965443898551934756*) |
+| [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 1.56400215 (1.5681105967698*) | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (7/20*) |
-| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.546540641*) |
-| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $1{,}900$\* |
+| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.546537737493*) |
+| [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $1{,}760$\* |
 | [102a](https://teorth.github.io/optimizationproblems/constants/102a.html) | Packing density of congruent regular tetrahedra in $\mathbb{R}^3$ | $\frac{4000}{4671} \approx 0.8563476771569257$ | $1 - 2.6 \times 10^{-25}$ ($1 - 8.42091720 \times 10^{-10}$\*) |
 | [102b](https://teorth.github.io/optimizationproblems/constants/102b.html) | Packing density of congruent regular octahedra in $\mathbb{R}^3$ | $\frac{18}{19} \approx 0.947368421$ | $1 - 1.42 \times 10^{-12}$ (0.995449115*) |
 | [102c](https://teorth.github.io/optimizationproblems/constants/102c.html) | Packing density of congruent regular dodecahedra in $\mathbb{R}^3$ | $(5 + \sqrt{5})/8 \approx 0.904508497$ | $\sqrt{13000 - 5800\sqrt{5}}/(4\sqrt{2}) \approx 0.981162106$ (0.974382123*) |
