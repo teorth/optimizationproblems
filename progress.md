@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [96](https://teorth.github.io/optimizationproblems/constants/96a.html) **improved upper bound (unverified)** $C\_{96}<0.33841$\* [NW2026-96a] by Devin Wright (NIGHTFALL), 16 Dec 2026. Refines the out-regularity multipliers of [Xia2026b] using [CKLS2015]. [Certificate and replay](https://github.com/d3lefts/d3lefts/tree/2c10cea5223bed07558be949e71786132634d935/research/optimization-constants/2026-12-16/96a).
 - [45](https://teorth.github.io/optimizationproblems/constants/45a.html) **improved upper bound (unverified)** $C\_{45}<0.489260965$\* [NW2026-45a] by Devin Wright (NIGHTFALL), 16 Dec 2026. Refines [S2026c] by conditioning on the phase of $673$ modulo $8$. [Certificate and replay](https://github.com/d3lefts/d3lefts/tree/2c10cea5223bed07558be949e71786132634d935/research/optimization-constants/2026-12-16/45a).
 - [51](https://teorth.github.io/optimizationproblems/constants/51a.html) **improved lower bound (unverified):** $C\_{51}>0.58507881967451359318$\* [Ali2026-51a] by Sohaib Ali (`@SohaibAli9`), 16 Dec 2026. A rational complex parameter in the [HT2026] family improves on $0.58507881967451358$ [Du2026-51a].
 - [3e](https://teorth.github.io/optimizationproblems/constants/3e.html) **improved lower bound (unverified):** $C\_{3e}>1.2725583638973314$\* [Ali2026-3e] by Sohaib Ali (`@SohaibAli9`), 16 Dec 2026. Revised digit costs and a finite type bound improve on $1.2725583638973$ [O2026b].
