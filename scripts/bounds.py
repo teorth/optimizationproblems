@@ -84,7 +84,13 @@ EXCLUDED_ROW = re.compile(
 
 
 _WITHDRAWN_ROW = re.compile(r"\bwithdrawn\b", re.I)
-_NEG_WITHDRAWN = re.compile(r"\b(?:not|never)\s+(?:been\s+)?withdrawn\b", re.I)
+_NEG_WITHDRAWN = re.compile(
+    r"\b(?:not|never)\s+(?:been\s+)?withdrawn\b"
+    r"|\bsuperseding\s+(?:an?\s+|the\s+)?withdrawn\b",
+    re.I)
+_INAPPLICABLE_ROW = re.compile(
+    r"\bdoes\s+not\s+apply\s+to\s+this\s+(?:page['’]?s\s+)?constant\b",
+    re.I)
 UNCONDITIONAL_PREFIX = re.compile(r"^\s*\*{0,2}unconditional\b", re.I)
 FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
 RATIO = re.compile(r"(?<![\d.])(-?\d+)\s*/\s*(\d+)(?![\d.])")
@@ -116,7 +122,9 @@ _BOUND_HEADERS = {"bound", "lower bound", "upper bound", "value"}
 
 
 def is_excluded_row(comments_text):
-    """True when a row's comment marks it withdrawn or conditional on an unproven hypothesis."""
+    """True when a row's comment marks it withdrawn, inapplicable to this constant, or conditional on an unproven hypothesis."""
+    if _INAPPLICABLE_ROW.search(comments_text):
+        return True
     cleaned = _NEG_WITHDRAWN.sub("", comments_text)
     if _WITHDRAWN_ROW.search(cleaned):
         return True

@@ -98,16 +98,39 @@ def test_is_excluded_row():
         "Under an extra hypothesis, see comments.",
         "Withdrawn in arXiv v2.",
         "Unconditional, and the value carried in the README table. This bound was withdrawn.",
+        "**Does not apply to this page's constant, which allows rotations and translations only** (noted 14 Dec 2026).",
+        "Does not apply to this constant (uses a weaker normalization).",
     ):
-        assert bounds.is_excluded_row(comment) is True
+        assert bounds.is_excluded_row(comment) is True, comment
     for comment in (
         "The bound is not withdrawn and may be recoverable from v2.",
         "Unconditional. The bound is not withdrawn.",
         "Unconditional: lowest zero. Optimal assuming RH.",
         "All 72 lemmas re-proved from conditional-copy proofs.",
         "Zero external hypotheses, disproves the conjecture.",
+        "A reader checks it at a glance, so the asterisk clause does not apply.",
+        "Submitted as v4 (superseding withdrawn 1.40 submission) and marked `*`.",
     ):
-        assert bounds.is_excluded_row(comment) is False
+        assert bounds.is_excluded_row(comment) is False, comment
+
+
+def test_w6_skips_inapplicable_row():
+    # A row explicitly marked as not applying to this page's constant (13a [K2026])
+    # must not fire W6 against the README cell, while a valid tighter row still does.
+    page_13a = _tbl([
+        r"$0.2617993878\dots$ | [PW2021] | Certified sector.",
+        r"$0.2463322372\ldots^\*$ | [K2026] | **Does not apply to this page's constant, which allows rotations and translations only**.",
+        r"$< 0.257574723012772$* | [Gu2026] | Direct cover.",
+    ])
+    assert check_pages.missing_from_readme(
+        "13a", ["Ex", "", "0.2617993878 (0.257574723012772*)"], page_13a, "README.md:43"
+    ) == []
+    # A genuine tighter bound without the inapplicable notice still triggers W6.
+    page_13a_tighter = page_13a + "| $< 0.250000$* | [New2026] | Direct cover. |\n"
+    hits = check_pages.missing_from_readme(
+        "13a", ["Ex", "", "0.2617993878 (0.257574723012772*)"], page_13a_tighter, "README.md:43"
+    )
+    assert len(hits) == 1 and hits[0][0] == "W6"
 
 
 def test_w8_certified_cell_unbacked():

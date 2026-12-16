@@ -11,7 +11,7 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       The sign is part of the value. Rounding in the last digit is allowed, and numbers given only
       as fractions or closed forms are skipped.
   W6  a constant page records a strictly better bound than the README shows, so a new row
-      landed on the page without its index cell. Conditional and withdrawn rows are
+      landed on the page without its index cell. Conditional, withdrawn, and inapplicable rows are
       skipped: the README deliberately carries the unconditional value (see 81a)
   W7  the unasterisked half of a README bound cell is worse than the best unasterisked row on
       the page, so a branch older than an asterisk change has reverted it. W6 does not see
