@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [45](https://teorth.github.io/optimizationproblems/constants/45a.html) **improved upper bound (unverified)** $C\_{45}<0.489260965$\* [NW2026-45a] by Devin Wright (NIGHTFALL), 16 Dec 2026. Refines [S2026c] by conditioning on the phase of $673$ modulo $8$. [Certificate and replay](https://github.com/d3lefts/d3lefts/tree/2c10cea5223bed07558be949e71786132634d935/research/optimization-constants/2026-12-16/45a).
 - [51](https://teorth.github.io/optimizationproblems/constants/51a.html) **improved lower bound (unverified):** $C\_{51}>0.58507881967451359318$\* [Ali2026-51a] by Sohaib Ali (`@SohaibAli9`), 16 Dec 2026. A rational complex parameter in the [HT2026] family improves on $0.58507881967451358$ [Du2026-51a].
 - [3e](https://teorth.github.io/optimizationproblems/constants/3e.html) **improved lower bound (unverified):** $C\_{3e}>1.2725583638973314$\* [Ali2026-3e] by Sohaib Ali (`@SohaibAli9`), 16 Dec 2026. Revised digit costs and a finite type bound improve on $1.2725583638973$ [O2026b].
 - [30](https://teorth.github.io/optimizationproblems/constants/30a.html) **improved upper bound (unverified)** $C\_{30}<12.92543$\* [NW2026-30a] by Devin Wright (NIGHTFALL), 16 Dec 2026. Refines the $12.9314$\* bound of [Kaw2026-30a] using a retuned weight and 65,536 states. [Certificate and replay](https://github.com/d3lefts/d3lefts/tree/2222d1e8f96ae0042bdf81719346c5535c78a108/research/optimization-constants/2026-12-16/30a).
