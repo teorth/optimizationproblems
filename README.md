@@ -93,9 +93,9 @@ Bounds for which the level of available verification is currently at minimal lev
 | [46](https://teorth.github.io/optimizationproblems/constants/46a.html) | Fourier restriction constant for the 2-sphere | 3 |  $\frac{22}{7}\approx 3.142857$  |
 | [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.70311 ($>1.7072190420678$\*) | 3.879 (3.589013*) |
 | [48](https://teorth.github.io/optimizationproblems/constants/48a.html) | One-dimensional convex sub-Gaussian comparison constant | $\approx 5.33386$ | $\approx 5.33386$ |
-| [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.57162506806634606505$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
+| [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.5678643 ($>1.571634061627$\*) | $\frac{3}{2^{2/3}} \approx 1.88988$ |
 | [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.621578*) | $<1$ (0.5 for product states) |
-| [51](https://teorth.github.io/optimizationproblems/constants/51a.html) | Erdős maximum term problem | 0.58507881967451358 | $\frac{31}{50} = 0.62$ (0.605*) |
+| [51](https://teorth.github.io/optimizationproblems/constants/51a.html) | Erdős maximum term problem | 0.58507881967451358 (0.58507881967451359318*) | $\frac{31}{50} = 0.62$ (0.605*) |
 | [52](https://teorth.github.io/optimizationproblems/constants/52a.html) | Satisfiability threshold for random 3-SAT | 3.52 (3.555*) | 4.490 (4.2667842940288*) |
 | [53](https://teorth.github.io/optimizationproblems/constants/53a.html) | Davenport constant for $C_n^3$ | 3 | 4 (3.263158*) |
 | [54](https://teorth.github.io/optimizationproblems/constants/54a.html) | Beurling–Ahlfors transform constant | 1 | 1 |
@@ -146,9 +146,9 @@ Bounds for which the level of available verification is currently at minimal lev
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.27503791*) | 0.315514 (0.2993752*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
 | [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.30294082048036* | 0.30330496479969* |
-| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | 1.570479158429 (1.569206000001*) |
+| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.5427809064 | 1.570479158429 (1.56920580001*) |
 | [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 13/10 (249/200*) |
-| [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.3385*) |
+| [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.33841*) |
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.85105111803932*) | 0.851127036596 (0.85105111965443898551934756*) |
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 1.56400215 (1.5681111688*) | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (7/20*) |
