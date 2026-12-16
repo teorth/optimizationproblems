@@ -540,6 +540,84 @@ def added_bound_values(base, ref, pages):
     return out
 
 
+
+# Two categories the unattended pass may never act on by itself. Both were
+# bucketed MERGEABLE on 16 Dec 2026 -- #945, which removes the asterisk from a
+# claim that would settle Zolotarev's conjecture, and #941, which edits
+# scripts/ -- because nothing here looked for either. Neither was merged, but
+# only because a human read the queue; the bucket gave no warning. They are
+# checked before every other verdict, so that neither a SUPERSEDED reading nor
+# a quiet MERGEABLE can bury them.
+
+CONTENT_FILES = ("README.md", "progress.md")
+CONTENT_DIR = "constants/"
+
+
+def writes_outside_content(files):
+    """Paths a branch touches that are not a constant page, README or progress.
+
+    Threat-model rule 6: the unattended pass may not merge anything under
+    scripts/, and more generally may not change the machinery that decides
+    whether its own content is correct. A branch that edits the gate and a
+    page at once is still the gate.
+    """
+    return sorted(f for f in files
+                  if not f.startswith(CONTENT_DIR) and f not in CONTENT_FILES)
+
+
+def _short(val, keep=22):
+    """A parsed bound value trimmed to something readable in a queue line."""
+    s = str(val)
+    return s if len(s) <= keep else s[:keep] + "..."
+
+
+def _page_markers(text):
+    """{(side, parsed value): starred} for each bound row on a page.
+
+    Keyed on the value `bounds` parses rather than on the cell text, because
+    the marker is written four different ways here -- `0.3385*`, `$x$\\*`,
+    `$x^\\*$` and `$x$*` -- and a text key has to get all four right to
+    notice one going away. The value is what the row asserts; the marker is
+    what we are watching.
+    """
+    out = {}
+    rows, _ = bounds.bound_table_sections(text)
+    for side in ("upper", "lower"):
+        for _ln, cell, _comments in rows[side]:
+            val = bounds.parse_bound_value(cell)
+            if val is None:
+                continue
+            out[(side, str(val))] = bounds.is_row_starred(cell)
+    return out
+
+
+def marker_removals(base, ref, pages):
+    """Rows whose asterisk this branch takes off, and README halves likewise.
+
+    Rule 3 is absolute: never remove an asterisk unattended. A removal is the
+    one edit that changes what the repository *asserts* rather than what it
+    records, so it is reported whatever the evidence behind it looks like.
+    """
+    out = []
+    for page in pages:
+        before = _page_markers(sh(["git", "show", "%s:%s" % (base, page)], check=False) or "")
+        after = _page_markers(sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "")
+        cid = page[len(CONTENT_DIR):-len(".md")]
+        for slot, was in sorted(before.items()):
+            if was and after.get(slot) is False:
+                side, val = slot
+                out.append("clears the marker on the %s %s row %s"
+                           % (cid, side, _short(val)))
+        # Adding a row with no marker asserts exactly what clearing one
+        # asserts -- that somebody has checked this -- so it is held on the
+        # same ground. #939 did this on 16 Dec and read MERGEABLE.
+        for slot, now in sorted(after.items()):
+            if now is False and slot not in before:
+                side, val = slot
+                out.append("records an unmarked %s row %s on %s"
+                           % (side, _short(val), cid))
+    return out
+
 def claim_check(title, cells, pages, vals):
     """Compare added bound values against the page's exact current README cell.
 
@@ -691,8 +769,15 @@ def main(argv=None):
         author = (p.get("author") or {}).get("login", "")
         others = sorted(replays.get(n, set()) - {author})
         flags = sorted(objections.get(n, set()) - {author})
+        marker_notes = marker_removals(base, ref, p["_pages"])
+        outside = writes_outside_content(p["_files"])
         notes = claim_check(p["title"], cells, p["_pages"],
                             added_bound_values(base, ref, p["_pages"]))
+        notes = notes + ["MARKER: " + x + " -- rule 3, the maintainer decides"
+                         for x in marker_notes]
+        if outside:
+            notes = notes + ["WRITES OUTSIDE CONTENT: " + ", ".join(outside)
+                             + " -- rule 6, the pass may not merge this"]
         if "README.md" in p["_files"]:
             prog_note = _missing_progress_note(
                 [sh(["git", "show", "%s:%s" % (base, f)], check=False)
@@ -734,6 +819,12 @@ def main(argv=None):
         # maintainer deliberately left open.
         if n in held:
             kind = "HELD"
+        elif marker_notes or outside:
+            # Rules 3 and 6 are categorical, so these outrank even
+            # SUPERSEDED: #531 showed what happens when a branch's keys
+            # land while the marker removal it asked for is read as
+            # already handled.
+            kind = "HOLD"
         elif p["_pages"] and verdict and all(
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
                 any(v[0] == "landed" for v in verdict.values()):

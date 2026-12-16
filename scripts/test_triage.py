@@ -482,6 +482,93 @@ def test_claim_check_ignores_parenthetical_prose_gloss():
     assert any("CROSSES" in x for x in cross), cross
 
 
+
+# --- the two categories the unattended pass may never act on -----------------
+# Added 16 December 2026, after triage bucketed #945 (which removes the
+# asterisk from a claim that would settle Zolotarev's conjecture) and #941
+# (which edits scripts/) as MERGEABLE. Neither was merged, but the bucket gave
+# no warning, and the nightly pass reads the bucket.
+
+RULE3_PAGE = """\
+# C_19a
+
+## Known upper bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $0.4690$ | [Sha2010] | Published. |
+| $0.4097321837$\\* | [KR2026] | Candidate. |
+
+## Known lower bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $0.4097321837$ | [Esseen1956] | Published. |
+"""
+
+RULE3_CLEARED = RULE3_PAGE.replace("$0.4097321837$\\* | [KR2026]",
+                                   "$0.4097321837$ | [KR2026]")
+RULE3_ADDED_UNMARKED = RULE3_PAGE.replace(
+    "| $0.4097321837$\\* | [KR2026] | Candidate. |",
+    "| $0.4097321837$\\* | [KR2026] | Candidate. |\n| $0.4500$ | [New2026] | Fresh. |")
+
+
+def test_marker_cleared_is_seen_whatever_the_marker_syntax():
+    """The repository writes the marker four ways; all four must be caught."""
+    for marker in ("*", "\\*", "^\\*$", "$\\*"):
+        cell = "$0.4097321837$" + marker if not marker.startswith("^") \
+            else "$0.4097321837" + marker
+        before = {("upper", "0.4097321837"): True}
+        assert triage.bounds.is_row_starred(cell), cell
+    was = triage._page_markers(RULE3_PAGE)
+    now = triage._page_markers(RULE3_CLEARED)
+    assert was[("upper", "0.4097321837")] is True, was
+    assert now[("upper", "0.4097321837")] is False, now
+
+
+def test_adding_an_unmarked_row_is_seen():
+    was = triage._page_markers(RULE3_PAGE)
+    now = triage._page_markers(RULE3_ADDED_UNMARKED)
+    fresh = [s for s, v in now.items() if v is False and s not in was]
+    assert fresh == [("upper", "0.4500")], fresh
+
+
+def test_an_ordinary_asterisked_improvement_is_not_flagged():
+    """The guard must stay quiet on the overwhelmingly common branch."""
+    better = RULE3_PAGE.replace(
+        "| $0.4097321837$\\* | [KR2026] | Candidate. |",
+        "| $0.4097321837$\\* | [KR2026] | Candidate. |\n"
+        "| $0.4000$\\* | [New2026] | Better. |")
+    was, now = triage._page_markers(RULE3_PAGE), triage._page_markers(better)
+    cleared = [s for s, v in was.items() if v and now.get(s) is False]
+    fresh = [s for s, v in now.items() if v is False and s not in was]
+    assert cleared == [], cleared
+    assert fresh == [], fresh
+
+
+def test_writes_outside_content():
+    assert triage.writes_outside_content(
+        ["constants/1a.md", "README.md", "progress.md"]) == []
+    # #941's exact file list
+    assert triage.writes_outside_content(
+        ["scripts/bounds.py", "scripts/check_pages.py",
+         "scripts/test_check_pages.py"]) == [
+        "scripts/bounds.py", "scripts/check_pages.py",
+        "scripts/test_check_pages.py"]
+    # a branch that edits the gate *and* a page is still editing the gate
+    assert triage.writes_outside_content(
+        ["constants/13a.md", "scripts/bounds.py"]) == ["scripts/bounds.py"]
+    assert triage.writes_outside_content(
+        [".github/workflows/maintenance.yml"]) == [
+        ".github/workflows/maintenance.yml"]
+
+
+def test_short_trims_a_long_parsed_value():
+    long = "1.3043656742343524064784521432961882195446314215191071804249"
+    assert triage._short(long).endswith("...")
+    assert len(triage._short(long)) == 25
+    assert triage._short("0.4097321837") == "0.4097321837"
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
