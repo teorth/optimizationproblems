@@ -54,7 +54,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [20b](https://teorth.github.io/optimizationproblems/constants/20b.html) | Isotropic constant of a log-concave probability measure | $1/e$ | $< \infty$ |
 | [20c](https://teorth.github.io/optimizationproblems/constants/20c.html) | KLS constant for log-concave probability measures | $\sqrt{3} \approx 1.73205$ ($\sqrt{2\pi} \approx 2.50663$*) | $5\sqrt{\pi} \approx 8.86227$ (5.8983*) |
 | [21a](https://teorth.github.io/optimizationproblems/constants/21a.html) | de Bruijn–Newman constant | 0 | 0.2 (0*) |
-| [21b](https://teorth.github.io/optimizationproblems/constants/21b.html) | de Bruijn–Newman constant of the principal Epstein zeta function of discriminant −15 | >0.305270713024307340259337414216* | <0.305270713024307340259337414217* |
+| [21b](https://teorth.github.io/optimizationproblems/constants/21b.html) | de Bruijn–Newman constant of the principal Epstein zeta function of discriminant −15 | >0.30527071302430734025933741421668949936919662459971* | <0.305270713024307340259337414217* |
 | [21c](https://teorth.github.io/optimizationproblems/constants/21c.html) | de Bruijn–Newman constant of the Davenport–Heilbronn function | >0.230607361896454609860659507485* | <0.230607361896454609860659507486* |
 | [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (6.004*) | 9.3405 (8.568893*) |
 | [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.0833 ($\sqrt{2} \approx 1.41421$*)  | 7.081181740346522 (7.06780*) |
