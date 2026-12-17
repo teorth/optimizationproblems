@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [59a](https://teorth.github.io/optimizationproblems/constants/59a.html) **improved lower bound (unverified)** for the bidisc Bohr radius from $0.302825198405$\* [NW2026-59a] to $0.302825260034$\* [NW2026-59b] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [102c](https://teorth.github.io/optimizationproblems/constants/102c.html) **improved upper bound (unverified)** for regular dodecahedron packing density from $0.974382123$\* [Xia2026b] to $0.974381684617$\* [NW2026-102c] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [49a](https://teorth.github.io/optimizationproblems/constants/49a.html) **improved lower bound (unverified)** for three-sunflower-free capacity from $1.571634061627$\* [DuC492026b] to $1.571635112267$\* [NW2026-49a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [81a](https://teorth.github.io/optimizationproblems/constants/81a.html) **improved upper bound (unverified)** for Brun’s constant from $2.076299$\* [Tir2026-81a] to $2.076091$\* [NW2026-81aU] by Devin Wright (NIGHTFALL), 17 Dec 2026.
