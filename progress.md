@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified):** $C_{1a} \le 1.502664613332974903$* [TirC1a2026b] by Nakul Tiruviluamala, 16 Dec 2026 (Stage-6 affine split on $N = 16{,}777{,}216$ cells; previously $1.502664613333028237$* [NW2026-1a]). [Pinned repo and verifiers](https://github.com/theslyprofessor/sidon-c1a-stage6/tree/bab6483554ab0de67018721966a6f48552f1419c).
 - [9](https://teorth.github.io/optimizationproblems/constants/9a.html) **historical lower bound (unverified)** $\Theta(C\_7) > 3.258840752010055967251430604414$\* [Liu2026-9a] by Devin Liu (Verified Superintelligence, Inc.), 16 Dec 2026. Revises the side books of [KawaneC72026] in 700 coordinates. The stronger bound [AH2026C7b] remains in the summary.
 
 - [19](https://teorth.github.io/optimizationproblems/constants/19a.html) **asterisk removed**, 16 Dec 2026. Palomar registered the Lean proof by B. Kołodziejek and K. Rodziewicz [KR2026Pal] as [PALOMAR-2026-12-16-000026 v1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-16-000026&version=1). The sharp i.i.d. Berry–Esseen upper bound matches Esseen’s lower bound, giving $C\_{19} = (3+\sqrt{10})/(6\sqrt{2\pi}) \approx 0.4097321837$.
