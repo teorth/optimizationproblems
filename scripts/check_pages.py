@@ -22,6 +22,7 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
   W10 a README label that has lost step with its variant family (bare when siblings
       exist, or lettered when it is the sole variant)
   W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
+  W12 a bound row or a progress entry cites a reference key missing from the constant page
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -552,8 +553,57 @@ def label_letters(readme_lines, page_ids):
     return out
 
 
+# A key can have a local anchor, or sit inside an extra pair of brackets.
+# Ordinary link labels, TeX subscripts and code examples are not citations.
+_CITATION = re.compile(r"(?<![!\\])\[([\w./=+-]+)\](?!\((?!#))")
+_DEFINITION = re.compile(r'^\s*[-*+]\s+(?:<a id="[^"]+"></a>\s*)?\*{0,2}\[([^\]]+)\]')
+_PROGRESS_PAGE = re.compile(r"\[[^]]+\]\((?:https://teorth\.github\.io/optimizationproblems/)?constants/([\w-]+)\.html(?:#[^)]*)?\)")
+
+
+def _cited_keys(text):
+    math, code = math_mask(text), code_mask(text)
+    return {m[1] for m in _CITATION.finditer(text)
+            if math[m.start()] is False and not code[m.start()] and any(c.isalpha() for c in m[1])}
+
+
+def undefined_references(pages, progress):
+    """W12: check the Reference column and single-page progress bullets against that page's bibliography."""
+    out, defined = [], {}
+
+    def check(page, where, text):
+        for key in sorted(_cited_keys(text) - defined[page]):
+            out.append(("W12", where, f"[{key}] is not defined under ## References in constants/{page}.md"))
+
+    for page, lines in pages.items():
+        section, rows = "", []
+        defined[page] = set()
+        for ln, line in enumerate(lines, 1):
+            if line.startswith("#"):
+                section = line.strip()
+            elif re.fullmatch(r"##\s+References", section):
+                m = _DEFINITION.match(line)
+                if m:
+                    defined[page].add(m[1])
+            elif re.fullmatch(r"##\s+Known (upper|lower) bounds", section, re.I):
+                # Some tables, e.g. 22c, omit the outer pipes.
+                cells = line.strip().strip("|").split("|")
+                if len(cells) >= 3 and "[" in cells[1]:
+                    rows.append((ln, cells[1]))
+        for ln, cell in rows:
+            check(page, f"constants/{page}.md:{ln}", cell)
+
+    for ln, line in enumerate(progress, 1):
+        if not line.startswith("- "):
+            continue
+        links = list(_PROGRESS_PAGE.finditer(line))
+        if len({m[1] for m in links}) == 1 and links[0][1] in defined:
+            check(links[0][1], f"progress.md:{ln}", line[links[0].end():])
+    return out
+
+
 def main(root):
     problems = []
+    pages, progress = {}, []
     readme_path = os.path.join(root, "README.md")
     const_dir = os.path.join(root, "constants")
     readme = open(readme_path, encoding="utf-8").read().splitlines()
@@ -609,6 +659,7 @@ def main(root):
         text = open(os.path.join(const_dir, fname), encoding="utf-8").read()
         lines = text.split("\n")
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
+        pages[fname[:-3]] = lines
         problems += page_damage(os.path.join(const_dir, fname), rel)
         if not re.search(r"^##\s+References\s*$", text, re.M):
             problems.append(("E3", rel, 'no "## References" heading'))
@@ -636,6 +687,7 @@ def main(root):
             if all(has_bare_pipe(b) for b in block):
                 problems.append(("W3", f"{rel}:{i + 1}", 'bare "|" in inline math makes kramdown render this block as a table (use \\lvert ... \\rvert)'))
 
+    problems += undefined_references(pages, progress)
     problems += label_letters(readme, sorted(seen_id))
 
     order = {"E": 0, "W": 1, "I": 2}

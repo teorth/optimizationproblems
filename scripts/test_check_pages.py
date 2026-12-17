@@ -326,3 +326,43 @@ def test_repeated_progress_reads_progress_md_and_names_it():
 
 def test_repeated_progress_is_silent_without_the_section():
     assert check_pages.repeated_progress(["# Title", "", "- not a progress entry"]) == []
+
+
+def test_w12_reference_column_before_definitions():
+    # 22c has no outer pipes. 75a uses double brackets around local links.
+    rows = _tbl(["1 | [[A2026](#A2026)], [Missing] | [Other2026] in prose",
+                 "2 | [B], [C], [D] |",
+                 "3 | [Source](https://example.org) | notes"])
+    rows += "$4$ | [Absent] | plain\n"
+    refs = ('## References\n- <a id="A2026"></a>**[A2026]** a\n'
+            '* [B]. b\n- **[C]**, c\n- [D] d\n')
+    out = check_pages.undefined_references({"1a": (rows + refs).splitlines()}, [])
+    assert [(code, at) for code, at, _ in out] == [("W12", "constants/1a.md:7"),
+                                                   ("W12", "constants/1a.md:10")]
+    assert "[Missing]" in out[0][2] and "[Absent]" in out[1][2]
+
+
+def test_w12_progress_uses_link_target_and_page_local_keys():
+    pages = {"31a": ["## References", "- [TirC31a2026] title"],
+             "3c": ["## References", "- [Tir2026-31a] elsewhere"]}
+    link = "- [31](https://teorth.github.io/optimizationproblems/constants/31a.html)"
+    progress = ["## Recent progress", link + " [Tir2026-31a] twice [Tir2026-31a]",
+                "- [31a](constants/31a.html) [TirC31a2026]"]
+    out = check_pages.undefined_references(pages, progress)
+    assert len(out) == 1 and out[0][:2] == ("W12", "progress.md:2")
+    assert "[Tir2026-31a]" in out[0][2] and "constants/31a.md" in out[0][2]
+
+
+def test_w12_skips_ambiguous_or_non_citation_text():
+    pages = {"1a": [], "1b": []}
+    progress = [r"- [1a](constants/1a.html) $[n]$ $$[x]$$ `[key]` \[word] ![fig](a.png) [repo](u)",
+                "- [1a](constants/1a.html) and [1b](constants/1b.html) [Ambiguous]",
+                "- [2](constants/2a.html) [UnknownPage]", "- no page [Unassigned]"]
+    assert not check_pages.undefined_references(pages, progress)
+
+
+def test_w12_misplaced_key_cannot_discharge_row():
+    lines = (_tbl(["1 | [A2026] | text"], "lower") +
+             "## References\n## Contribution notes\n- [A2026] wrong section\n").splitlines()
+    got = check_pages.undefined_references({"1a": lines}, [])
+    assert len(got) == 1 and got[0][:2] == ("W12", "constants/1a.md:7")
