@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [49a](https://teorth.github.io/optimizationproblems/constants/49a.html) **improved lower bound (unverified)** for three-sunflower-free capacity from $1.571634061627$\* [DuC492026b] to $1.571635112267$\* [NW2026-49a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [81a](https://teorth.github.io/optimizationproblems/constants/81a.html) **improved upper bound (unverified)** for Brun’s constant from $2.076299$\* [Tir2026-81a] to $2.076091$\* [NW2026-81aU] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [68a](https://teorth.github.io/optimizationproblems/constants/68a.html) **improved lower bound (unverified)** for Korenblum’s constant from $0.527550005$\* [Tir2026-68a] to $0.5275503$\* [NW2026-68a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **improved lower bound (unverified):** $C\_{97a} \ge 10^{11}/117501755021 > 0.85105111819077$\* [Tir2026-97a] by Nakul Tiruviluamala, 17 Dec 2026 (extended $T=24$ graded dyadic piecewise-linear dual witness with $99$ exact jump discontinuities and $20$ sine tails certified via standalone pure-stdlib zero-float 128-bit integer FFT verifier; previously $> 0.85105111803932$\* [NW2026-97a]). [Pinned repo and zero-float verifier](https://github.com/theslyprofessor/reciprocal-fourier-c97a/tree/e0f20bccf1736213346ace176c848d7748fb03f6).
