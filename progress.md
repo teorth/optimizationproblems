@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [51](https://teorth.github.io/optimizationproblems/constants/51a.html) **improved lower bound (unverified):** $C\_{51a} \ge 585078819674513593182403872439/10^{30} = 0.585078819674513593182403872439$\* [Tir2026-51a] by Nakul Tiruviluamala, 17 Dec 2026 (two-peak KKT parameter $q^{\ast}$ in [HT2026] Theorem 2.8 at $N=12$ with $48$ exact integer Bernstein leaves and certified exact-rational separation above [Ali2026-51a]'s witness; previously $0.58507881967451359318$\* [Ali2026-51a]). [Pinned repo and zero-float verifier](https://github.com/theslyprofessor/erdos-max-term-c51a/tree/4a2ede2c4c3f32fca1bb8c4485a164b90806c246).
 - [59a](https://teorth.github.io/optimizationproblems/constants/59a.html) **improved lower bound (unverified)** for the bidisc Bohr radius from $0.302825198405$\* [NW2026-59a] to $0.302825260034$\* [NW2026-59b] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [102c](https://teorth.github.io/optimizationproblems/constants/102c.html) **improved upper bound (unverified)** for regular dodecahedron packing density from $0.974382123$\* [Xia2026b] to $0.974381684617$\* [NW2026-102c] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [49a](https://teorth.github.io/optimizationproblems/constants/49a.html) **improved lower bound (unverified)** for three-sunflower-free capacity from $1.571634061627$\* [DuC492026b] to $1.571635112267$\* [NW2026-49a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
