@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [4b](https://teorth.github.io/optimizationproblems/constants/4b.html) **improved lower bound (unverified):** $C_{4b} \ge 303230586217/400000000000 = 0.7580764655425$* [Tir2026-4b] by Nakul Tiruviluamala, 16 Dec 2026 (tightened nine-component exact $2^{160}$-scale budget over pinned [Chen2026] schedules; previously $0.75807646554$* [Chen2026]). [Pinned repo and verifier](https://github.com/theslyprofessor/sarkozy-c4b/tree/08fa054431a5c4afec8514102d6b2c022a985337).
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified):** $C_{1a} \le 1.502664613332974903$* [TirC1a2026b] by Nakul Tiruviluamala, 16 Dec 2026 (Stage-6 affine split on $N = 16{,}777{,}216$ cells; previously $1.502664613333028237$* [NW2026-1a]). [Pinned repo and verifiers](https://github.com/theslyprofessor/sidon-c1a-stage6/tree/bab6483554ab0de67018721966a6f48552f1419c).
 - [9](https://teorth.github.io/optimizationproblems/constants/9a.html) **historical lower bound (unverified)** $\Theta(C\_7) > 3.258840752010055967251430604414$\* [Liu2026-9a] by Devin Liu (Verified Superintelligence, Inc.), 16 Dec 2026. Revises the side books of [KawaneC72026] in 700 coordinates. The stronger bound [AH2026C7b] remains in the summary.
 
