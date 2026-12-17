@@ -70,7 +70,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [27b](https://teorth.github.io/optimizationproblems/constants/27b.html) | Maximum Chromatic Number of Biplanar Graphs | 9 | 12 |
 | [28](https://teorth.github.io/optimizationproblems/constants/28a.html) | Smallest dimension in which Borsuk’s conjecture fails | 4 | 63 (9*) |
 | [29](https://teorth.github.io/optimizationproblems/constants/29a.html) | Kissing number in dimension $5$ | 40 | 44 |
-| [30](https://teorth.github.io/optimizationproblems/constants/30a.html) | Stanley–Wilf limit for the permutation pattern $1324$ | 10.412263 (10.7255*) | 13.167248 (12.8971*) |
+| [30](https://teorth.github.io/optimizationproblems/constants/30a.html) | Stanley–Wilf limit for the permutation pattern $1324$ | 10.412263 (10.7255*) | 13.167248 (12.87652*) |
 | [31a](https://teorth.github.io/optimizationproblems/constants/31a.html) | Chvátal–Sankoff constant for a binary alphabet | 0.792665992 (0.800198854*) | 0.824120 (0.8219629193816920*) |
 | [31b](https://teorth.github.io/optimizationproblems/constants/31b.html) | Chvátal–Sankoff constant for a four-letter alphabet | 0.614333 (0.629155079*) | 0.708236 (0.677442958697*) |
 | [32](https://teorth.github.io/optimizationproblems/constants/32a.html) | Constant term of one-shot channel simulation | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ |
