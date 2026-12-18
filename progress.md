@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) **improved upper bound (unverified)** for the tight knot constant from $8.568893$\* [Gu2026] to $8.56889180$\* [NW2026-22a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [102a](https://teorth.github.io/optimizationproblems/constants/102a.html) **improved upper bound (unverified)** for congruent regular tetrahedron packing from $1 - 8.42091720 \times 10^{-10}$\* [Xia2026] to $1 - 1.24424095 \times 10^{-9}$\* [NW2026-102a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [91a](https://teorth.github.io/optimizationproblems/constants/91a.html) **improved lower bound (unverified)** for average binary edit distance from $0.2750379154435$\* [Tir2026-91a] to $0.27503791544353459$\* [NW2026-91a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [12a](https://teorth.github.io/optimizationproblems/constants/12a.html) **improved bounds (unverified)** for the Beardwood–Halton–Hammersley constant from $0.6657537$\* and $0.8342199$\* [Tir2026-12a] to $0.6657618350$\* and $0.834219595447$\* [NW2026-12a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
