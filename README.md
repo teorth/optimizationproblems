@@ -152,7 +152,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8443806467 (0.85105111820996*) | 0.851127036596 (0.85105111965443898551934756*) |
 | [98](https://teorth.github.io/optimizationproblems/constants/98a.html) | Asymptotic lower density in the no-three-in-line problem | 1.56400215 (1.5681120125276*) | 2 |
 | [99](https://teorth.github.io/optimizationproblems/constants/99a.html) | Levine's hat game for two players | 7/20 | 81/224 (7/20*) |
-| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.546510163345*) |
+| [100](https://teorth.github.io/optimizationproblems/constants/100a.html) | Density of planar sets avoiding a unit equilateral triangle | 1/2 | 9/16 (0.546303906949*) |
 | [101](https://teorth.github.io/optimizationproblems/constants/101a.html) | Cutoff for the Erdős–Gyárfás balanced-coloring conjecture | 3 | $1{,}760$\* |
 | [102a](https://teorth.github.io/optimizationproblems/constants/102a.html) | Packing density of congruent regular tetrahedra in $\mathbb{R}^3$ | $\frac{4000}{4671} \approx 0.8563476771569257$ | $1 - 2.6 \times 10^{-25}$ ($1 - 1.24424095 \times 10^{-9}$\*) |
 | [102b](https://teorth.github.io/optimizationproblems/constants/102b.html) | Packing density of congruent regular octahedra in $\mathbb{R}^3$ | $\frac{18}{19} \approx 0.947368421$ | $1 - 1.42 \times 10^{-12}$ (0.995449115*) |
