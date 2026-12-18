@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) **improved upper bound (unverified)** for the univalent Bloch constant from $0.656268003882$\* [Tir2026-57c] to $0.65626800388134$\* [NW2026-57cB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [10b](https://teorth.github.io/optimizationproblems/constants/10b.html) **improved upper bound (unverified)** for the complex Grothendieck constant from $1.4048978$\* [Tir2026-10b] to $1.40489741468621$\* [NW2026-10bB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **improved upper bound (unverified)** for signed third autocorrelation from $1.451299567136533589$\* [Tir2026-1d] to $1.451299567136525023$\* [NW2026-1dC] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [52a](https://teorth.github.io/optimizationproblems/constants/52a.html) **improved lower bound (unverified)** for the random 3-SAT threshold from $3.556$\* [Tir2026-52a] to $3.5575$\* [NW2026-52a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
