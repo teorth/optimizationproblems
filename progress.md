@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [52a](https://teorth.github.io/optimizationproblems/constants/52a.html) **improved lower bound (unverified)** for the random 3-SAT threshold from $3.556$\* [Tir2026-52a] to $3.5575$\* [NW2026-52a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [38a](https://teorth.github.io/optimizationproblems/constants/38a.html) **improved lower bound (unverified)** for the square-lattice walk connective constant from $2.63330775$\* [Tir2026-38a] to $2.633308226535349$\* [NW2026-38aB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **improved lower bound (unverified)** for the reciprocal Fourier constant at A = 4 from $0.85105111819077$\* [Tir2026-97a] to $0.85105111820996$\* [NW2026-97aB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [94a](https://teorth.github.io/optimizationproblems/constants/94a.html) **improved upper bound (unverified)** for online bin packing from $1.5691906494$\* [Tir2026-94a] to $1.56919050005$\* [NW2026-94aB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
