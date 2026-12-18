@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [3a](https://teorth.github.io/optimizationproblems/constants/3a.html) **improved upper bound (unverified)** for the Gyarmati–Hennecart–Ruzsa sum-difference constant from $4687684450769913/3593842235630380$ [Du2026-3a] to $1.30436504$\* [NW2026-3a-UB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [47a](https://teorth.github.io/optimizationproblems/constants/47a.html) **improved upper bound (unverified)** for the centered Hardy–Littlewood maximal constant in dimension two from $3.589013$\* [Du2026-47a-UB] to $3.5886001$\* [NW2026-47a-UB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [36a](https://teorth.github.io/optimizationproblems/constants/36a.html) **improved upper bound (unverified)** for the sphere packing density in $\mathbb{R}^4$ from $0.633338969$\* [Son2026-36a] to $0.633175978821$\* [NW2026-36a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [59a](https://teorth.github.io/optimizationproblems/constants/59a.html) **improved lower bound (unverified)** for the bidisc Bohr radius from $0.302825260034$\* [NW2026-59b] to $0.302825278457$\* [GuptaC59a2026] by Manan Gupta, 15 Dec 2026: the Agler-Herglotz matrix-cube certificate at total degree $16$ with sparse cube blocks (with a rescaling step observed by Will Kirschenman), $1.03 \times 10^{-9}$ below the upper bound of [Tir2026-59a]. Search and verification assisted with Claude (Anthropic).
