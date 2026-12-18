@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [80a](https://teorth.github.io/optimizationproblems/constants/80a.html) **improved bounds (unverified)** for the Ising perceptron threshold from $0.83307859973957923368908689$\* and $0.83307859973957923368908690$\* [Tir2026-80a] to $0.833078599739579233689086893266965908052132750262664499512115$\* and $0.833078599739579233689086893266965908052132750262664499512116$\* [NW2026-80a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) **improved upper bound (unverified)** for the tight alternating knot constant from $7.06780$\* [Du2026-22b] to $7.06712445$\* [NW2026-22b] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) **improved upper bound (unverified)** for the tight knot constant from $8.568893$\* [Gu2026] to $8.56889180$\* [NW2026-22a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [102a](https://teorth.github.io/optimizationproblems/constants/102a.html) **improved upper bound (unverified)** for congruent regular tetrahedron packing from $1 - 8.42091720 \times 10^{-10}$\* [Xia2026] to $1 - 1.24424095 \times 10^{-9}$\* [NW2026-102a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
