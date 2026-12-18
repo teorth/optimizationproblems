@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [12a](https://teorth.github.io/optimizationproblems/constants/12a.html) **improved bounds (unverified)** for the Beardwood–Halton–Hammersley constant from $0.6657537$\* and $0.8342199$\* [Tir2026-12a] to $0.6657618350$\* and $0.834219595447$\* [NW2026-12a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [10c](https://teorth.github.io/optimizationproblems/constants/10c.html) **improved upper bound (unverified)** for Spencer discrepancy from $2.698642$\* [Smi2026-10c] to $2.698640087$\* [NW2026-10cB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [57c](https://teorth.github.io/optimizationproblems/constants/57c.html) **improved upper bound (unverified)** for the univalent Bloch constant from $0.656268003882$\* [Tir2026-57c] to $0.65626800388134$\* [NW2026-57cB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [10b](https://teorth.github.io/optimizationproblems/constants/10b.html) **improved upper bound (unverified)** for the complex Grothendieck constant from $1.4048978$\* [Tir2026-10b] to $1.40489741468621$\* [NW2026-10bB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
