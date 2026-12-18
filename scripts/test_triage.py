@@ -12,6 +12,7 @@ Run:  python scripts/test_triage.py
 import collections
 import os
 import sys
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import triage  # noqa: E402
@@ -166,6 +167,114 @@ def test_a_branch_contesting_nothing_is_never_in_a_cluster():
     races, contested_by, stack_of = triage.partition_races(
         slots, {523: "alice", 999: "bob"})
     assert races == {} and 523 not in contested_by and 523 not in stack_of
+
+
+def _branch(n, rows, keys, side="lower"):
+    return {"number": n, "_added": {("98a", side): collections.Counter(rows)},
+            "_key_slots": {("98a", key) for key in keys}}
+
+
+def test_consolidation_counts_from_the_branch_base():
+    # A second copy needs two on the proposed consolidation (#764).
+    line = "| $>0.30283009$* | [AF2026] | Second. |"
+    double = UPPER_LOWER_PAGE.replace(line, line + "\n" + line.replace("Second.", "Again."))
+    added = {}
+    with patch.object(triage, "sh", side_effect=[UPPER_LOWER_PAGE, double]):
+        slots, keys = triage.contested_slots("base", "ref", ["constants/93a.md"], added)
+    assert slots == {("93a", "lower")} and not keys
+    assert added == {("93a", "lower"): {("$>0.30283009$*", "[AF2026]"): 2}}
+    # Don't recommend a branch that also dropped an old row on this half.
+    added = {}
+    dropped = double.replace("| $>0.30272004$* | [Tom2026] | First. |", "")
+    with patch.object(triage, "sh", side_effect=[UPPER_LOWER_PAGE, dropped]):
+        triage.contested_slots("base", "ref", ["constants/93a.md"], added)
+    assert not added
+
+
+def test_nested_consolidation_includes_the_shared_reference_slots():
+    # #1116 carries #1074, and a subsequent branch carries both plus its own row.
+    a, b, c = ("$1$*", "[A]"), ("$2$*", "[B]"), ("$3$*", "[C]")
+    prs = [_branch(1, [a], "A"), _branch(2, [a, b], "AB"),
+           _branch(3, [a, b, c], "ABC")]
+    races = {("98a", "lower"): [1, 2, 3], ("98a", "A"): [1, 2, 3],
+             ("98a", "B"): [2, 3]}
+    found = triage.consolidations(prs, races, set())
+    assert set(found) == {"98a lower", "98a [A]", "98a [B]"}, found
+    assert all(x == [{"number": 3, "missing": []}] for x in found.values())
+
+
+def test_equal_consolidations_and_an_unrelated_key_collision():
+    # Two branches can both carry the same union (100a). A key defined on
+    # all three branches but absent from the common row still needs review.
+    a, b = ("$1$*", "[A]"), ("$2$*", "[B]")
+    prs = [_branch(1, [a], "AX"), _branch(2, [a, b], "ABX"), _branch(3, [b, a], "ABX")]
+    races = {("98a", k): [1, 2, 3] for k in ("lower", "A", "X")}
+    both = [{"number": 2, "missing": []}, {"number": 3, "missing": []}]
+    assert triage.consolidations(prs, races, {2}) == {"98a lower": both, "98a [A]": both}
+
+
+def test_consolidation_requires_rows_not_just_keys_or_equal_numbers():
+    a, b = ("$1$*", "[A]"), ("$1$*", "[B]")  # 53a has two independent proofs
+    races = {("98a", "lower"): [1, 2], ("98a", "A"): [1, 2]}
+    for other in [_branch(2, [b], "AB"), _branch(2, [a], "A"), _branch(2, [a, a], "A"),
+                  _branch(2, [a, b], "B"), _branch(2, [a, b], "AB", "upper"),
+                  _branch(2, [("$1$", "[A]"), b], "AB")]:
+        assert not triage.consolidations([_branch(1, [a], "A"), other], races, set())
+    combined = _branch(2, [a, b], "AB")
+    for source in ([], [a, a]):
+        assert not triage.consolidations([_branch(1, source, "A"), combined], races, set())
+    assert not triage.consolidations([_branch(1, [a], "A"), combined],
+                                     {("98a", "A"): [1, 2]}, set())
+
+
+def test_a_partial_consolidation_does_not_hide_an_outsider():
+    # #1129 carries #771, but not parked #688. Show what remains for review.
+    a, b, c = ("$1$*", "[A]"), ("$2$*", "[B]"), ("$3$*", "[C]")
+    prs = [_branch(1, [a], "A"), _branch(2, [a, b], "AB"), _branch(3, [c], "C")]
+    races = {("98a", "lower"): [1, 2, 3]}
+    assert not triage.consolidations(prs, races, set())
+    assert triage.consolidations(prs, races, {3}) == {
+        "98a lower": [{"number": 2, "missing": [3]}]}
+
+
+def test_same_bound_with_two_independent_credits():
+    # On 53a, #1173 puts both proofs against one value. Neither #1084
+    # nor #1092 alone carries the other proof.
+    a, b = ('<a href="#A">[A]</a>', '<a href="#B">[B]</a>')
+    sources = [_branch(1, [("$1$*", a)], "A"), _branch(2, [("$1$*", b)], "B")]
+    races = {("98a", "lower"): [1, 2, 3], ("98a", "A"): [1, 3], ("98a", "B"): [2, 3]}
+    expected = {s: [{"number": 3, "missing": []}] for s in ("98a lower", "98a [A]", "98a [B]")}
+    for ref, value, keys, valid in [
+            (a + ", independently " + b, "$1$*", "AB", True),
+            (a + ", independently " + b, "$1$", "AB", False),
+            (a + ", independently " + b, "$1$*", "A", False),
+            (a + ", independently " + a, "$1$*", "AB", False),
+            (a + " disagrees with " + b, "$1$*", "AB", False)]:
+        combined = _branch(3, [(value, ref)], keys)
+        found = triage.consolidations(sources + [combined], races, set())
+        assert found == (expected if valid else {}), found
+    duplicate = _branch(2, [("$1$*", a + ", independently [A]")], "A")
+    assert not triage.consolidations([sources[0], duplicate], {("98a", "lower"): [1, 2]}, set())
+
+
+def test_consolidation_can_also_carry_a_marker_request():
+    # #1170 combines new rows with the exact marker change in #1144.
+    before = "## Known lower bounds\n| $1$\\* | [A] | old |\n"
+    cleared = before.replace(r"\*", "")
+    extra = "| $2$* | [B] | new |\n"
+
+    def branch(n, page):
+        added = {}
+        with patch.object(triage, "sh", side_effect=[before, page]):
+            _, keys = triage.contested_slots("base", "ref", ["constants/49a.md"], added)
+        return {"number": n, "_added": added, "_key_slots": keys}
+
+    sources = [branch(1, cleared), branch(2, before + extra)]
+    races = {("49a", "lower"): [1, 2, 3]}
+    assert triage.consolidations(sources + [branch(3, cleared + extra)], races, set()) == {
+        "49a lower": [{"number": 3, "missing": []}]}
+    for bad in [before, "", cleared.replace("$1$", "$0$"), cleared.replace("[A]", "[X]")]:
+        assert not triage.consolidations(sources + [branch(3, bad + extra)], races, set())
 
 
 def test_added_bounds_sees_only_genuinely_new_rows():
