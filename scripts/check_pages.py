@@ -19,6 +19,8 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
   W8  the unasterisked (certified) half of a README bound cell is stronger than every
       unasterisked row on the page (or the table has no unasterisked row), so an asterisked
       or withdrawn row is being presented as certified (MAINTENANCE defect #9)
+  W13 a lower bound decreases or an upper bound increases within one table.
+      Triage reports new reversals. Use --check-order to include historical ones.
   W10 a README label that has lost step with its variant family (bare when siblings
       exist, or lettered when it is the sole variant)
   W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
@@ -58,9 +60,11 @@ against every historical version of every page in this repository: it finds all 
 with broken inline math. It also flags 2 more lines that kramdown really does break but a naive check
 misses, and nothing else.
 
-Usage:  python3 scripts/check_pages.py [repo_root]
+Usage:  python3 scripts/check_pages.py [--check-order] [repo_root]
 Exit status is 1 if any E-level problem is found. Pure Python 3 standard library.
 """
+import argparse
+from collections import Counter
 import os
 import re
 import sys
@@ -70,6 +74,7 @@ from decimal import Decimal, localcontext
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bounds import (  # noqa: E402  (what a cell says; this file decides whether it is wrong)
     CALC_PREC, HAS_ELLIPSIS, NUM, best_row, bound_cells, cell_values, is_infinity_bound,
+    bound_table_sections, is_excluded_row, parse_bound_with_tol,
     norm_sym, number_matches, parse_readme_cell_halves, scan_page_bounds, starred, sym_lhs,
 )
 
@@ -396,6 +401,48 @@ def _strictly_better(cand, ref, tol, side):
         return (cand + tol < ref) if side == "upper" else (cand - tol > ref)
 
 
+def _order_breaks(text):
+    # 22c omits the optional outer pipes. Keep the original line numbers.
+    lines = (("|" + line if line.count("|") >= 2 and not line.lstrip().startswith(("|", "#"))
+              else line) for line in text.splitlines())
+    rows, _ = bound_table_sections("\n".join(lines))
+    for side, table in rows.items():
+        previous = None
+        last_line = 0
+        for ln, cell, comments in table:
+            if ln != last_line + 1:  # a new table, even on the same side
+                previous = None
+            last_line = ln
+            if is_excluded_row(comments):
+                continue
+            value, ulp = parse_bound_with_tol(cell)
+            if value is None:
+                continue
+            # Compare stated bounds as written. Allow one unit in the last
+            # place for a displayed approximation or truncated expansion.
+            tol = ulp if HAS_ELLIPSIS.search(cell) or r"\approx" in cell else Decimal(0)
+            if previous:
+                prior_line, prior, prior_tol = previous
+                if _strictly_better(prior, value, max(prior_tol, tol), side):
+                    yield (side, prior, value), prior_line, ln
+            previous = ln, value, tol
+
+
+def bound_order(text, rel, before=""):
+    """W13: only flag new reversals when comparing a PR with its merge base."""
+    old = Counter(pair for pair, _, _ in _order_breaks(before))
+    out = []
+    for pair, first, second in _order_breaks(text):
+        if old[pair]:
+            old[pair] -= 1
+            continue
+        side, a, b = pair
+        verb = "decreases" if side == "lower" else "increases"
+        out.append(("W13", f"{rel}:{second}",
+                    f"{side} bound {verb} from {a} on line {first} to {b}"))
+    return out
+
+
 def certified_half_stale(cid, cells, page_text, where):
     """W7: the unmarked half of the cell must match the best unmarked row on the page."""
     out = []
@@ -552,7 +599,7 @@ def label_letters(readme_lines, page_ids):
     return out
 
 
-def main(root):
+def main(root, check_order=False):
     problems = []
     readme_path = os.path.join(root, "README.md")
     const_dir = os.path.join(root, "constants")
@@ -610,6 +657,8 @@ def main(root):
         lines = text.split("\n")
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
         problems += page_damage(os.path.join(const_dir, fname), rel)
+        if check_order:
+            problems += bound_order(text, rel)
         if not re.search(r"^##\s+References\s*$", text, re.M):
             problems.append(("E3", rel, 'no "## References" heading'))
         if fname[:-3] not in linked:
@@ -649,4 +698,9 @@ def main(root):
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("repo_root", nargs="?", default=os.path.join(here, ".."))
+    parser.add_argument("--check-order", action="store_true",
+                        help="report all bound table reversals, including historical ones")
+    args = parser.parse_args()
+    sys.exit(main(args.repo_root, args.check_order))
