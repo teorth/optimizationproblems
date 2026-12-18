@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) **improved certified upper bound (unverified)** for the minimum ropelength of a nontrivial knot from $32.7429351547$\* [V2026e] to $32.742935118198$\* [NW2026-22cJ] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) **improved lower bound (unverified)** for the planar unit-distance exponent from $1.048048$\* [SDP2026-84a-2] to $1.0480480000001255$\* [NW2026-84aH] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [6a](https://teorth.github.io/optimizationproblems/constants/6a.html) **improved lower bound (unverified)** for the union-closed sets constant from $0.4000110528$\* [Tir2026-6a] to $0.40420058200518$\* [NW2026-6aH] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) **improved certified upper bound (unverified):** $C\_{22c} \le 32.7429351186$\* [Tir2026-22c] by Nakul Tiruviluamala, 17 Dec 2026 ($K=232$ $D\_3$-symmetric cubic Bezier trefoil certified in 4.4s zero-float pure-stdlib Python via 2nd-order backward-Taylor DC bound + Poincare-Miranda + Fox 3-coloring, also cross-checked by [V2026e]'s `__int128` C++17 verifier; previously $32.7429351547$\* [V2026e], gain $3.61 \times 10^{-8}$). [Pinned repo and zero-float verifier](https://github.com/theslyprofessor/trefoil-ropelength-c22c/tree/a1be3a0cfc17d07fc432c7860137f5b1d0f74de1).
