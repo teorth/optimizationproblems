@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [97a](https://teorth.github.io/optimizationproblems/constants/97a.html) **improved lower bound (unverified)** for the reciprocal Fourier constant at A = 4 from $0.85105111819077$\* [Tir2026-97a] to $0.85105111820996$\* [NW2026-97aB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [94a](https://teorth.github.io/optimizationproblems/constants/94a.html) **improved upper bound (unverified)** for online bin packing from $1.5691906494$\* [Tir2026-94a] to $1.56919050005$\* [NW2026-94aB] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [31b](https://teorth.github.io/optimizationproblems/constants/31b.html) **improved upper bound (unverified)** for the four-letter Chvátal–Sankoff constant from $0.677448147176044$\* [Tir2026-31b] to $0.677442958697$\* [NW2026-31b] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [103a](https://teorth.github.io/optimizationproblems/constants/103a.html) **improved lower bound (unverified)** for the Heilbronn triangle saving exponent from $1/5618$\* [Gup26H] to $4/2605$\* [NW2026-103a] by Devin Wright (NIGHTFALL), 17 Dec 2026.
