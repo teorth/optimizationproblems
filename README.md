@@ -48,7 +48,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [16](https://teorth.github.io/optimizationproblems/constants/16a.html) | Brezis–Gallouet–Wainger remainder constant on the 2D torus | 2.156224 ($2.15622552815421295612277864548108101727619762889530564514019907256467624234987862^\*$) | $2.15622552815421295612277864548108101727619762889531^\*$ |
 | [17a](https://teorth.github.io/optimizationproblems/constants/17a.html) | Exponential growth constant of diagonal Ramsey numbers | $\sqrt{2} \approx 1.4142$ | 3.7992027396 (3.424434455*) |
 | [17b](https://teorth.github.io/optimizationproblems/constants/17b.html) | Asymptotic constant for the off-diagonal Ramsey numbers $R(3,k)$ | $\frac{1}{2}$ | $1$ |
-| [18](https://teorth.github.io/optimizationproblems/constants/18a.html) | Marton's conjecture constant (PFR) | 1.46601 (2*) | 8.873 (4.986140568960*) |
+| [18](https://teorth.github.io/optimizationproblems/constants/18a.html) | Marton's conjecture constant (PFR) | 1.46601 (2*) | 8.873 (4.985886114361*) |
 | [19](https://teorth.github.io/optimizationproblems/constants/19a.html) | Berry–Esseen constant | $\frac{3+\sqrt{10}}{6\sqrt{2\pi}}\approx 0.4097321837$ | $\frac{3+\sqrt{10}}{6\sqrt{2\pi}}\approx 0.4097321837$ |
 | [20a](https://teorth.github.io/optimizationproblems/constants/20a.html) | Thin shell conjecture constant | 8 | 8 |
 | [20b](https://teorth.github.io/optimizationproblems/constants/20b.html) | Isotropic constant of a log-concave probability measure | $1/e$ | $< \infty$ |
