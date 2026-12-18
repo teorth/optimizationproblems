@@ -25,7 +25,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [3d](https://teorth.github.io/optimizationproblems/constants/3d.html) | Single-set sum-difference exponent | 2 | 2 |
 | [3e](https://teorth.github.io/optimizationproblems/constants/3e.html) | Unnormalized single-set sum-difference exponent | 1.2725583638973 (1.2725583638973319*) | 1.33334 |
 | [4a](https://teorth.github.io/optimizationproblems/constants/4a.html) | Cap set constant | 2.229671139787 (2.2304314751*) | 2.756 |
-| [4b](https://teorth.github.io/optimizationproblems/constants/4b.html) | Furstenberg–Sárközy square-difference constant | 0.7580758 (0.7580764655425*) | $<1$ |
+| [4b](https://teorth.github.io/optimizationproblems/constants/4b.html) | Furstenberg–Sárközy square-difference constant | 0.7580758 (0.7580764741243*) | $<1$ |
 | [4c](https://teorth.github.io/optimizationproblems/constants/4c.html) | Behrend constant for three-term progression-free sets | 0 | 2.60685 (2.505331884734*) |
 | [5a](https://teorth.github.io/optimizationproblems/constants/5a.html) | Sidon set size constant | 0 | $\frac{2\sqrt{2}}{3} \approx 0.9428090416$ |
 | [5b](https://teorth.github.io/optimizationproblems/constants/5b.html) | Sidon set density inside (4,5) sets | 0.53846 (0.54545*) | 0.5556 |
