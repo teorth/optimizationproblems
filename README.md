@@ -130,7 +130,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [80](https://teorth.github.io/optimizationproblems/constants/80a.html) | Ising perceptron capacity threshold | >0 (0.833078599739579233689086893266965908052132750262664499512115*) | 0.847 (0.833078599739579233689086893266965908052132750262664499512116*) |
 | [81](https://teorth.github.io/optimizationproblems/constants/81a.html) | Brun's constant | 1.840503 (1.841801696727904*) | 2.288490 (2.076091*) |
 | [82](https://teorth.github.io/optimizationproblems/constants/82a.html) | Essential minimum of the Zhang-Zagier height | 0.24874 (0.249832614*) | 0.2519694883 (0.25186164*) |
-| [83](https://teorth.github.io/optimizationproblems/constants/83a.html) | Wirsing Constant | 0.30366300 | 0.30366300 |
+| [83](https://teorth.github.io/optimizationproblems/constants/83a.html) | Wirsing Constant | 0.30366300 (0.30366300*) | 0.30366300 |
 | [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) | Erdős unit distance exponent | 1.03190 (1.0480480000001255*) | $\frac{4}{3}-\varepsilon$ ($\frac{4}{3}-\frac{2^{-2^{664}}}{514560000000}$* explicit) |
 | [84b](https://teorth.github.io/optimizationproblems/constants/84b.html) | Sum-product exponent for the reals | $\frac{4}{3}+\frac{10}{4407}\approx 1.3356$ | $<2$ (1.89896269283*) |
 | [85](https://teorth.github.io/optimizationproblems/constants/85a.html) | Exponent for commutators close to the identity | 1 | 4 (2*) |
