@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [3b](https://teorth.github.io/optimizationproblems/constants/3b.html) **improved lower bound (unverified):** $C\_{3b} > 1.7789888414206935498051938874772894751100085774683103512618163097637413009$\* [Tir2026-3b] by Nakul Tiruviluamala, 17 Dec 2026 (15-point symmetric difference-injective entropy law adding $(-3,4), (4,-3)$ beyond [MI2026]'s 13-point support, strictly beating [MI2026]'s 13-point certificate by $> 4.069 \times 10^{-35}$; previously $1.77898884$ [MI2026]). [Pinned repo, witness, and zero-float verifier](https://github.com/theslyprofessor/kakeya-sum-diff-c3b/tree/f023efc439edac913e6b83b82868d08bc95f06c9).
 - [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) **improved certified upper bound (unverified)** for the minimum ropelength of a nontrivial knot from $32.7429351547$\* [V2026e] to $32.742935118198$\* [NW2026-22cJ] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [84a](https://teorth.github.io/optimizationproblems/constants/84a.html) **improved lower bound (unverified)** for the planar unit-distance exponent from $1.048048$\* [SDP2026-84a-2] to $1.0480480000001255$\* [NW2026-84aH] by Devin Wright (NIGHTFALL), 17 Dec 2026.
 - [6a](https://teorth.github.io/optimizationproblems/constants/6a.html) **improved lower bound (unverified)** for the union-closed sets constant from $0.4000110528$\* [Tir2026-6a] to $0.40420058200518$\* [NW2026-6aH] by Devin Wright (NIGHTFALL), 17 Dec 2026.
