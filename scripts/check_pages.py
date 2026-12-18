@@ -516,43 +516,6 @@ def missing_from_readme(cid, cells, page_text, where):
     return out
 
 
-LABEL = re.compile(r"^([|\-]) \[([0-9]+[a-z]?)\]\(https://[^)]*/constants/([0-9]+[a-z])\.html\)")
-
-
-def label_letters(readme_lines, page_ids):
-    """W10: a label carries its letter exactly when the number has siblings.
-
-    page_ids is every constant id that has a page, so the number of variants is
-    known. A number with one variant is written bare -- [86] -- and a number
-    with several is written in full -- [1b], [89c]. The repository follows this
-    without exception once 17 and 21 were fixed, and the rule only breaks later:
-    a bare label becomes wrong the day somebody adds a sibling, which is exactly
-    when nobody thinks to revisit it.
-    """
-    out = []
-    families = {}
-    for cid in page_ids:
-        m = re.match(r"^([0-9]+)([a-z])$", cid)
-        if m:
-            families.setdefault(m.group(1), set()).add(m.group(2))
-    for ln, line in enumerate(readme_lines, 1):
-        m = LABEL.match(line)
-        if not m:
-            continue
-        label, target = m.group(2), m.group(3)
-        num = re.match(r"^([0-9]+)", target).group(1)
-        siblings = len(families.get(num, ()))
-        if siblings > 1 and label == num:
-            out.append(("W10", "README.md:%d" % ln,
-                        "label [%s] points at %s, but %s has %d variants; "
-                        "write [%s]" % (label, target, num, siblings, target)))
-        elif siblings == 1 and label != num:
-            out.append(("W10", "README.md:%d" % ln,
-                        "label [%s] points at %s, the only variant of %s; "
-                        "write [%s]" % (label, target, num, num)))
-    return out
-
-
 # A key can have a local anchor, or sit inside an extra pair of brackets.
 # Ordinary link labels, TeX subscripts and code examples are not citations.
 _CITATION = re.compile(r"(?<![!\\])\[([\w./=+-]+)\](?!\((?!#))")
@@ -598,6 +561,43 @@ def undefined_references(pages, progress):
         links = list(_PROGRESS_PAGE.finditer(line))
         if len({m[1] for m in links}) == 1 and links[0][1] in defined:
             check(links[0][1], f"progress.md:{ln}", line[links[0].end():])
+    return out
+
+
+LABEL = re.compile(r"^([|\-]) \[([0-9]+[a-z]?)\]\(https://[^)]*/constants/([0-9]+[a-z])\.html\)")
+
+
+def label_letters(readme_lines, page_ids):
+    """W10: a label carries its letter exactly when the number has siblings.
+
+    page_ids is every constant id that has a page, so the number of variants is
+    known. A number with one variant is written bare -- [86] -- and a number
+    with several is written in full -- [1b], [89c]. The repository follows this
+    without exception once 17 and 21 were fixed, and the rule only breaks later:
+    a bare label becomes wrong the day somebody adds a sibling, which is exactly
+    when nobody thinks to revisit it.
+    """
+    out = []
+    families = {}
+    for cid in page_ids:
+        m = re.match(r"^([0-9]+)([a-z])$", cid)
+        if m:
+            families.setdefault(m.group(1), set()).add(m.group(2))
+    for ln, line in enumerate(readme_lines, 1):
+        m = LABEL.match(line)
+        if not m:
+            continue
+        label, target = m.group(2), m.group(3)
+        num = re.match(r"^([0-9]+)", target).group(1)
+        siblings = len(families.get(num, ()))
+        if siblings > 1 and label == num:
+            out.append(("W10", "README.md:%d" % ln,
+                        "label [%s] points at %s, but %s has %d variants; "
+                        "write [%s]" % (label, target, num, siblings, target)))
+        elif siblings == 1 and label != num:
+            out.append(("W10", "README.md:%d" % ln,
+                        "label [%s] points at %s, the only variant of %s; "
+                        "write [%s]" % (label, target, num, num)))
     return out
 
 
