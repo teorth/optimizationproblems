@@ -26,7 +26,7 @@ Then it sorts them:
   HOLD        draft, conflicting, flagged, or a claim that fails a check
 
 Usage:
-  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
+  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments] [--stale-report FILE]
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -696,11 +696,43 @@ def _missing_progress_note(before_texts, after_texts, readme_diff):
     return None
 
 
+def stale_report(prs):
+    """Preview each fetched branch before the pass deletes its local ref."""
+    if not prs:
+        return "No open pull requests to check.\n"
+    checker = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_stale.py")
+    lines = []
+    findings, incomplete = [], []
+    for p in prs:
+        cmd = [sys.executable, checker, "HEAD", "refs/heads/" + p["_ref"]]
+        try:
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    encoding="utf-8", errors="replace")
+            rc, output = result.returncode, result.stdout
+        except OSError as exc:
+            rc, output = 2, str(exc)
+        if rc == 0:
+            continue
+        label = f"#{p['number']}"
+        (findings if rc == 1 else incomplete).append(label)
+        lines.extend([f"{label} (exit {rc})", output.rstrip(), ""])
+    # The issue includes only the tail of the report. Keep coverage visible.
+    if findings:
+        lines.append("Review " + ", ".join(findings))
+    if incomplete:
+        lines.append("Incomplete for " + ", ".join(incomplete))
+    lines.append(f"Checked {len(prs) - len(incomplete)} of {len(prs)} open pull requests. "
+                 f"{len(findings)} with findings, {len(incomplete)} incomplete.")
+    return "\n".join(lines) + "\n"
+
+
 # ------------------------------------------------------------------- the pass
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--stale-report", metavar="FILE",
+                    help="write advisory stale-edit previews before removing the PR refs")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--no-comments", action="store_true",
                     help="skip the comment scan (faster, loses replay signals)")
@@ -742,7 +774,10 @@ def main(argv=None):
     by_page = collections.defaultdict(list)
     for p in prs:
         n, ref = p["number"], "triage/pr%d" % p["number"]
-        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
+        # A failed fetch can leave an older local ref with a valid merge base.
+        fetch = ["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"]
+        if subprocess.run(fetch).returncode:
+            die("could not fetch #%d" % n)
         p["_ref"] = ref
         p["_base"] = sh(["git", "merge-base", "HEAD", ref]).strip()
         if not p["_base"]:
@@ -756,6 +791,10 @@ def main(argv=None):
         p["_contests"] = bool(p["_slots"])
         for g in p["_pages"]:
             by_page[g].append(n)
+
+    if a.stale_report:
+        with open(a.stale_report, "w", encoding="utf-8") as report:
+            report.write(stale_report(prs))
 
     races, contested_by, stack_of = partition_races(
         dict((p["number"], p["_slots"]) for p in prs),
