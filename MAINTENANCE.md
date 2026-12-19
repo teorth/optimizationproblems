@@ -215,7 +215,10 @@ Settled, so they need not be reopened:
     at the wrong scale, a missing citation, a naming or formatting request.
     These do not touch what was proved. The registration still clears the
     marker; note the reservation in the Comments column if it bears on how the
-    row reads.
+    row reads. **Confirmed 19 Dec 2026 by the maintainer on #1299**, whose
+    only reviewer comment asked that the page be credited as `adapts` rather
+    than `formalizes`: "I don't view non-substantive review comments as
+    blocking." A provenance-label request is presentational.
   * **Substantial** -- the review cannot follow how the proof establishes some
     part of what it claims, or asks for an explanation of a step the account
     omits. Then the registration does **not** clear the marker by itself. The
