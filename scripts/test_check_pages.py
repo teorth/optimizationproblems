@@ -16,6 +16,47 @@ def _tbl(rows, side="upper"):
     return f"# Ex\n\n## Known {side} bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n{body}\n"
 
 
+def test_bound_order_directions_and_ties():
+    page = _tbl(["$0.8366$* | [A] |", "$0.83645$* | [B] |"], "lower")
+    page += _tbl(["$1/3$ | [C] |", r"$\frac{1}{3}$* | [D] |", "0.35 | [E] |"])
+    upper, lower = check_pages.bound_order(page, "page.md")
+    assert lower[:2] == ("W13", "page.md:8") and "lower" in lower[2] and "line 7" in lower[2]
+    assert upper[:2] == ("W13", "page.md:17") and "upper" in upper[2] and "line 16" in upper[2]
+
+
+def test_bound_order_skips_unusable_rows_and_resets_at_table_boundaries():
+    page = _tbl(["2 | A |", "9 | B | withdrawn", "8 | C | conditional on RH",
+                 r"$\pi$ | D |", "1 | E |"])
+    page += _tbl(["4 | F |", "3 | G |"])
+    assert not check_pages.bound_order(page, "page.md")
+    # The unknown middle value cannot fix a reversal between known endpoints.
+    assert len(check_pages.bound_order(page.replace("1 | E", "3 | E"), "page.md")) == 1
+
+
+def test_bound_order_preserves_small_differences_and_allows_printed_rounding():
+    a = "3.258840740007218172580904627979"
+    b = "3.258840740007218172580904627978"
+    page = _tbl([a + " | A |", b + " | B |"], "lower")
+    assert len(check_pages.bound_order(page, "page.md")) == 1
+    rounded = _tbl([r"$0.333\ldots$ | A |", "$1/3$ | B |"])
+    assert not check_pages.bound_order(rounded, "page.md")
+
+
+def test_bound_order_reports_only_new_reversals_by_count():
+    before = _tbl(["2 | A |", "3 | B |", "2 | C |"])
+    after = "\n" + before.replace("A", "X")
+    assert not check_pages.bound_order(after, "page.md", before)
+    # A second copy of the same inversion is new even when the old one moved.
+    after += "| 3 | D | |\n"
+    assert [w[1] for w in check_pages.bound_order(after, "page.md", before)] == ["page.md:11"]
+
+
+def test_bound_order_handles_tables_without_outer_pipes():
+    page = "## Known upper bounds\nBound | Reference | Comments\n--- | --- | ---\n"
+    page += "$32.7432$ | [A] | text\n$32.7437$ | [B] | text\n"
+    assert check_pages.bound_order(page, "22c.md")[0][:2] == ("W13", "22c.md:5")
+
+
 def test_opposite_signs_do_not_match():
     assert bounds.number_matches("-1.25", ["1.25"]) is False
     assert bounds.number_matches("1.25", ["-1.25"]) is False

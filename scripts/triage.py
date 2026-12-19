@@ -41,6 +41,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bounds  # noqa: E402
+from check_pages import bound_order  # noqa: E402
 
 # Pull request titles carry mathematics -- superscripts, dashes, accented names.
 # On a cp1252 console, printing one raised UnicodeEncodeError and the report
@@ -839,6 +840,14 @@ def main(argv=None):
             kind = "HOLD"
         else:
             kind = "MERGEABLE"
+
+        # Historical tables can be chronological. Only advise on reversals
+        # introduced by this branch, after deciding its bucket.
+        for page in p["_pages"]:
+            before = sh(["git", "show", "%s:%s" % (base, page)])
+            after = sh(["git", "show", "%s:%s" % (ref, page)])
+            for code, where, message in bound_order(after, page, before):
+                notes.append(f"{code} {where}: {message}")
 
         out.append({
             "number": n, "title": p["title"], "author": author,
