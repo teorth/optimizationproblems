@@ -15,9 +15,18 @@ def _report(statuses):
 
     def run(cmd, **kwargs):
         if cmd[:2] == ["git", "fetch"]:
-            ref = "refs/heads/" + cmd[4].split(":")[1]
-            assert ref not in live
-            live.add(ref)
+            # Two kinds of fetch now: a PR head into a local ref (has a ":" in the
+            # refspec), and the plain "git fetch -q origin main" that the clone
+            # currency check makes. Only the first creates a ref to clean up.
+            spec = next((c for c in cmd if ":" in c), None)
+            if spec:
+                ref = "refs/heads/" + spec.split(":")[1]
+                assert ref not in live
+                live.add(ref)
+        elif cmd[:2] == ["git", "rev-parse"]:
+            # The temp root has no origin, so origin/main does not resolve and
+            # the currency check reports that it could not tell.
+            return subprocess.CompletedProcess(cmd, 1, "")
         elif cmd[:3] == ["git", "update-ref", "-d"]:
             live.remove(cmd[3])
         elif cmd[0] != "git":

@@ -25,6 +25,9 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       exist, or lettered when it is the sole variant)
   W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
   W12 a bound row or a progress entry cites a reference key missing from the constant page
+  W14 a bound cell or a progress entry whose math will render as literal text: an unclosed
+      inline "$", or a LaTeX macro sitting outside math altogether. Checked before the value
+      is used, because W6 and W7 will otherwise read a number out of a broken row
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -558,6 +561,113 @@ def repeated_progress(lines, rel="progress.md"):
     return out
 
 
+# Macros that mean nothing outside math. One of these sitting outside a $...$
+# span renders the backslash and the name literally, which is exactly how
+# "{23b} \ge 1/4 = 0.25" reached progress.md in #1245.
+MATH_MACRO = re.compile(
+    r"\\(?:[gl]eq?|[gl]{2}|[dt]?frac|times|cdot|approx|sim(?:eq)?|equiv|neq?"
+    r"|sqrt|infty|pm|mp|binom|[lr]vert|lceil|rceil|lfloor|rfloor|left|right"
+    r"|log|ln|exp|sum|prod|int|lim|sup|inf|max|min|bmod|pmod"
+    r"|alpha|beta|gamma|delta|varepsilon|epsilon|zeta|eta|theta|kappa|lambda"
+    r"|mu|nu|xi|rho|sigma|tau|upsilon|varphi|phi|chi|psi|omega"
+    r"|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Upsilon|Phi|Psi|Omega"
+    r"|math(?:bb|rm|cal|bf|sf|frak)|operatorname"
+    r"|[lc]dots|dots|vdots|ddots|quad|qquad)\b")
+
+
+#: The other delimiter pair MathJax is configured with in _layouts/default.html:
+#: inlineMath also accepts \( \), and displayMath also accepts \[ \]. Five pages
+#: use \( today (4a, 4b, 15a, 45a, 46a) and 13b used it on every row until
+#: January, so a check that only knows about "$" calls all of that broken math.
+MATH_DELIMS = {"\\(": "\\)", "\\[": "\\]"}
+
+
+def _math_split(text):
+    """(inside, outside, unclosed) for the math spans of one line.
+
+    A backslash escapes the next character, so "\\$" is a literal dollar and does
+    not open math, and "$$" is one delimiter rather than two empty spans. Inside
+    a \\( ... \\) span a "$" is just a character, so only its own closer ends it.
+    """
+    inside, outside, buf, in_math, closer = [], [], [], False, None
+    i = 0
+    while i < len(text):
+        two = text[i:i + 2]
+        if not in_math and two in MATH_DELIMS:
+            outside.append("".join(buf))
+            buf, in_math, closer = [], True, MATH_DELIMS[two]
+            i += 2
+            continue
+        if in_math and two == closer:
+            inside.append("".join(buf))
+            buf, in_math, closer = [], False, None
+            i += 2
+            continue
+        if text[i] == "\\" and i + 1 < len(text):
+            buf.append(text[i:i + 2])
+            i += 2
+            continue
+        if text[i] == "$" and closer is None:
+            (inside if in_math else outside).append("".join(buf))
+            buf, in_math = [], not in_math
+            i += 2 if two == "$$" else 1
+            continue
+        buf.append(text[i])
+        i += 1
+    (inside if in_math else outside).append("".join(buf))
+    return inside, outside, in_math
+
+
+def _literal_math(text, where, what):
+    """W14 for one bound cell or progress entry.
+
+    Code spans are blanked first. Inside backticks a backslash is *meant* to
+    render literally -- 57c's entry quotes a Lean term as `1531/2500 > \\sqrt{3/8}`
+    -- so reading them would make this fire on correct prose.
+    """
+    code = code_mask(text)
+    text = "".join(" " if code[i] else c for i, c in enumerate(text))
+    _, outside, unclosed = _math_split(text)
+    if unclosed:
+        # Once a delimiter is missing the spans are guesswork, so say only this.
+        return [("W14", where, f'{what} has an unclosed "$", so its math renders '
+                               f'as literal text (and W6/W7 still read a value out of it)')]
+    stray = sorted({m.group(0) for seg in outside for m in MATH_MACRO.finditer(seg)})
+    if stray:
+        return [("W14", where, f'{what} has {" ".join(stray[:3])} outside math, '
+                               f'which renders literally')]
+    return []
+
+
+def literal_math_rows(page_text, rel):
+    """W14 over a page's bound cells.
+
+    #1245 wrote `| $\\ge 1/4 = 0.25 |` -- a single dollar sign -- and the gate
+    said nothing about the line, while W6 and W7 both fired *using* it, parsing
+    0.25 as a valid bound and comparing it against the README. A row that renders
+    as broken literal text must not also be treated as a bound, so the Bound cell
+    is checked on its own. Only the Bound cell: the Comments column is prose, and
+    the 19 Dec lesson about scanning whole rows for an asterisk was that the
+    value-bearing cell is the one to parse.
+    """
+    out = []
+    raw_rows, _ = bound_table_sections(page_text)
+    for side in ("upper", "lower"):
+        for ln, cell, _comments in raw_rows[side]:
+            out += _literal_math(cell, f"{rel}:{ln}", "bound cell")
+    return out
+
+
+def literal_math_progress(lines, rel="progress.md"):
+    """W14 over the Recent progress entries."""
+    out = []
+    for n, line in enumerate(lines, 1):
+        st = line.strip()
+        if st.startswith("- ["):
+            out += _literal_math(st, f"{rel}:{n}", "progress entry")
+    return out
+
+
 def missing_from_readme(cid, cells, page_text, where):
     """W6: the page has a strictly better bound than the README cell records."""
     out = []
@@ -688,6 +798,7 @@ def main(root, check_order=False):
         problems += conflict_markers(progress_path, "progress.md")
         problems += control_damage(progress_path, "progress.md")
         problems += repeated_progress(progress, "progress.md")
+        problems += literal_math_progress(progress, "progress.md")
     else:
         problems += [("E9", "progress.md", "the Recent progress list is missing")]
     problems += repeated_progress(readme, "README.md")
@@ -734,6 +845,7 @@ def main(root, check_order=False):
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
         pages[fname[:-3]] = lines
         problems += page_damage(os.path.join(const_dir, fname), rel)
+        problems += literal_math_rows(text, rel)
         if check_order:
             problems += bound_order(text, rel)
         if not re.search(r"^##\s+References\s*$", text, re.M):
