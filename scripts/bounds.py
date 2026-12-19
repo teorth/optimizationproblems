@@ -84,7 +84,14 @@ EXCLUDED_ROW = re.compile(
 
 
 _WITHDRAWN_ROW = re.compile(r"\bwithdrawn\b", re.I)
-_NEG_WITHDRAWN = re.compile(r"\b(?:not|never)\s+(?:been\s+)?withdrawn\b", re.I)
+_NEG_WITHDRAWN = re.compile(
+    r"\b(?:not|never)\s+(?:been\s+)?withdrawn\b"
+    # "superseding withdrawn 1.40 submission" describes the row this one
+    # REPLACES, not this row. Without this alternation 1a's $1.43*$ lower
+    # row was excluded from every bound check -- the only row repo-wide
+    # that the phrasing caught, and silently. From #941 by @kvnloo.
+    r"|\bsuperseding\s+(?:an?\s+|the\s+)?withdrawn\b",
+    re.I)
 UNCONDITIONAL_PREFIX = re.compile(r"^\s*\*{0,2}unconditional\b", re.I)
 FRAC = re.compile(r"\\[dt]?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}")
 RATIO = re.compile(r"(?<![\d.])(-?\d+)\s*/\s*(\d+)(?![\d.])")

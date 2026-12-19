@@ -140,15 +140,18 @@ def test_is_excluded_row():
         "Withdrawn in arXiv v2.",
         "Unconditional, and the value carried in the README table. This bound was withdrawn.",
     ):
-        assert bounds.is_excluded_row(comment) is True
+        assert bounds.is_excluded_row(comment) is True, comment
     for comment in (
         "The bound is not withdrawn and may be recoverable from v2.",
         "Unconditional. The bound is not withdrawn.",
         "Unconditional: lowest zero. Optimal assuming RH.",
         "All 72 lemmas re-proved from conditional-copy proofs.",
         "Zero external hypotheses, disproves the conjecture.",
+        # 1a's $1.43*$ row: the withdrawal is of the bound this one replaces.
+        "Submitted as v4 (superseding withdrawn 1.40 submission) and marked `*`.",
+        "A v3 superseding the withdrawn v2 bound.",
     ):
-        assert bounds.is_excluded_row(comment) is False
+        assert bounds.is_excluded_row(comment) is False, comment
 
 
 def test_w8_certified_cell_unbacked():
