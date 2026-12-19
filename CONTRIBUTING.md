@@ -103,6 +103,8 @@ Two symbols account for most of the breakage:
 
 Avoid a bare `|` in inline math as well: inside a table it ends the cell.  Write `\lvert` and `\rvert`.
 
+**Close the dollar you open.**  A bound cell with an odd number of `$` renders as literal text, and the checker will still read a number out of it and compare that number against the README — so the row looks broken on the page while the index quietly treats it as a real bound.  The same goes for a progress entry that loses its `$C\_{…}` prefix: a bare `\ge` outside math renders as the five characters `\ge`.  `scripts/check_pages.py` reports both as `W14`, over every bound cell and every progress entry.  Either delimiter pair works — `$…$` or `\(…\)` — but not one of each.
+
 ### Look at the rendered page
 
 Source that reads correctly can still render wrong, so check the output rather than only the diff.  Once a page is live:

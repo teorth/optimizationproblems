@@ -15,6 +15,8 @@ For every open pull request it works out:
     a consolidation has carried its content and the branch is superseded;
   * whether anyone other than its author has posted a replay in its thread,
     which is what CONTRIBUTING requires before an asterisk can come off;
+  * whether it deletes a bound row rather than appending beside it, which the
+    gate cannot see because the result is a well-formed page (#1273);
   * whether anyone has posted something that reads like an objection;
   * the numeric claims in its title, checked against the page's current README
     cell for direction (does it improve the half it targets?) and for crossing
@@ -25,10 +27,14 @@ Then it sorts them:
   MERGEABLE   alone on its page, no conflict, not a draft -- mechanical
   SUPERSEDED  its keys are already on the page; close it
   CLUSTER     shares a page with other open branches; needs a consolidation
-  HOLD        draft, conflicting, flagged, or a claim that fails a check
+  HOLD        draft, conflicting, flagged, deletes a bound row, or a claim that fails a check
 
 Usage:
-  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments] [--stale-report FILE]
+  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
+                            [--stale-report FILE] [--allow-behind]
+
+Refuses to run when HEAD is behind origin/main: every bucket is computed against
+the local tree, so a stale clone does not degrade the report, it invents one.
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -140,6 +146,70 @@ def die(msg):
     """Stop with a non-zero exit. Never report an empty queue we cannot see."""
     sys.stderr.write("triage.py: %s\n" % msg)
     sys.exit(2)
+
+
+def behind_origin(remote="origin", branch="main", cwd=None, fetch=True):
+    """How many commits HEAD is behind the remote branch, or None if unknown.
+
+    Fetches first by default, because the question is about the remote as it is
+    now rather than as it was at the last pull.
+    """
+    if fetch:
+        p = subprocess.run(["git", "fetch", "-q", remote, branch],
+                           capture_output=True, cwd=cwd)
+        if p.returncode:
+            # Say so rather than quietly measuring against the last fetch, which
+            # would under-report exactly when the network is the problem.
+            print("note: `git fetch %s %s` failed, so the comparison below is "
+                  "against the last fetch, not against the remote as it is now"
+                  % (remote, branch))
+    ref = "%s/%s" % (remote, branch)
+    if subprocess.run(["git", "rev-parse", "--verify", "--quiet", ref],
+                      capture_output=True, cwd=cwd).returncode:
+        return None
+    counts = subprocess.run(["git", "rev-list", "--left-right", "--count",
+                            "%s...HEAD" % ref], capture_output=True, text=True,
+                            cwd=cwd).stdout.split()
+    if len(counts) != 2:
+        return None
+    return int(counts[0])
+
+
+def require_current_clone(allow_behind=False):
+    """Refuse to triage against a clone that is behind origin/main.
+
+    Every bucket here is computed by comparing a branch against the local tree:
+    the merge base comes from `git merge-base HEAD <ref>`, and the page, README
+    and marker comparisons all read blobs out of the local history. A clone that
+    is behind poisons all of it at once, and not subtly.
+
+    On 19 Dec the clone was 5 commits behind. Each of the 13 branches opened
+    since had been cut from the real `main`, so `merge-base HEAD <ref>` returned
+    the *stale* HEAD and every branch's diff was credited with those 5 commits'
+    content: all 13 reported as one `cluster of 14` touching nine pages none of
+    them had touched, each carrying a rule-6 `WRITES OUTSIDE CONTENT` flag. Four
+    unrelated authors appearing to edit the same nine pages is what gave it away;
+    `gh pr view --files` showed three files each. After a fast-forward the same
+    command reported `MERGEABLE 11` and seven real cluster slots.
+
+    It fails closed, which is why nothing was mismerged -- but a pass that trusts
+    the buckets then does no work at all and reports a cluster storm that does not
+    exist. Better to say so and stop.
+    """
+    n = behind_origin()
+    if n is None:
+        print("note: could not resolve origin/main, so the clone's currency is "
+              "unchecked; buckets are only as fresh as the local history")
+        return
+    if n and not allow_behind:
+        die("HEAD is %d commit%s behind origin/main, so every bucket would be "
+            "computed against a stale tree (on 19 Dec this invented a cluster of "
+            "14 across nine pages). Run `git pull --ff-only origin main` first, "
+            "or pass --allow-behind if you really mean to triage an old tree."
+            % (n, "" if n == 1 else "s"))
+    if n:
+        print("warning: HEAD is %d commit(s) behind origin/main and --allow-behind "
+              "was given; buckets below may be fiction" % n)
 
 
 def gh_api(path):
@@ -722,6 +792,58 @@ def marker_removals(base, ref, pages):
                            % (side, _short(val), cid))
     return out
 
+def removed_bound_rows(base, ref, pages):
+    """Bound rows a branch deletes instead of appending beside.
+
+    The tables here are histories, which is why CONTRIBUTING says to append and
+    never overwrite a superseded bound. #1273 broke that in the way that is
+    easiest to miss: same author, same reference key, the author's own preprint
+    reaching v2. It rewrote its `141/44` row into `16/5` and repointed the
+    reference at a different Zenodo record -- and nothing in the gate could see
+    it, because the result is a perfectly well-formed page. Its own progress
+    entry said "previously 141/44*", referring to a row the same diff deleted;
+    that contradiction was the only tell, and only a reader noticed it.
+
+    A row that was merely reformatted is not reported. It counts as surviving
+    when some row still on that side denotes the same numbers, so fixing the
+    `\\*` escaping or adding a second citation to the Reference cell stays quiet
+    while a changed value does not.
+    """
+    out = []
+    for page in pages:
+        out += _removed_rows(
+            sh(["git", "show", "%s:%s" % (base, page)], check=False) or "",
+            sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "",
+            page[len(CONTENT_DIR):-len(".md")])
+    return out
+
+
+def _removed_rows(before_text, after_text, cid):
+    """The text half of removed_bound_rows(), so it can be tested without git."""
+    out = []
+    before, _ = _page_rows(before_text)
+    after, _ = _page_rows(after_text)
+    for side in ("upper", "lower"):
+        gone = {k: n - after[side].get(k, 0) for k, n in before[side].items()
+                if n - after[side].get(k, 0) > 0}
+        if not gone:
+            continue
+        survivors = [bounds.cell_values(b) for b, _k in after[side]]
+        for bound, key in sorted(gone):
+            vals = bounds.cell_values(bound)
+            if vals and any(vals == s for s in survivors):
+                continue
+            out.append("removes the %s %s row %s cited to %s"
+                       % (cid, side, _short(bound, 34), _ref_keys(key)))
+    return out
+
+
+def _ref_keys(cell):
+    """The [Key] names in a Reference cell, without the anchor markup around them."""
+    keys = re.findall(r"\[([^\]]+)\]", re.sub(r"<[^>]*>", "", cell or ""))
+    return ", ".join("[%s]" % k for k in keys) if keys else "(no reference)"
+
+
 def claim_check(title, cells, pages, vals):
     """Compare added bound values against the page's exact current README cell.
 
@@ -842,8 +964,12 @@ def main(argv=None):
                     help="skip the comment scan (faster, loses replay signals)")
     ap.add_argument("--root", default=os.path.join(os.path.dirname(
         os.path.abspath(__file__)), ".."))
+    ap.add_argument("--allow-behind", action="store_true",
+                    help="triage even if HEAD is behind origin/main (buckets will be stale)")
     a = ap.parse_args(argv)
     root = a.root
+
+    require_current_clone(a.allow_behind)
 
     raw = gh_paged("repos/%s/pulls?state=open" % a.repo)
     prs = [{"number": r["number"], "title": r.get("title") or "",
@@ -921,9 +1047,13 @@ def main(argv=None):
         if marker_notes and not values and not p["_key_slots"]:
             separate.add(n)
         outside = writes_outside_content(p["_files"])
+        removed = removed_bound_rows(base, ref, p["_pages"])
         notes = claim_check(p["title"], cells, p["_pages"], values)
         notes = notes + ["MARKER: " + x + " -- rule 3, the maintainer decides"
                          for x in marker_notes]
+        notes = notes + ["REMOVES A BOUND ROW: " + x
+                         + " -- the tables are histories, so append beside it"
+                         for x in removed]
         if outside:
             notes = notes + ["WRITES OUTSIDE CONTENT: " + ", ".join(outside)
                              + " -- rule 6, the pass may not merge this"]
@@ -978,7 +1108,9 @@ def main(argv=None):
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
                 any(v[0] == "landed" for v in verdict.values()):
             kind = "SUPERSEDED"
-        elif p["isDraft"] or flags or any("CROSSES" in x for x in notes):
+        elif p["isDraft"] or flags or removed or any("CROSSES" in x for x in notes):
+            # A deleted bound row outranks the cluster bucket: a consolidation
+            # does not make overwriting someone's row the right thing to do.
             kind = "HOLD"
         elif cluster > 1:
             # a cluster member's conflict is expected and beside the point: the
@@ -1005,6 +1137,7 @@ def main(argv=None):
             "mergeable": p["mergeable"], "kind": kind,
             "landed": {k[len("constants/"):-len(".md")]: v[0] for k, v in verdict.items()},
             "replay_mentioned_by": others, "flagged_by": flags, "claim_notes": notes,
+            "removed_rows": removed,
         })
         sh(["git", "update-ref", "-d", "refs/heads/" + ref])
 
