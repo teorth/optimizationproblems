@@ -328,6 +328,19 @@ def page_damage(path, rel):
     return out
 
 
+def _rounds_to_unstarred(x, rows):
+    """True if some unasterisked row's number lies within one unit in the last place of x.
+
+    The README prints at most 10 significant figures, so a certified 2.15622552815421
+    appears there as 2.156225528; an asterisked row that happens to print exactly
+    2.156225528 must not make the README figure look as if only that row carried it.
+    """
+    ulp = Decimal(1).scaleb(-len(x.split(".")[1]))
+    dx = Decimal(x)
+    return any(not star and abs(Decimal(y) - dx) < ulp
+               for _, marks in rows for y, star in marks.items())
+
+
 def marker_disagreements(cid, cells, page_text, where):
     """W5: the asterisk has to mean the same thing in the README and on the page."""
     out = []
@@ -338,7 +351,7 @@ def marker_disagreements(cid, cells, page_text, where):
             hits = [marks[x] for _, marks in rows if x in marks]
             if not hits:
                 continue
-            if not want and all(hits):
+            if not want and all(hits) and not _rounds_to_unstarred(x, rows):
                 out.append(("W5", where, f"[{cid}] README records {x} as certified, but every row "
                                          f"carrying it on the page is asterisked"))
             elif want and not any(hits):

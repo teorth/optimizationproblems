@@ -344,13 +344,6 @@ Added with AI assistance.
     assert [item for item in run_damage(ok) if item[0] == "W11"] == []
 
 
-if __name__ == "__main__":
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            fn()
-    print("ok")
-
-
 def test_repeated_progress_reads_progress_md_and_names_it():
     """E8 followed the list out of README.md on 14 Dec 2026."""
     lines = [
@@ -430,3 +423,25 @@ def test_w12_misplaced_key_cannot_discharge_row():
              "## References\n## Contribution notes\n- [A2026] wrong section\n").splitlines()
     got = check_pages.undefined_references({"1a": lines}, [])
     assert len(got) == 1 and got[0][:2] == ("W12", "constants/1a.md:7")
+
+
+def test_w5_accepts_a_certified_row_that_rounds_to_the_readme_figure():
+    page = ("| Bound | Reference | Comments |\n|---|---|---|\n"
+            "| $2.15622552815421$ | [A] | cleared |\n"
+            "| $2.156225528^\\*$ | [B] | prints the README figure exactly |\n")
+    assert check_pages.marker_disagreements("16", ["2.156225528"], page, "README.md:1") == []
+
+
+def test_w5_still_fires_when_only_an_asterisked_row_carries_the_figure():
+    page = ("| Bound | Reference | Comments |\n|---|---|---|\n"
+            "| $2.156224$ | [A] | certified, but a different figure |\n"
+            "| $2.156225528^\\*$ | [B] | |\n")
+    out = check_pages.marker_disagreements("16", ["2.156225528"], page, "README.md:1")
+    assert [c for c, _, _ in out] == ["W5"]
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+    print("ok")
