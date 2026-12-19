@@ -23,7 +23,8 @@ from unittest import SkipTest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import triage  # noqa: E402
-from triage import _removed_rows, behind_origin, require_current_clone  # noqa: E402
+from triage import (_filled_rows, _removed_rows, behind_origin,  # noqa: E402
+                    require_current_clone)
 
 HEAD = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n"
 UP = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n"
@@ -51,6 +52,65 @@ def test_appending_beside_it_is_silent():
     after = _page([r"| $\frac{141}{44} \approx 3.20454545$\* | [Ye2026-53a] | v1 |",
                    r"| $\frac{16}{5}=3.2$\* | [Ye2026-53a-v2] | v2 |"], UP)
     assert _removed_rows(before, after, "53a") == []
+
+
+# --- prose Bound cells being filled in (#1290, #1291, #1292) ----------------
+
+D100 = ("0.302825279490987594821834194063173855725667276911"
+        "7227532257507837938813995943003792847868638896665989")
+PROSE = r"| 100-digit certified UB (width 10^{-105}, +40 digits)* | [Tir2026-59a-v3] | ran |"
+DIGITS = r"| $%s$\* | [Tir2026-59a-v3] | ran |" % D100
+
+
+def test_writing_digits_into_a_prose_cell_is_not_a_removal():
+    """#1290. The cell stated no value, so nothing readable was deleted."""
+    assert _removed_rows(_page([PROSE], UP), _page([DIGITS], UP), "59a") == []
+
+
+def test_writing_digits_into_a_prose_cell_is_reported_as_a_fill_in():
+    hits = _filled_rows(_page([PROSE], UP), _page([DIGITS], UP), "59a")
+    assert len(hits) == 1, hits
+    assert "writes a value into the 59a upper prose cell" in hits[0]
+    assert "Tir2026-59a-v3" in hits[0]
+
+
+def test_a_fill_in_under_a_different_key_is_still_a_removal():
+    """The key is what ties the digits to the claim they replace."""
+    other = DIGITS.replace("Tir2026-59a-v3", "Tir2026-59a-v4")
+    hits = _removed_rows(_page([PROSE], UP), _page([other], UP), "59a")
+    assert len(hits) == 1, hits
+    assert _filled_rows(_page([PROSE], UP), _page([other], UP), "59a") == []
+
+
+def test_a_rewritten_value_is_not_excused_as_a_fill_in():
+    """#1273 must not slip through: its old cell did state a value."""
+    before = _page([r"| $\frac{141}{44} \approx 3.20454545$\* | [Ye2026-53a] | v1 |"], UP)
+    after = _page([r"| $\frac{16}{5}=3.2$\* | [Ye2026-53a] | v2 |"], UP)
+    assert len(_removed_rows(before, after, "53a")) == 1
+    assert _filled_rows(before, after, "53a") == []
+
+
+def test_prose_replaced_by_more_prose_is_still_a_removal():
+    """Only digits out counts. Rewording the prose deletes a row and adds one."""
+    reworded = r"| 100-digit certified upper bound (see comments)* | [Tir2026-59a-v3] | ran |"
+    hits = _removed_rows(_page([PROSE], UP), _page([reworded], UP), "59a")
+    assert len(hits) == 1, hits
+
+
+def test_a_prose_cell_with_no_reference_is_still_a_removal():
+    """Nothing anchors it to a successor, so it cannot be matched up."""
+    bare = r"| 100-digit certified UB (see comments)* |  | ran |"
+    after = r"| $%s$\* |  | ran |" % D100
+    assert len(_removed_rows(_page([bare], UP), _page([after], UP), "59a")) == 1
+
+
+def test_a_fill_in_on_the_lower_side_is_named_correctly():
+    prose = r"| 100-digit certified enclosure (see comments)* | [Tir2026-51a-v2] | ran |"
+    digits = r"| $>0.5850788196745135931824038724393763529047$\* | [Tir2026-51a-v2] | ran |"
+    hits = _filled_rows(_page([prose]), _page([digits]), "51a")
+    assert len(hits) == 1, hits
+    assert "51a lower prose cell" in hits[0]
+    assert _removed_rows(_page([prose]), _page([digits]), "51a") == []
 
 
 def test_reformatting_a_cell_is_not_a_removal():

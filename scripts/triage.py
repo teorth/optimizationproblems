@@ -808,10 +808,32 @@ def removed_bound_rows(base, ref, pages):
     when some row still on that side denotes the same numbers, so fixing the
     `\\*` escaping or adding a second citation to the Reference cell stays quiet
     while a changed value does not.
+
+    A Bound cell holding prose where a value belongs is the one exception, and
+    it is handled by `filled_bound_rows` below rather than here: writing the
+    digits into it under the same reference adds a readable value and takes
+    nothing away. See `_fill_in_target`.
     """
     out = []
     for page in pages:
         out += _removed_rows(
+            sh(["git", "show", "%s:%s" % (base, page)], check=False) or "",
+            sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "",
+            page[len(CONTENT_DIR):-len(".md")])
+    return out
+
+
+def filled_bound_rows(base, ref, pages):
+    """Prose Bound cells a branch writes an actual value into.
+
+    Reported, not held. The row keeps its reference and its claim and gains a
+    readable number, which is what `bounds.py` and so the whole gate need in
+    order to compare it with anything. Worth printing because the cell did
+    change and the digits are checked out of band, not here.
+    """
+    out = []
+    for page in pages:
+        out += _filled_rows(
             sh(["git", "show", "%s:%s" % (base, page)], check=False) or "",
             sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "",
             page[len(CONTENT_DIR):-len(".md")])
@@ -833,8 +855,60 @@ def _removed_rows(before_text, after_text, cid):
             vals = bounds.cell_values(bound)
             if vals and any(vals == s for s in survivors):
                 continue
+            if _fill_in_target(bound, key, side, after) is not None:
+                continue
             out.append("removes the %s %s row %s cited to %s"
                        % (cid, side, _short(bound, 34), _ref_keys(key)))
+    return out
+
+
+def _fill_in_target(bound, ref, side, after):
+    """The row that writes a value into a prose Bound cell, or None.
+
+    A Bound cell that states no readable bound -- "100-digit certified
+    enclosure (see comments)" -- is prose standing in for a value. Replacing
+    it with the digits under the same reference removes nothing from the
+    history: the same claim, from the same source, becomes machine-readable
+    and so comparable, which is the whole point of the column. #1290, #1291
+    and #1292 are each exactly this.
+
+    The test is on the cell the branch *deletes*. #1273 deleted a cell that
+    did state a value ($\\frac{141}{44}$, which parses) and replaced it with a
+    different one, so it is still reported. Prose in, digits out, same key, is
+    the only shape that passes here.
+
+    This does not check that the digits are the right ones, or that they agree
+    with the row's own source -- nothing in this file can. It says the edit is
+    a fill-in rather than a deletion; W13 still sees the value afterwards, and
+    whether the digits are correct is read out of band.
+    """
+    if bounds.parse_bound_value(bound) is not None:
+        return None                       # it stated a value: a real overwrite
+    want = _ref_keys(ref)
+    if want == "(no reference)":
+        return None                       # nothing anchors it to a successor
+    for b, r in after[side]:
+        if _ref_keys(r) == want and bounds.parse_bound_value(b) is not None:
+            return b
+    return None
+
+
+def _filled_rows(before_text, after_text, cid):
+    """Prose Bound cells this branch writes a value into. The text half."""
+    out = []
+    before, _ = _page_rows(before_text)
+    after, _ = _page_rows(after_text)
+    for side in ("upper", "lower"):
+        gone = {k: n - after[side].get(k, 0) for k, n in before[side].items()
+                if n - after[side].get(k, 0) > 0}
+        for bound, key in sorted(gone):
+            filled = _fill_in_target(bound, key, side, after)
+            if filled is None:
+                continue
+            out.append("writes a value into the %s %s prose cell %s "
+                       "cited to %s, now %s"
+                       % (cid, side, _short(bound, 30), _ref_keys(key),
+                          _short(filled, 30)))
     return out
 
 
@@ -1048,12 +1122,16 @@ def main(argv=None):
             separate.add(n)
         outside = writes_outside_content(p["_files"])
         removed = removed_bound_rows(base, ref, p["_pages"])
+        filled = filled_bound_rows(base, ref, p["_pages"])
         notes = claim_check(p["title"], cells, p["_pages"], values)
         notes = notes + ["MARKER: " + x + " -- rule 3, the maintainer decides"
                          for x in marker_notes]
         notes = notes + ["REMOVES A BOUND ROW: " + x
                          + " -- the tables are histories, so append beside it"
                          for x in removed]
+        notes = notes + ["FILLS IN A BOUND CELL: " + x
+                         + " -- not a deletion; check the digits out of band"
+                         for x in filled]
         if outside:
             notes = notes + ["WRITES OUTSIDE CONTENT: " + ", ".join(outside)
                              + " -- rule 6, the pass may not merge this"]
@@ -1138,6 +1216,7 @@ def main(argv=None):
             "landed": {k[len("constants/"):-len(".md")]: v[0] for k, v in verdict.items()},
             "replay_mentioned_by": others, "flagged_by": flags, "claim_notes": notes,
             "removed_rows": removed,
+            "filled_rows": filled,
         })
         sh(["git", "update-ref", "-d", "refs/heads/" + ref])
 
