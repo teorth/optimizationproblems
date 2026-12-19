@@ -16,6 +16,47 @@ def _tbl(rows, side="upper"):
     return f"# Ex\n\n## Known {side} bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n{body}\n"
 
 
+def test_bound_order_directions_and_ties():
+    page = _tbl(["$0.8366$* | [A] |", "$0.83645$* | [B] |"], "lower")
+    page += _tbl(["$1/3$ | [C] |", r"$\frac{1}{3}$* | [D] |", "0.35 | [E] |"])
+    upper, lower = check_pages.bound_order(page, "page.md")
+    assert lower[:2] == ("W13", "page.md:8") and "lower" in lower[2] and "line 7" in lower[2]
+    assert upper[:2] == ("W13", "page.md:17") and "upper" in upper[2] and "line 16" in upper[2]
+
+
+def test_bound_order_skips_unusable_rows_and_resets_at_table_boundaries():
+    page = _tbl(["2 | A |", "9 | B | withdrawn", "8 | C | conditional on RH",
+                 r"$\pi$ | D |", "1 | E |"])
+    page += _tbl(["4 | F |", "3 | G |"])
+    assert not check_pages.bound_order(page, "page.md")
+    # The unknown middle value cannot fix a reversal between known endpoints.
+    assert len(check_pages.bound_order(page.replace("1 | E", "3 | E"), "page.md")) == 1
+
+
+def test_bound_order_preserves_small_differences_and_allows_printed_rounding():
+    a = "3.258840740007218172580904627979"
+    b = "3.258840740007218172580904627978"
+    page = _tbl([a + " | A |", b + " | B |"], "lower")
+    assert len(check_pages.bound_order(page, "page.md")) == 1
+    rounded = _tbl([r"$0.333\ldots$ | A |", "$1/3$ | B |"])
+    assert not check_pages.bound_order(rounded, "page.md")
+
+
+def test_bound_order_reports_only_new_reversals_by_count():
+    before = _tbl(["2 | A |", "3 | B |", "2 | C |"])
+    after = "\n" + before.replace("A", "X")
+    assert not check_pages.bound_order(after, "page.md", before)
+    # A second copy of the same inversion is new even when the old one moved.
+    after += "| 3 | D | |\n"
+    assert [w[1] for w in check_pages.bound_order(after, "page.md", before)] == ["page.md:11"]
+
+
+def test_bound_order_handles_tables_without_outer_pipes():
+    page = "## Known upper bounds\nBound | Reference | Comments\n--- | --- | ---\n"
+    page += "$32.7432$ | [A] | text\n$32.7437$ | [B] | text\n"
+    assert check_pages.bound_order(page, "22c.md")[0][:2] == ("W13", "22c.md:5")
+
+
 def test_opposite_signs_do_not_match():
     assert bounds.number_matches("-1.25", ["1.25"]) is False
     assert bounds.number_matches("1.25", ["-1.25"]) is False
@@ -99,15 +140,18 @@ def test_is_excluded_row():
         "Withdrawn in arXiv v2.",
         "Unconditional, and the value carried in the README table. This bound was withdrawn.",
     ):
-        assert bounds.is_excluded_row(comment) is True
+        assert bounds.is_excluded_row(comment) is True, comment
     for comment in (
         "The bound is not withdrawn and may be recoverable from v2.",
         "Unconditional. The bound is not withdrawn.",
         "Unconditional: lowest zero. Optimal assuming RH.",
         "All 72 lemmas re-proved from conditional-copy proofs.",
         "Zero external hypotheses, disproves the conjecture.",
+        # 1a's $1.43*$ row: the withdrawal is of the bound this one replaces.
+        "Submitted as v4 (superseding withdrawn 1.40 submission) and marked `*`.",
+        "A v3 superseding the withdrawn v2 bound.",
     ):
-        assert bounds.is_excluded_row(comment) is False
+        assert bounds.is_excluded_row(comment) is False, comment
 
 
 def test_w8_certified_cell_unbacked():
@@ -326,3 +370,63 @@ def test_repeated_progress_reads_progress_md_and_names_it():
 
 def test_repeated_progress_is_silent_without_the_section():
     assert check_pages.repeated_progress(["# Title", "", "- not a progress entry"]) == []
+
+
+def test_abbreviated_readme_cell_matches_its_page_row():
+    """README cells are held to ten significant figures (abbrev_readme.py).
+
+    I2 used to intersect cell and row values exactly, so every abbreviated
+    cell reported "compare by eye" forever -- a note that can never clear,
+    which teaches maintainers to ignore notes. The window is one ulp wide and
+    one-sided, so it accepts a correct abbreviation and nothing else.
+    """
+    assert check_pages._abbreviates(2.156225529, 2.156225528, "upper")
+    assert check_pages._abbreviates(1.779666475, 1.7796664745, "upper")
+    assert check_pages._abbreviates(0.3028252795, 0.3028252794949, "upper")
+    # Equal values still match.
+    assert check_pages._abbreviates(1.5, 1.5, "lower")
+    # Rounded the wrong way: this claims a bound nobody proved.
+    assert not check_pages._abbreviates(0.230607362, 0.230607361, "lower")
+    # Genuinely left behind by a newer row: must still report.
+    assert not check_pages._abbreviates(0.2567004688, 0.2463322372, "upper")
+    assert not check_pages._abbreviates(6.838, 6.8386, "upper")
+
+
+def test_w12_reference_column_before_definitions():
+    # 22c has no outer pipes. 75a uses double brackets around local links.
+    rows = _tbl(["1 | [[A2026](#A2026)], [Missing] | [Other2026] in prose",
+                 "2 | [B], [C], [D] |",
+                 "3 | [Source](https://example.org) | notes"])
+    rows += "$4$ | [Absent] | plain\n"
+    refs = ('## References\n- <a id="A2026"></a>**[A2026]** a\n'
+            '* [B]. b\n- **[C]**, c\n- [D] d\n')
+    out = check_pages.undefined_references({"1a": (rows + refs).splitlines()}, [])
+    assert [(code, at) for code, at, _ in out] == [("W12", "constants/1a.md:7"),
+                                                   ("W12", "constants/1a.md:10")]
+    assert "[Missing]" in out[0][2] and "[Absent]" in out[1][2]
+
+
+def test_w12_progress_uses_link_target_and_page_local_keys():
+    pages = {"31a": ["## References", "- [TirC31a2026] title"],
+             "3c": ["## References", "- [Tir2026-31a] elsewhere"]}
+    link = "- [31](https://teorth.github.io/optimizationproblems/constants/31a.html)"
+    progress = ["## Recent progress", link + " [Tir2026-31a] twice [Tir2026-31a]",
+                "- [31a](constants/31a.html) [TirC31a2026]"]
+    out = check_pages.undefined_references(pages, progress)
+    assert len(out) == 1 and out[0][:2] == ("W12", "progress.md:2")
+    assert "[Tir2026-31a]" in out[0][2] and "constants/31a.md" in out[0][2]
+
+
+def test_w12_skips_ambiguous_or_non_citation_text():
+    pages = {"1a": [], "1b": []}
+    progress = [r"- [1a](constants/1a.html) $[n]$ $$[x]$$ `[key]` \[word] ![fig](a.png) [repo](u)",
+                "- [1a](constants/1a.html) and [1b](constants/1b.html) [Ambiguous]",
+                "- [2](constants/2a.html) [UnknownPage]", "- no page [Unassigned]"]
+    assert not check_pages.undefined_references(pages, progress)
+
+
+def test_w12_misplaced_key_cannot_discharge_row():
+    lines = (_tbl(["1 | [A2026] | text"], "lower") +
+             "## References\n## Contribution notes\n- [A2026] wrong section\n").splitlines()
+    got = check_pages.undefined_references({"1a": lines}, [])
+    assert len(got) == 1 and got[0][:2] == ("W12", "constants/1a.md:7")

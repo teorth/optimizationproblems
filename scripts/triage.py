@@ -9,6 +9,8 @@ For every open pull request it works out:
   * which constant pages it touches, and how many other open branches touch them
     (a "cluster" cannot be merged one branch at a time -- see CONTRIBUTING's
     section on submitting against a page that already has an open pull request);
+  * which open branches already carry the other submissions' rows, so the
+    maintainer can review them before asking for a consolidation;
   * whether the reference keys it adds are *already* on those pages, which means
     a consolidation has carried its content and the branch is superseded;
   * whether anyone other than its author has posted a replay in its thread,
@@ -26,7 +28,7 @@ Then it sorts them:
   HOLD        draft, conflicting, flagged, or a claim that fails a check
 
 Usage:
-  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
+  python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments] [--stale-report FILE]
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -41,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bounds  # noqa: E402
+from check_pages import bound_order  # noqa: E402
 
 # Pull request titles carry mathematics -- superscripts, dashes, accented names.
 # On a cp1252 console, printing one raised UnicodeEncodeError and the report
@@ -240,12 +243,35 @@ def _readme_halves(diff):
     return out
 
 
-def contested_slots(base, ref, files):
+def _consolidation_rows(before, after):
+    """Require the full new counts as in landed() (#764). Refuse deletions.
+
+    A consolidation may carry a marker request (#1170 carries #1144). Only
+    accept the same cell and reference with the trailing marker removed.
+    Keep the unmarked row distinct in comparisons. The hold still applies.
+    """
+    old, new = map(collections.Counter, (before, after))
+    gains = new - old
+    cleared = collections.Counter()
+    for (value, ref), count in (old - new).items():
+        plain = re.sub(r"(?:\^\{\\?\*\}|\^?\\?\*)(?=\$?$)", "", value)
+        if plain == value:
+            return None
+        cleared[plain, ref] += count
+    if cleared - gains:
+        return None
+    return collections.Counter({row: new[row] for row in gains})
+
+
+def contested_slots(base, ref, files, added=None):
     """The specific halves and keys this branch could collide with another on.
 
     Returns (bound_slots, key_slots):
         bound_slots  {(constant, "upper"|"lower")}
         key_slots    {(constant, KEY)}
+
+    If supplied, fill added with required counts for new (Bound, Reference)
+    rows per half while we have both versions of the page in memory.
 
     The cluster rule exists for one failure mode: two branches asserting
     different values for the same README cell, so whichever lands second
@@ -275,8 +301,13 @@ def contested_slots(base, ref, files):
         before, bkeys = _page_rows(sh(["git", "show", "%s:%s" % (base, f)]))
         after, akeys = _page_rows(sh(["git", "show", "%s:%s" % (ref, f)]))
         for side in ("upper", "lower"):
-            if before[side] != after[side]:
-                bound.add((cid, side))
+            if before[side] == after[side]:
+                continue
+            bound.add((cid, side))
+            if added is not None:
+                rows = _consolidation_rows(before[side], after[side])
+                if rows:
+                    added[cid, side] = rows
         keys |= set((cid, k) for k in akeys - bkeys)
     return bound, keys
 
@@ -323,6 +354,79 @@ def partition_races(slots_by_pr, login):
         for m in group:
             stack_of[m] = (sorted(group), sorted(slots))
     return races, contested_by, stack_of
+
+
+def _credited_rows(rows, keys):
+    """#1173 credits two independent proofs in one row at the same bound.
+
+    Split only explicit independent credits with both keys defined. Keep
+    each citation intact so an equal number alone never matches a proof.
+    """
+    citations = {'<a href="#%s">[%s]</a>' % (k, k): k for k in keys}
+    citations.update({"[%s]" % k: k for k in keys})
+    out = collections.Counter()
+    for (value, ref), count in rows.items():
+        parts = ref.split(", independently ")
+        if len(parts) == 2 and len({citations[p] for p in parts if p in citations}) == 2:
+            for part in parts:
+                out[value, part] += count
+        else:
+            out[value, ref] += count
+    return out
+
+
+def consolidations(prs, races, separate):
+    """Find branches to review before asking a cluster to consolidate.
+
+    This is advice only. Open branches cannot establish that anything has
+    landed on main. Compare exact row counts on the contested half, including
+    the marker and Reference cell (the two 53a proofs have the same Bound).
+    Each entry lists the candidate number and any missing branches. Only
+    decisions set aside for the maintainer may be missing (#1129 vs #688).
+    """
+    by_number = {p["number"]: p for p in prs}
+    found = {}
+    for slot, members in sorted(races.items()):
+        cid, side = slot
+        if side not in ("upper", "lower"):
+            continue
+        keys = {n: {k for page, k in by_number[n]["_key_slots"] if page == cid}
+                for n in members}
+        rows = {n: _credited_rows(by_number[n]["_added"].get(slot, {}), keys[n])
+                for n in members}
+        matches = []
+        for n in members:
+            if not rows[n]:
+                continue
+            carried = {m for m in members if rows[m] and not (rows[m] - rows[n])
+                       and keys[m] <= keys[n]}
+            missing = set(members) - carried
+            # Duplicating a row is not evidence of a consolidation.
+            if missing - separate or not any(len(rows[m]) < len(rows[n]) for m in carried):
+                continue
+            matches.append({"number": n, "missing": sorted(missing)})
+        if not matches:
+            continue
+        complete = [m for m in matches if not m["missing"]]
+        chosen = complete or matches
+        found[slot_label(slot)] = chosen
+
+        # Avoid a second request on a nested key only when all its branches
+        # added the same row citing that key. A key collision alone proves nothing.
+        for match in chosen:
+            n = match["number"]
+            carried = set(members) - set(match["missing"])
+            for key in sorted(keys[n] - {"lower", "upper"}):
+                peers = races.get((cid, key))
+                if not peers or not carried.issuperset(peers):
+                    continue
+                common = set.intersection(*(set(rows[m]) for m in peers))
+                if any("[%s]" % key in ref for _, ref in common):
+                    nested = found.setdefault(slot_label((cid, key)), [])
+                    item = {"number": n, "missing": []}
+                    if item not in nested:
+                        nested.append(item)
+    return found
 
 
 def conflicts_with_head(ref):
@@ -696,11 +800,43 @@ def _missing_progress_note(before_texts, after_texts, readme_diff):
     return None
 
 
+def stale_report(prs):
+    """Preview each fetched branch before the pass deletes its local ref."""
+    if not prs:
+        return "No open pull requests to check.\n"
+    checker = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_stale.py")
+    lines = []
+    findings, incomplete = [], []
+    for p in prs:
+        cmd = [sys.executable, checker, "HEAD", "refs/heads/" + p["_ref"]]
+        try:
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    encoding="utf-8", errors="replace")
+            rc, output = result.returncode, result.stdout
+        except OSError as exc:
+            rc, output = 2, str(exc)
+        if rc == 0:
+            continue
+        label = f"#{p['number']}"
+        (findings if rc == 1 else incomplete).append(label)
+        lines.extend([f"{label} (exit {rc})", output.rstrip(), ""])
+    # The issue includes only the tail of the report. Keep coverage visible.
+    if findings:
+        lines.append("Review " + ", ".join(findings))
+    if incomplete:
+        lines.append("Incomplete for " + ", ".join(incomplete))
+    lines.append(f"Checked {len(prs) - len(incomplete)} of {len(prs)} open pull requests. "
+                 f"{len(findings)} with findings, {len(incomplete)} incomplete.")
+    return "\n".join(lines) + "\n"
+
+
 # ------------------------------------------------------------------- the pass
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--stale-report", metavar="FILE",
+                    help="write advisory stale-edit previews before removing the PR refs")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--no-comments", action="store_true",
                     help="skip the comment scan (faster, loses replay signals)")
@@ -719,6 +855,9 @@ def main(argv=None):
         print("no open pull requests")
     cells = readme_cells(root)
     held = held_numbers(root)
+    # A parked PR or a marker change like #1144 needs a separate decision.
+    # A comment flag alone must never exclude a competitor from the test.
+    separate = held.copy()
 
     # one bulk pass over recent comments, cheaper than per-PR calls
     replays, objections = collections.defaultdict(set), collections.defaultdict(set)
@@ -742,7 +881,10 @@ def main(argv=None):
     by_page = collections.defaultdict(list)
     for p in prs:
         n, ref = p["number"], "triage/pr%d" % p["number"]
-        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
+        # A failed fetch can leave an older local ref with a valid merge base.
+        fetch = ["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"]
+        if subprocess.run(fetch).returncode:
+            die("could not fetch #%d" % n)
         p["_ref"] = ref
         p["_base"] = sh(["git", "merge-base", "HEAD", ref]).strip()
         if not p["_base"]:
@@ -750,12 +892,17 @@ def main(argv=None):
         p["_files"] = sh(["git", "diff", "--name-only", p["_base"], ref]).split()
         p["_pages"] = sorted(f for f in p["_files"] if f.startswith("constants/"))
         p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
+        p["_added"] = {}
         p["_bound_slots"], p["_key_slots"] = contested_slots(
-            p["_base"], ref, p["_files"])
+            p["_base"], ref, p["_files"], p["_added"])
         p["_slots"] = p["_bound_slots"] | p["_key_slots"]
         p["_contests"] = bool(p["_slots"])
         for g in p["_pages"]:
             by_page[g].append(n)
+
+    if a.stale_report:
+        with open(a.stale_report, "w", encoding="utf-8") as report:
+            report.write(stale_report(prs))
 
     races, contested_by, stack_of = partition_races(
         dict((p["number"], p["_slots"]) for p in prs),
@@ -770,9 +917,11 @@ def main(argv=None):
         others = sorted(replays.get(n, set()) - {author})
         flags = sorted(objections.get(n, set()) - {author})
         marker_notes = marker_removals(base, ref, p["_pages"])
+        values = added_bound_values(base, ref, p["_pages"])
+        if marker_notes and not values and not p["_key_slots"]:
+            separate.add(n)
         outside = writes_outside_content(p["_files"])
-        notes = claim_check(p["title"], cells, p["_pages"],
-                            added_bound_values(base, ref, p["_pages"]))
+        notes = claim_check(p["title"], cells, p["_pages"], values)
         notes = notes + ["MARKER: " + x + " -- rule 3, the maintainer decides"
                          for x in marker_notes]
         if outside:
@@ -840,6 +989,14 @@ def main(argv=None):
         else:
             kind = "MERGEABLE"
 
+        # Historical tables can be chronological. Only advise on reversals
+        # introduced by this branch, after deciding its bucket.
+        for page in p["_pages"]:
+            before = sh(["git", "show", "%s:%s" % (base, page)])
+            after = sh(["git", "show", "%s:%s" % (ref, page)])
+            for code, where, message in bound_order(after, page, before):
+                notes.append(f"{code} {where}: {message}")
+
         out.append({
             "number": n, "title": p["title"], "author": author,
             "created": p["createdAt"][:10], "updated": p["updatedAt"][:10],
@@ -883,11 +1040,15 @@ def main(argv=None):
             print("  (none)")
 
     clusters = {slot_label(s_): sorted(v) for s_, v in races.items()}
+    candidates = consolidations(prs, races, separate)
     if clusters:
+        kinds = {r["number"]: r["kind"] for r in out}
         print()
         print("=" * 78)
         print("CLUSTERS  (%d)" % len(clusters))
         print("=" * 78)
+        if candidates:
+            print("  Possible consolidations match rows only. Check credit, README and holds.")
         for g in sorted(clusters, key=lambda k: (-len(clusters[k]), k)):
             mem = clusters[g]
             print("  %-16s (%d): %s" % (g, len(mem),
@@ -897,6 +1058,14 @@ def main(argv=None):
             if have:
                 print("           consolidation requested: %s" % ", ".join(
                     "#%d on %s" % (x, d) for d, x in have))
+            if g in candidates:
+                for match in candidates[g]:
+                    n = match["number"]
+                    status = "" if kinds[n] == "CLUSTER" else " (%s)" % kinds[n]
+                    rest = " ".join("#%d" % x for x in match["missing"])
+                    print("           possible consolidation: #%d%s%s" % (
+                        n, status, "   not covered: " + rest if rest else ""))
+                continue
             if missing and have:
                 print("           NOT yet asked: %s  <- ask only these"
                       % " ".join("#%d" % x for x in missing))
@@ -904,7 +1073,7 @@ def main(argv=None):
                 print("           no consolidation request yet  <- ask once")
 
     if a.json:
-        json.dump({"prs": out, "clusters": clusters,
+        json.dump({"prs": out, "clusters": clusters, "consolidations": candidates,
                    "consolidation_requested": {str(k): v for k, v in asked.items()}}, open(a.json, "w", encoding="utf-8"),
                   indent=1)
         print("\nwrote %s" % a.json)
