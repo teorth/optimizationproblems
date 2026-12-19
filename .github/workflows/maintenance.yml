@@ -57,37 +57,12 @@ jobs:
       - name: Triage the open pull requests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/triage.py --json triage.json | tee triage.txt
-
-      - name: Stale-edit preview for each open pull request
-        # Runs after the triage step and reuses the triage/pr<N> refs it already
-        # fetched, so no pull request is fetched twice and no new permission is
-        # needed: contents:read already covers pull/N/head, which triage.py has
-        # been fetching since it was written.
-        #
-        # Nothing from a branch is checked out or executed. check_stale.py reads
-        # blobs with cat-file, parses them with regexes, and runs merge-file on
-        # temporary copies; the refs are named from the integer pull request
-        # number rather than from the contributor's branch name, and the script
-        # passes --end-of-options to rev-parse, so a ref cannot become a flag.
-        #
-        # Advisory, like the prose audit, and never fails the job: it reports
-        # what a conflict resolution *could* undo, not a defect in main.
+        # Triage checks the refs it fetched before deleting them. The preview
+        # reads blobs only and never checks out or runs code from a PR.
+        shell: bash
         run: |
-          set +e
-          : > stale.txt
-          for ref in $(git for-each-ref --format='%(refname:short)' 'refs/heads/triage/pr*'); do
-            out=$(python scripts/check_stale.py HEAD "$ref" 2>&1)
-            rc=$?
-            if [ "$rc" -ne 0 ]; then
-              printf '%s (exit %s)\n%s\n\n' "${ref#triage/}" "$rc" "$out" >> stale.txt
-            fi
-          done
-          if [ ! -s stale.txt ]; then
-            echo "No open branch would undo an edit on main." > stale.txt
-          fi
+          python scripts/triage.py --json triage.json --stale-report stale.txt | tee triage.txt
           cat stale.txt
-          set -e
 
       - name: Post or update the report issue
         env:
@@ -119,10 +94,9 @@ jobs:
             echo
             echo '## Stale-edit preview (advisory)'
             echo
-            echo 'Per open pull request: which edits on main a conflict resolution could'
-            echo 'silently undo -- README bound cells, constant page rows, and since'
-            echo '14 Dec 2026 the progress.md entries. Exit 1 means findings to read by'
-            echo 'hand; exit 2 means the check could not run for that branch.'
+            echo 'Taking the PR side of a conflict could undo these edits on main.'
+            echo 'Exit 1 means review the changes. Exit 2 means the check was incomplete.'
+            echo "The last 60 lines appear below. See the [full preview in the triage step]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
             echo
             echo '```'
             tail -60 stale.txt
