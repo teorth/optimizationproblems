@@ -61,6 +61,7 @@ misses, and nothing else.
 Usage:  python3 scripts/check_pages.py [repo_root]
 Exit status is 1 if any E-level problem is found. Pure Python 3 standard library.
 """
+import math
 import os
 import re
 import sys
@@ -337,6 +338,31 @@ def marker_disagreements(cid, cells, page_text, where):
     return out
 
 
+README_SIG = 10
+
+
+def _abbreviates(cell, row, side, sig=README_SIG):
+    """True if cell could be row shortened to sig significant figures.
+
+    README bound cells are held to ten significant figures (abbrev_readme.py),
+    so a cell and the page row it summarises no longer match digit for digit.
+    A cell counts as summarising a row when it lies within one ulp at that
+    precision *and* on the weaker side, which is the only direction
+    abbreviation is allowed to move it. The window is one ulp wide, so a cell
+    genuinely left behind by a newer row still reports.
+    """
+    if cell == row:
+        return True
+    big = max(abs(cell), abs(row))
+    if not big:
+        return False
+    # cell_values() rounds to 9 decimal places, which costs another half-ulp.
+    tol = 10.0 ** (math.floor(math.log10(big)) - sig + 1) + 5e-10
+    if abs(cell - row) > tol:
+        return False
+    return cell >= row - tol if side == "upper" else cell <= row + tol
+
+
 def unverifiable_cells(cid, cells, page_text, where):
     """I2: a closed-form cell half whose table's newest row it does not mention.
 
@@ -378,7 +404,7 @@ def unverifiable_cells(cid, cells, page_text, where):
             continue                      # a plain decimal: W1/W6/W7 have it
         row = last[which]
         rv, cv = cell_values(row), cell_values(txt)
-        if not rv or (rv & cv):
+        if not rv or any(_abbreviates(c, r, which) for c in cv for r in rv):
             continue                      # the newest row's value is in the cell
         out.append(("I2", where,
                     f"[{cid}] the {which} cell is a closed form, so W1, W6 and W7 cannot "

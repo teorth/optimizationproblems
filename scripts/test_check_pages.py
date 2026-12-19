@@ -326,3 +326,23 @@ def test_repeated_progress_reads_progress_md_and_names_it():
 
 def test_repeated_progress_is_silent_without_the_section():
     assert check_pages.repeated_progress(["# Title", "", "- not a progress entry"]) == []
+
+
+def test_abbreviated_readme_cell_matches_its_page_row():
+    """README cells are held to ten significant figures (abbrev_readme.py).
+
+    I2 used to intersect cell and row values exactly, so every abbreviated
+    cell reported "compare by eye" forever -- a note that can never clear,
+    which teaches maintainers to ignore notes. The window is one ulp wide and
+    one-sided, so it accepts a correct abbreviation and nothing else.
+    """
+    assert check_pages._abbreviates(2.156225529, 2.156225528, "upper")
+    assert check_pages._abbreviates(1.779666475, 1.7796664745, "upper")
+    assert check_pages._abbreviates(0.3028252795, 0.3028252794949, "upper")
+    # Equal values still match.
+    assert check_pages._abbreviates(1.5, 1.5, "lower")
+    # Rounded the wrong way: this claims a bound nobody proved.
+    assert not check_pages._abbreviates(0.230607362, 0.230607361, "lower")
+    # Genuinely left behind by a newer row: must still report.
+    assert not check_pages._abbreviates(0.2567004688, 0.2463322372, "upper")
+    assert not check_pages._abbreviates(6.838, 6.8386, "upper")

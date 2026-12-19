@@ -17,6 +17,8 @@ python scripts/triage.py             # sorts the open pull requests
 python scripts/audit_prose.py        # advisory: comments that contradict their asterisk
 python scripts/audit_approx.py       # advisory: `\approx` against nearest rounding (needs sympy)
 python scripts/check_stale.py main triage/prN   # advisory: what resolving a branch could undo
+python scripts/sync_readme.py        # advisory: README cell halves behind their page
+python scripts/abbrev_readme.py      # advisory: README cells over ten significant figures
 ```
 
 The first three are the gate and are stdlib-only, so they run anywhere with no
@@ -30,6 +32,16 @@ Run it before resolving a conflict, not after -- and after resolving, run it
 again with `--result` on the resolved tree, which is the only mode that sees a
 dropped `progress.md` entry. The daily report runs it for every open branch.
 `triage.py` leaves the `triage/pr<N>` refs behind, so it costs no extra fetch.
+
+`sync_readme.py` and `abbrev_readme.py` are the two README tools and they do
+not overlap: the first asks whether a cell still matches its page, the second
+whether it is short enough to render. Both report by default and rewrite only
+with `--fix`. They agree by construction -- a cell rounded away from the true
+value lands inside its own ulp, which is `sync_readme.py`'s tolerance -- so
+abbreviating never makes a cell read as stale. Run `abbrev_readme.py` after
+merging any branch that adds a high-precision bound; it exits 1 when a cell is
+too long and 2 when a row's lower bound exceeds its upper, which means a column
+was misread and nothing is written.
 
 `triage.py` puts each open pull request in one of four buckets:
 
@@ -332,6 +344,42 @@ Settled, so they need not be reopened:
   are bare decimals and are rewritten in place, closed forms are reported for a
   human, and cells held behind their page on purpose (13a, for #842) are in a
   `HELD` table that `--fix` refuses.
+* **README bound cells are held to ten significant figures, rounded away from
+  the true value.** Settled 18 Dec 2026, on the maintainer's call, because the
+  index had stopped rendering as a table: 102 of 146 rows carried a cell wider
+  than ten digits, the widest bound was 121 digits, and the upper-bound column
+  was 193 characters across. `abbrev_readme.py --fix` shortened 86 numbers in 57
+  rows and took that column to 61 characters and the widest row from 370 to 266.
+  The page, not the index, is the record, so nothing is lost.
+
+  **Direction is the whole of it.** A decimal that *is* the bound rounds away
+  from the true value -- upper toward $+\infty$, lower toward $-\infty$ -- which is
+  already the standing rule for a bare decimal, so this only fixes the
+  precision. Three rules by what the decimal is: *away* when it is the bound, a
+  parenthetical bound, or the coefficient of a positive power ($0.7406877630
+  \cdot 2^{-14}$ grows with its coefficient); *nearest* when it restates a closed
+  form after `\approx`, which asserts nothing; *refused* when it sits after a
+  minus sign, where the direction inverts -- in $1 - c \times 10^{-9}$ a weaker
+  upper bound needs a **smaller** $c$. None currently exceed ten figures; the tool
+  refuses them so that stays true when one does.
+
+  Two consequences worth knowing. Rounding away turns 16 and 80 -- which carry
+  the *same* hundred-digit value in both columns -- into correct two-sided
+  enclosures (`0.8330785997` / `0.8330785998`) instead of two identical numbers;
+  rounding to nearest would have published bounds nobody proved. And where the
+  improvement lived past the tenth figure the asterisked parenthetical collapses
+  onto the certified value, so it is dropped, which the convention already
+  prescribes for an equal value and which leaves 21c in the "no unasterisked
+  row" form. Eight cells collapsed this way, and 83 turned out to have been
+  collapsed on `main` already.
+
+  Abbreviating never makes a cell read as stale: rounding away lands strictly
+  inside the cell's own ulp, which is exactly `sync_readme.py`'s tolerance -- the
+  two agree by construction. `check_pages.py`'s `I2` needed the same tolerance
+  (`_abbreviates`), because it intersected cell and row values exactly and so
+  reported "compare by eye" on 10a and 16 forever; a note that can never clear
+  teaches maintainers to ignore notes. The window is one ulp wide and one-sided,
+  so a wrong-side rounding or a genuinely stale cell still reports.
 * **Many single-constant branches from one contributor may be asked to come as
   one.** When a contributor opens more than about five branches citing the **same
   pinned source commit** within a single pass, ask for one consolidated branch.
@@ -662,6 +710,8 @@ rediscover them.
 | **#1152's gate failed on the first attempt and passed on the second with the branch unchanged** | **18 Dec.** Three `check_pages.py` errors on the first merge attempt, a clean run on the second, and nothing about the branch differed between them -- only `main`, which had advanced by the siblings merged in between. The merge **order** was the cause, not the branch. Recorded in its commit message as well as here, because the natural reading of a gate failure is that the branch is at fault, and on a pass that merges 25 overlapping consolidations that reading is often wrong. Re-run against current `main` before writing to a contributor. |
 | **#1170 (49a) is verified end to end and held only because it absorbs #1144's clearance** | **Merged 18 Dec at the maintainer's direction** (`6018dc7`), with #1093, #1127, #1135 and #1144 closed behind it. It consolidates #1093, #1127, #1135 and #1144 (superset confirmed), landing three asterisked rows above a cleared one; the 49a lower table stays strictly ascending and the README cell becomes `1.571634061627 ($>1.571689079515775735$\*)`. The clearance rests on `PALOMAR-2026-12-16-000034` **v2**: registered, trust high, `warnings: []`, no `sorryAx` and no `Lean.ofReduceBool`, source `math-optimization-problems/c49a-sunflower-capacity @ a7563fdafec4`, and `lower-bound-lean/Challenge.lean` hashed `a002b12c...` matching `verification.challenge_sha256` to the byte over 2280 bytes. The statement was read, not just hashed: `recordBound = 1571634061627/10^12` and `recordBound < sunflowerCapacity`, with the definitions matching the page. **Everything checkable checks out and the pass still may not merge it** -- rule 3 is absolute, and a clearance reached through a consolidation is still a clearance. #1093, #1127, #1135 and #1144 stay open behind it. |
 | **Closing a marker-clearing member needs a different check from closing a row-adding one** | **18 Dec, found while closing #1170's cluster.** The landed-rows check compares value sets, so #1144 read as `+0 rows, +0 keys` and passed vacuously -- it does not *add* a row, it *clears the marker* on one, and `parse_bound_value` strips the asterisk, so the change is invisible to a value-set comparison. **The same empty-set failure as the consolidation subset test, one row above, arriving again within the hour in a different check.** Verified instead by taking every line #1144 adds and requiring it verbatim on `main`: 3 of 4 matched, the fourth being the README cell, whose certified half `1.571634061627` is identical and whose asterisked half the consolidation correctly strengthens. That check in turn raised a false positive of its own, flagging the `[DuC492026b]` reference as missing when it is byte-identical, because Python read the piped diff as cp1252 and mangled "Erdős". **Two self-inflicted false results in one closure, both in checking tools rather than in any branch.** Reconfigure stdin to UTF-8, and count what a containment check actually compared before believing it. |
+| **Abbreviating the README nearly published 84 bounds nobody proved** | **18 Dec, caught before any write.** The abbreviation tool was written against the assumption that the bound columns run upper-then-lower. README line 15 reads `| Number | Description | Best lower bound | Best upper bound |` -- **lower first**. Every one of the 84 `away` roundings was therefore applied in the wrong direction, i.e. *toward* the true value, which is exactly the failure the away rule exists to prevent. Two things are worth keeping. First, **the per-value `assert` inside `shorten()` did not catch it**, because it checked each value against the same wrong assumption that produced it -- a guard derived from the belief under test is no guard. What caught it was noticing that 59 then read as an upper bound *below* its own lower bound. Second, the fix is not just the swap: `enclosure()` now checks `lower <= upper` on every row that leads with a plain decimal in both columns, before and after the rewrite, and `main()` exits 2 without writing if it ever fails. That invariant does not depend on which column the tool thinks is which, so it catches the whole class. The column order is now named once, in `COLUMNS`, with a comment saying what getting it backwards does. Verified independently afterwards: `test_sync_readme.py`'s pre-existing helper is `_readme(cid, lower, upper)`. |
+| **The gate's own output is the regression test for an editorial sweep** | **18 Dec.** The abbreviation touched 95 numbers across 58 rows, far too many to eyeball. What made it safe to land was diffing `check_pages.py`'s findings against `main`'s, sorted, before and after: it went `0 errors, 1 warnings, 3 notes` -> `2 warnings, 5 notes` -> back to `0 errors, 1 warnings, 3 notes` with **nothing new and nothing lost**, once `W5`'s collapsed parenthetical and `I2`'s exact intersection were dealt with. Three findings is a small enough signal to read, and it localised both consequences of the sweep in one step. Worth doing for any bulk edit to the README or the pages, not just this one. |
 | **#942 (13a) merged past a live dispute without touching the disputed row** | **Merged 18 Dec** (`0692093`), after reordering a six-row block into strictly descending order. 13a carries the `W6` from the unresolved #842 dispute over `0.246332237201096`\*, so the question was not whether the branch was correct but whether it moved anything the dispute is about: **zero diff lines mention that row** and the `W6` is unchanged. Checked explicitly rather than assumed, because a branch that reorders a table is exactly the kind that could carry a disputed row along with it. |
 
 ## Recurring defects, in the order they are worth checking
