@@ -127,7 +127,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [77](https://teorth.github.io/optimizationproblems/constants/77a.html) | 3D critical Bochner–Riesz exponent | 3 | $\frac{13}{4}$ |
 | [78](https://teorth.github.io/optimizationproblems/constants/78a.html) | Conway thrackle constant | 1 | $\frac{4}{3}$ ($\frac{29}{24}$*) |
 | [79](https://teorth.github.io/optimizationproblems/constants/79a.html) | Asymptotic essential-dimension ratio of the symmetric groups | $\frac{1}{2}$ | 1 |
-| [80](https://teorth.github.io/optimizationproblems/constants/80a.html) | Ising perceptron capacity threshold | >0 (0.833078599739579233689086893266965908052132750262664499512115*) | 0.847 (0.833078599739579233689086893266965908052132750262664499512116*) |
+| [80](https://teorth.github.io/optimizationproblems/constants/80a.html) | Ising perceptron capacity threshold | >0 (0.8330785997395792336890868932669659080521327502626644995121153545894613629680905334138135980275498722*) | 0.847 (0.833078599739579233689086893266965908052132750262664499512116*) |
 | [81](https://teorth.github.io/optimizationproblems/constants/81a.html) | Brun's constant | 1.840503 (1.841801696727904*) | 2.288490 (2.076091*) |
 | [82](https://teorth.github.io/optimizationproblems/constants/82a.html) | Essential minimum of the Zhang-Zagier height | 0.24874 (0.249832614*) | 0.2519694883 (0.25186164*) |
 | [83](https://teorth.github.io/optimizationproblems/constants/83a.html) | Wirsing Constant | 0.30366300 (0.30366300*) | 0.30366300 |
