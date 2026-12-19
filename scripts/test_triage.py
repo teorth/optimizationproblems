@@ -424,6 +424,21 @@ def test_asked_pattern():
     assert "\x08" not in triage.ASKED.pattern
 
 
+def test_asked_pattern_reads_the_19_dec_wording():
+    """The requests of 19 Dec used neither stock phrase and read as never asked."""
+    for body in ("**Two branches are contesting the 12a lower bound, so this is a "
+                 "consolidation request** -- not a decision",
+                 "**Consolidation request -- the full text is on #1284**",
+                 "this and #1246 are the same mathematical route, and a consolidation "
+                 "is being asked for.",
+                 "it is covered by the consolidation request on #1264."):
+        assert triage.ASKED.search(body), body
+    for body in ("They are a sequencing question, and no consolidation request was sent.",
+                 "This is not a consolidation request; it is a merge-order note.",
+                 "Consolidation is the wrong ask here."):
+        assert not triage.ASKED.search(body), body
+
+
 def _fold(comments, owner="maint"):
     """Run fold_comment over (author, body) pairs on one branch, newest date last."""
     replays, objections, asked = (collections.defaultdict(set),

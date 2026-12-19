@@ -90,7 +90,17 @@ REPLAY_ASK = re.compile(
 # in its place for days, so "#453" matched only "#453 followed by a backspace"
 # -- and a request that cited the issue number read back as never asked, and
 # was re-posted every 48 hours. test_asked_pattern pins it.
-ASKED = re.compile(r"one consolidated branch|#453\b", re.I)
+# The pattern was phrase-literal until 19 Dec, and the maintainer's requests of
+# that morning -- "this is a consolidation request", "Consolidation request --",
+# "a consolidation is being asked for" -- used neither stock phrase, so every
+# open cluster read back as never asked. Only the maintainer's comments are
+# read (fold_comment), so the false-positive risk is the maintainer *denying*
+# a request, which the lookbehinds exclude. test_asked_pattern pins both sides.
+ASKED = re.compile(
+    r"one consolidated branch|#453\b"
+    r"|(?<!\bno )(?<!\bnot a )(?<!\bnot the )consolidation request"
+    r"|consolidation (?:is|was) (?:being )?(?:asked|requested)"
+    r"|ask(?:ed|ing)? for (?:a |one )?consolidation", re.I)
 
 OBJECT = re.compile(
     r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
