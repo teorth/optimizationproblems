@@ -657,6 +657,48 @@ def test_adding_an_unmarked_row_is_seen():
     assert fresh == [("upper", "0.4500")], fresh
 
 
+ELIDED_PAGE = """\
+# C_83a
+
+## Known upper bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $0.30366327$ | [MR1987] | Published. |
+| $0.30366300289873265859\\!\\ldots\\!1759221$* (width $10^{-221}$) | [Du2026-83a] | Candidate. |
+
+## Known lower bounds
+
+| Bound | Reference | Comments |
+| --- | --- | --- |
+| $0.30366300289873265859\\!\\ldots\\!1759220$\\* (width $10^{-221}$) | [Du2026-83a] | Candidate. |
+"""
+
+
+def test_marker_cleared_on_an_elided_cell_is_seen():
+    """#1321, 20 Dec: both 83a markers came off cells the parser cannot read,
+    and the branch read MERGEABLE. An unparsed cell must still be watched."""
+    cleared = ELIDED_PAGE.replace("1759221$*", "1759221$").replace("1759220$\\*", "1759220$")
+    was, now = triage._page_markers(ELIDED_PAGE), triage._page_markers(cleared)
+    gone = sorted(s[0] for s, v in was.items() if v and now.get(s) is False)
+    assert gone == ["lower", "upper"], (was, now)
+    # and a reformatted-but-still-starred elided row is not a removal
+    restyled = ELIDED_PAGE.replace("1759221$*", "1759221$\\*")
+    now = triage._page_markers(restyled)
+    assert [s for s, v in was.items() if v and now.get(s) is False] == []
+
+
+def test_an_unparsed_unmarked_row_added_is_seen():
+    added = ELIDED_PAGE.replace(
+        "| $0.30366327$ | [MR1987] | Published. |",
+        "| $0.30366327$ | [MR1987] | Published. |\n"
+        "| $0.30366300289873265859\\!\\ldots\\!1759300$ | [New2026] | Fresh. |")
+    was, now = triage._page_markers(ELIDED_PAGE), triage._page_markers(added)
+    fresh = [s for s, v in now.items() if v is False and s not in was]
+    assert len(fresh) == 1 and fresh[0][0] == "upper", fresh
+    assert triage._short(fresh[0][1]).startswith("$0.3036630028987326585"), fresh
+
+
 def test_an_ordinary_asterisked_improvement_is_not_flagged():
     """The guard must stay quiet on the overwhelmingly common branch."""
     better = RULE3_PAGE.replace(
