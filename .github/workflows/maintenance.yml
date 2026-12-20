@@ -1,0 +1,138 @@
+name: Maintenance report
+
+# Runs in GitHub's infrastructure: no local machine, no editor session, nothing
+# to keep open. It only reads and reports -- it never merges, closes or edits.
+#
+# 08:30 UTC is 00:30 US Pacific, the quiet window.
+
+on:
+  schedule:
+    - cron: "30 8 * * *"        # daily, 00:30 Pacific. Was every second day until
+                                # 5 Dec 2026, when submissions reached about 14 a day
+                                # (4.7 a day two weeks earlier) and a 48-hour cycle
+                                # meant roughly 29 pull requests per pass.
+  workflow_dispatch:            # and on demand from the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # triage.py needs history to find merge bases
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        id: tests
+        # Stdlib only, so there is no install step. The status is deferred to
+        # the last step for the same reason the checker's is: a failure here
+        # must fail the run, but it must not cost the maintainer the day's
+        # triage report.
+        run: |
+          set +e
+          python scripts/test_all.py | tee tests.txt
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: Consistency check
+        id: check
+        run: |
+          set +e
+          python scripts/check_pages.py | tee check.txt
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: Prose audit
+        # Advisory, and never fails the job: this one reads English, so it is
+        # fallible in both directions. See scripts/audit_prose.py.
+        run: python scripts/audit_prose.py | tee prose.txt || true
+
+      - name: Triage the open pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Triage checks the refs it fetched before deleting them. The preview
+        # reads blobs only and never checks out or runs code from a PR.
+        shell: bash
+        run: |
+          python scripts/triage.py --json triage.json --stale-report stale.txt | tee triage.txt
+          cat stale.txt
+
+      - name: Post or update the report issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="Maintenance report"
+          {
+            echo "Automated pass, $(date -u '+%Y-%m-%d %H:%M UTC'), commit \`$(git rev-parse --short HEAD)\`."
+            echo
+            echo "This run **reads only**. It does not merge, close or edit anything."
+            echo
+            echo '## Tests'
+            echo
+            echo '```'
+            tail -12 tests.txt
+            echo '```'
+            echo
+            echo '## Consistency check'
+            echo
+            echo '```'
+            tail -40 check.txt
+            echo '```'
+            echo
+            echo '## Prose audit (advisory)'
+            echo
+            echo '```'
+            tail -20 prose.txt
+            echo '```'
+            echo
+            echo '## Stale-edit preview (advisory)'
+            echo
+            echo 'Taking the PR side of a conflict could undo these edits on main.'
+            echo 'Exit 1 means review the changes. Exit 2 means the check was incomplete.'
+            echo "The last 60 lines appear below. See the [full preview in the triage step]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo '```'
+            tail -60 stale.txt
+            echo '```'
+            echo
+            echo '## Pull request triage'
+            echo
+            echo 'SUPERSEDED: every bound row and reference key this branch adds is already'
+            echo '            on the page, so a consolidation carried its content.'
+            echo 'MERGEABLE: contests no cell another open branch contests, no conflict, not a draft.'
+            echo 'CLUSTER: two authors contest the same cell half, so it needs one consolidated'
+            echo '         branch rather than two merges. Same author on one half is a stack.'
+            echo 'HOLD: draft, flagged in its thread, or a claim that fails a direction check.'
+            echo
+            echo '```'
+            cat triage.txt
+            echo '```'
+            echo
+            echo "See [MAINTENANCE.md](../blob/main/MAINTENANCE.md) for the standing decisions and the deferred queue."
+          } > body.md
+
+          NUM=$(gh issue list --state open --search "$TITLE in:title" \
+                  --json number,title \
+                  --jq "[.[] | select(.title == \"$TITLE\")] | first | .number // empty")
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file body.md
+            echo "commented on #$NUM"
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi
+
+      - name: Fail if a test failed or the checker found an error
+        run: |
+          rc=0
+          test "${{ steps.tests.outputs.status }}" = "0" \
+            || { echo "test_all.py reported a failing test"; rc=1; }
+          test "${{ steps.check.outputs.status }}" = "0" \
+            || { echo "check_pages.py reported an E-level problem"; rc=1; }
+          exit $rc
