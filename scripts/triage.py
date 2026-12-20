@@ -9,10 +9,14 @@ For every open pull request it works out:
   * which constant pages it touches, and how many other open branches touch them
     (a "cluster" cannot be merged one branch at a time -- see CONTRIBUTING's
     section on submitting against a page that already has an open pull request);
+  * which open branches already carry the other submissions' rows, so the
+    maintainer can review them before asking for a consolidation;
   * whether the reference keys it adds are *already* on those pages, which means
     a consolidation has carried its content and the branch is superseded;
   * whether anyone other than its author has posted a replay in its thread,
     which is what CONTRIBUTING requires before an asterisk can come off;
+  * whether it deletes a bound row rather than appending beside it, which the
+    gate cannot see because the result is a well-formed page (#1273);
   * whether anyone has posted something that reads like an objection;
   * the numeric claims in its title, checked against the page's current README
     cell for direction (does it improve the half it targets?) and for crossing
@@ -23,10 +27,14 @@ Then it sorts them:
   MERGEABLE   alone on its page, no conflict, not a draft -- mechanical
   SUPERSEDED  its keys are already on the page; close it
   CLUSTER     shares a page with other open branches; needs a consolidation
-  HOLD        draft, conflicting, flagged, or a claim that fails a check
+  HOLD        draft, conflicting, flagged, deletes a bound row, or a claim that fails a check
 
 Usage:
   python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
+                            [--stale-report FILE] [--allow-behind]
+
+Refuses to run when HEAD is behind origin/main: every bucket is computed against
+the local tree, so a stale clone does not degrade the report, it invents one.
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -41,6 +49,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bounds  # noqa: E402
+from check_pages import bound_order  # noqa: E402
 
 # Pull request titles carry mathematics -- superscripts, dashes, accented names.
 # On a cp1252 console, printing one raised UnicodeEncodeError and the report
@@ -81,7 +90,17 @@ REPLAY_ASK = re.compile(
 # in its place for days, so "#453" matched only "#453 followed by a backspace"
 # -- and a request that cited the issue number read back as never asked, and
 # was re-posted every 48 hours. test_asked_pattern pins it.
-ASKED = re.compile(r"one consolidated branch|#453\b", re.I)
+# The pattern was phrase-literal until 19 Dec, and the maintainer's requests of
+# that morning -- "this is a consolidation request", "Consolidation request --",
+# "a consolidation is being asked for" -- used neither stock phrase, so every
+# open cluster read back as never asked. Only the maintainer's comments are
+# read (fold_comment), so the false-positive risk is the maintainer *denying*
+# a request, which the lookbehinds exclude. test_asked_pattern pins both sides.
+ASKED = re.compile(
+    r"one consolidated branch|#453\b"
+    r"|(?<!\bno )(?<!\bnot a )(?<!\bnot the )consolidation request"
+    r"|consolidation (?:is|was) (?:being )?(?:asked|requested)"
+    r"|ask(?:ed|ing)? for (?:a |one )?consolidation", re.I)
 
 OBJECT = re.compile(
     r"\b(does not hold|is false|not an upper bound|not a lower bound|below its exact|"
@@ -137,6 +156,70 @@ def die(msg):
     """Stop with a non-zero exit. Never report an empty queue we cannot see."""
     sys.stderr.write("triage.py: %s\n" % msg)
     sys.exit(2)
+
+
+def behind_origin(remote="origin", branch="main", cwd=None, fetch=True):
+    """How many commits HEAD is behind the remote branch, or None if unknown.
+
+    Fetches first by default, because the question is about the remote as it is
+    now rather than as it was at the last pull.
+    """
+    if fetch:
+        p = subprocess.run(["git", "fetch", "-q", remote, branch],
+                           capture_output=True, cwd=cwd)
+        if p.returncode:
+            # Say so rather than quietly measuring against the last fetch, which
+            # would under-report exactly when the network is the problem.
+            print("note: `git fetch %s %s` failed, so the comparison below is "
+                  "against the last fetch, not against the remote as it is now"
+                  % (remote, branch))
+    ref = "%s/%s" % (remote, branch)
+    if subprocess.run(["git", "rev-parse", "--verify", "--quiet", ref],
+                      capture_output=True, cwd=cwd).returncode:
+        return None
+    counts = subprocess.run(["git", "rev-list", "--left-right", "--count",
+                            "%s...HEAD" % ref], capture_output=True, text=True,
+                            cwd=cwd).stdout.split()
+    if len(counts) != 2:
+        return None
+    return int(counts[0])
+
+
+def require_current_clone(allow_behind=False):
+    """Refuse to triage against a clone that is behind origin/main.
+
+    Every bucket here is computed by comparing a branch against the local tree:
+    the merge base comes from `git merge-base HEAD <ref>`, and the page, README
+    and marker comparisons all read blobs out of the local history. A clone that
+    is behind poisons all of it at once, and not subtly.
+
+    On 19 Dec the clone was 5 commits behind. Each of the 13 branches opened
+    since had been cut from the real `main`, so `merge-base HEAD <ref>` returned
+    the *stale* HEAD and every branch's diff was credited with those 5 commits'
+    content: all 13 reported as one `cluster of 14` touching nine pages none of
+    them had touched, each carrying a rule-6 `WRITES OUTSIDE CONTENT` flag. Four
+    unrelated authors appearing to edit the same nine pages is what gave it away;
+    `gh pr view --files` showed three files each. After a fast-forward the same
+    command reported `MERGEABLE 11` and seven real cluster slots.
+
+    It fails closed, which is why nothing was mismerged -- but a pass that trusts
+    the buckets then does no work at all and reports a cluster storm that does not
+    exist. Better to say so and stop.
+    """
+    n = behind_origin()
+    if n is None:
+        print("note: could not resolve origin/main, so the clone's currency is "
+              "unchecked; buckets are only as fresh as the local history")
+        return
+    if n and not allow_behind:
+        die("HEAD is %d commit%s behind origin/main, so every bucket would be "
+            "computed against a stale tree (on 19 Dec this invented a cluster of "
+            "14 across nine pages). Run `git pull --ff-only origin main` first, "
+            "or pass --allow-behind if you really mean to triage an old tree."
+            % (n, "" if n == 1 else "s"))
+    if n:
+        print("warning: HEAD is %d commit(s) behind origin/main and --allow-behind "
+              "was given; buckets below may be fiction" % n)
 
 
 def gh_api(path):
@@ -240,12 +323,35 @@ def _readme_halves(diff):
     return out
 
 
-def contested_slots(base, ref, files):
+def _consolidation_rows(before, after):
+    """Require the full new counts as in landed() (#764). Refuse deletions.
+
+    A consolidation may carry a marker request (#1170 carries #1144). Only
+    accept the same cell and reference with the trailing marker removed.
+    Keep the unmarked row distinct in comparisons. The hold still applies.
+    """
+    old, new = map(collections.Counter, (before, after))
+    gains = new - old
+    cleared = collections.Counter()
+    for (value, ref), count in (old - new).items():
+        plain = re.sub(r"(?:\^\{\\?\*\}|\^?\\?\*)(?=\$?$)", "", value)
+        if plain == value:
+            return None
+        cleared[plain, ref] += count
+    if cleared - gains:
+        return None
+    return collections.Counter({row: new[row] for row in gains})
+
+
+def contested_slots(base, ref, files, added=None):
     """The specific halves and keys this branch could collide with another on.
 
     Returns (bound_slots, key_slots):
         bound_slots  {(constant, "upper"|"lower")}
         key_slots    {(constant, KEY)}
+
+    If supplied, fill added with required counts for new (Bound, Reference)
+    rows per half while we have both versions of the page in memory.
 
     The cluster rule exists for one failure mode: two branches asserting
     different values for the same README cell, so whichever lands second
@@ -275,8 +381,13 @@ def contested_slots(base, ref, files):
         before, bkeys = _page_rows(sh(["git", "show", "%s:%s" % (base, f)]))
         after, akeys = _page_rows(sh(["git", "show", "%s:%s" % (ref, f)]))
         for side in ("upper", "lower"):
-            if before[side] != after[side]:
-                bound.add((cid, side))
+            if before[side] == after[side]:
+                continue
+            bound.add((cid, side))
+            if added is not None:
+                rows = _consolidation_rows(before[side], after[side])
+                if rows:
+                    added[cid, side] = rows
         keys |= set((cid, k) for k in akeys - bkeys)
     return bound, keys
 
@@ -323,6 +434,79 @@ def partition_races(slots_by_pr, login):
         for m in group:
             stack_of[m] = (sorted(group), sorted(slots))
     return races, contested_by, stack_of
+
+
+def _credited_rows(rows, keys):
+    """#1173 credits two independent proofs in one row at the same bound.
+
+    Split only explicit independent credits with both keys defined. Keep
+    each citation intact so an equal number alone never matches a proof.
+    """
+    citations = {'<a href="#%s">[%s]</a>' % (k, k): k for k in keys}
+    citations.update({"[%s]" % k: k for k in keys})
+    out = collections.Counter()
+    for (value, ref), count in rows.items():
+        parts = ref.split(", independently ")
+        if len(parts) == 2 and len({citations[p] for p in parts if p in citations}) == 2:
+            for part in parts:
+                out[value, part] += count
+        else:
+            out[value, ref] += count
+    return out
+
+
+def consolidations(prs, races, separate):
+    """Find branches to review before asking a cluster to consolidate.
+
+    This is advice only. Open branches cannot establish that anything has
+    landed on main. Compare exact row counts on the contested half, including
+    the marker and Reference cell (the two 53a proofs have the same Bound).
+    Each entry lists the candidate number and any missing branches. Only
+    decisions set aside for the maintainer may be missing (#1129 vs #688).
+    """
+    by_number = {p["number"]: p for p in prs}
+    found = {}
+    for slot, members in sorted(races.items()):
+        cid, side = slot
+        if side not in ("upper", "lower"):
+            continue
+        keys = {n: {k for page, k in by_number[n]["_key_slots"] if page == cid}
+                for n in members}
+        rows = {n: _credited_rows(by_number[n]["_added"].get(slot, {}), keys[n])
+                for n in members}
+        matches = []
+        for n in members:
+            if not rows[n]:
+                continue
+            carried = {m for m in members if rows[m] and not (rows[m] - rows[n])
+                       and keys[m] <= keys[n]}
+            missing = set(members) - carried
+            # Duplicating a row is not evidence of a consolidation.
+            if missing - separate or not any(len(rows[m]) < len(rows[n]) for m in carried):
+                continue
+            matches.append({"number": n, "missing": sorted(missing)})
+        if not matches:
+            continue
+        complete = [m for m in matches if not m["missing"]]
+        chosen = complete or matches
+        found[slot_label(slot)] = chosen
+
+        # Avoid a second request on a nested key only when all its branches
+        # added the same row citing that key. A key collision alone proves nothing.
+        for match in chosen:
+            n = match["number"]
+            carried = set(members) - set(match["missing"])
+            for key in sorted(keys[n] - {"lower", "upper"}):
+                peers = races.get((cid, key))
+                if not peers or not carried.issuperset(peers):
+                    continue
+                common = set.intersection(*(set(rows[m]) for m in peers))
+                if any("[%s]" % key in ref for _, ref in common):
+                    nested = found.setdefault(slot_label((cid, key)), [])
+                    item = {"number": n, "missing": []}
+                    if item not in nested:
+                        nested.append(item)
+    return found
 
 
 def conflicts_with_head(ref):
@@ -618,6 +802,132 @@ def marker_removals(base, ref, pages):
                            % (side, _short(val), cid))
     return out
 
+def removed_bound_rows(base, ref, pages):
+    """Bound rows a branch deletes instead of appending beside.
+
+    The tables here are histories, which is why CONTRIBUTING says to append and
+    never overwrite a superseded bound. #1273 broke that in the way that is
+    easiest to miss: same author, same reference key, the author's own preprint
+    reaching v2. It rewrote its `141/44` row into `16/5` and repointed the
+    reference at a different Zenodo record -- and nothing in the gate could see
+    it, because the result is a perfectly well-formed page. Its own progress
+    entry said "previously 141/44*", referring to a row the same diff deleted;
+    that contradiction was the only tell, and only a reader noticed it.
+
+    A row that was merely reformatted is not reported. It counts as surviving
+    when some row still on that side denotes the same numbers, so fixing the
+    `\\*` escaping or adding a second citation to the Reference cell stays quiet
+    while a changed value does not.
+
+    A Bound cell holding prose where a value belongs is the one exception, and
+    it is handled by `filled_bound_rows` below rather than here: writing the
+    digits into it under the same reference adds a readable value and takes
+    nothing away. See `_fill_in_target`.
+    """
+    out = []
+    for page in pages:
+        out += _removed_rows(
+            sh(["git", "show", "%s:%s" % (base, page)], check=False) or "",
+            sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "",
+            page[len(CONTENT_DIR):-len(".md")])
+    return out
+
+
+def filled_bound_rows(base, ref, pages):
+    """Prose Bound cells a branch writes an actual value into.
+
+    Reported, not held. The row keeps its reference and its claim and gains a
+    readable number, which is what `bounds.py` and so the whole gate need in
+    order to compare it with anything. Worth printing because the cell did
+    change and the digits are checked out of band, not here.
+    """
+    out = []
+    for page in pages:
+        out += _filled_rows(
+            sh(["git", "show", "%s:%s" % (base, page)], check=False) or "",
+            sh(["git", "show", "%s:%s" % (ref, page)], check=False) or "",
+            page[len(CONTENT_DIR):-len(".md")])
+    return out
+
+
+def _removed_rows(before_text, after_text, cid):
+    """The text half of removed_bound_rows(), so it can be tested without git."""
+    out = []
+    before, _ = _page_rows(before_text)
+    after, _ = _page_rows(after_text)
+    for side in ("upper", "lower"):
+        gone = {k: n - after[side].get(k, 0) for k, n in before[side].items()
+                if n - after[side].get(k, 0) > 0}
+        if not gone:
+            continue
+        survivors = [bounds.cell_values(b) for b, _k in after[side]]
+        for bound, key in sorted(gone):
+            vals = bounds.cell_values(bound)
+            if vals and any(vals == s for s in survivors):
+                continue
+            if _fill_in_target(bound, key, side, after) is not None:
+                continue
+            out.append("removes the %s %s row %s cited to %s"
+                       % (cid, side, _short(bound, 34), _ref_keys(key)))
+    return out
+
+
+def _fill_in_target(bound, ref, side, after):
+    """The row that writes a value into a prose Bound cell, or None.
+
+    A Bound cell that states no readable bound -- "100-digit certified
+    enclosure (see comments)" -- is prose standing in for a value. Replacing
+    it with the digits under the same reference removes nothing from the
+    history: the same claim, from the same source, becomes machine-readable
+    and so comparable, which is the whole point of the column. #1290, #1291
+    and #1292 are each exactly this.
+
+    The test is on the cell the branch *deletes*. #1273 deleted a cell that
+    did state a value ($\\frac{141}{44}$, which parses) and replaced it with a
+    different one, so it is still reported. Prose in, digits out, same key, is
+    the only shape that passes here.
+
+    This does not check that the digits are the right ones, or that they agree
+    with the row's own source -- nothing in this file can. It says the edit is
+    a fill-in rather than a deletion; W13 still sees the value afterwards, and
+    whether the digits are correct is read out of band.
+    """
+    if bounds.parse_bound_value(bound) is not None:
+        return None                       # it stated a value: a real overwrite
+    want = _ref_keys(ref)
+    if want == "(no reference)":
+        return None                       # nothing anchors it to a successor
+    for b, r in after[side]:
+        if _ref_keys(r) == want and bounds.parse_bound_value(b) is not None:
+            return b
+    return None
+
+
+def _filled_rows(before_text, after_text, cid):
+    """Prose Bound cells this branch writes a value into. The text half."""
+    out = []
+    before, _ = _page_rows(before_text)
+    after, _ = _page_rows(after_text)
+    for side in ("upper", "lower"):
+        gone = {k: n - after[side].get(k, 0) for k, n in before[side].items()
+                if n - after[side].get(k, 0) > 0}
+        for bound, key in sorted(gone):
+            filled = _fill_in_target(bound, key, side, after)
+            if filled is None:
+                continue
+            out.append("writes a value into the %s %s prose cell %s "
+                       "cited to %s, now %s"
+                       % (cid, side, _short(bound, 30), _ref_keys(key),
+                          _short(filled, 30)))
+    return out
+
+
+def _ref_keys(cell):
+    """The [Key] names in a Reference cell, without the anchor markup around them."""
+    keys = re.findall(r"\[([^\]]+)\]", re.sub(r"<[^>]*>", "", cell or ""))
+    return ", ".join("[%s]" % k for k in keys) if keys else "(no reference)"
+
+
 def claim_check(title, cells, pages, vals):
     """Compare added bound values against the page's exact current README cell.
 
@@ -696,18 +1006,54 @@ def _missing_progress_note(before_texts, after_texts, readme_diff):
     return None
 
 
+def stale_report(prs):
+    """Preview each fetched branch before the pass deletes its local ref."""
+    if not prs:
+        return "No open pull requests to check.\n"
+    checker = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_stale.py")
+    lines = []
+    findings, incomplete = [], []
+    for p in prs:
+        cmd = [sys.executable, checker, "HEAD", "refs/heads/" + p["_ref"]]
+        try:
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    encoding="utf-8", errors="replace")
+            rc, output = result.returncode, result.stdout
+        except OSError as exc:
+            rc, output = 2, str(exc)
+        if rc == 0:
+            continue
+        label = f"#{p['number']}"
+        (findings if rc == 1 else incomplete).append(label)
+        lines.extend([f"{label} (exit {rc})", output.rstrip(), ""])
+    # The issue includes only the tail of the report. Keep coverage visible.
+    if findings:
+        lines.append("Review " + ", ".join(findings))
+    if incomplete:
+        lines.append("Incomplete for " + ", ".join(incomplete))
+    lines.append(f"Checked {len(prs) - len(incomplete)} of {len(prs)} open pull requests. "
+                 f"{len(findings)} with findings, {len(incomplete)} incomplete.")
+    return "\n".join(lines) + "\n"
+
+
 # ------------------------------------------------------------------- the pass
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--stale-report", metavar="FILE",
+                    help="write advisory stale-edit previews before removing the PR refs")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--no-comments", action="store_true",
                     help="skip the comment scan (faster, loses replay signals)")
     ap.add_argument("--root", default=os.path.join(os.path.dirname(
         os.path.abspath(__file__)), ".."))
+    ap.add_argument("--allow-behind", action="store_true",
+                    help="triage even if HEAD is behind origin/main (buckets will be stale)")
     a = ap.parse_args(argv)
     root = a.root
+
+    require_current_clone(a.allow_behind)
 
     raw = gh_paged("repos/%s/pulls?state=open" % a.repo)
     prs = [{"number": r["number"], "title": r.get("title") or "",
@@ -719,6 +1065,9 @@ def main(argv=None):
         print("no open pull requests")
     cells = readme_cells(root)
     held = held_numbers(root)
+    # A parked PR or a marker change like #1144 needs a separate decision.
+    # A comment flag alone must never exclude a competitor from the test.
+    separate = held.copy()
 
     # one bulk pass over recent comments, cheaper than per-PR calls
     replays, objections = collections.defaultdict(set), collections.defaultdict(set)
@@ -742,7 +1091,10 @@ def main(argv=None):
     by_page = collections.defaultdict(list)
     for p in prs:
         n, ref = p["number"], "triage/pr%d" % p["number"]
-        sh(["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"])
+        # A failed fetch can leave an older local ref with a valid merge base.
+        fetch = ["git", "fetch", "-q", "origin", "pull/%d/head:%s" % (n, ref), "-f"]
+        if subprocess.run(fetch).returncode:
+            die("could not fetch #%d" % n)
         p["_ref"] = ref
         p["_base"] = sh(["git", "merge-base", "HEAD", ref]).strip()
         if not p["_base"]:
@@ -750,12 +1102,17 @@ def main(argv=None):
         p["_files"] = sh(["git", "diff", "--name-only", p["_base"], ref]).split()
         p["_pages"] = sorted(f for f in p["_files"] if f.startswith("constants/"))
         p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
+        p["_added"] = {}
         p["_bound_slots"], p["_key_slots"] = contested_slots(
-            p["_base"], ref, p["_files"])
+            p["_base"], ref, p["_files"], p["_added"])
         p["_slots"] = p["_bound_slots"] | p["_key_slots"]
         p["_contests"] = bool(p["_slots"])
         for g in p["_pages"]:
             by_page[g].append(n)
+
+    if a.stale_report:
+        with open(a.stale_report, "w", encoding="utf-8") as report:
+            report.write(stale_report(prs))
 
     races, contested_by, stack_of = partition_races(
         dict((p["number"], p["_slots"]) for p in prs),
@@ -770,11 +1127,21 @@ def main(argv=None):
         others = sorted(replays.get(n, set()) - {author})
         flags = sorted(objections.get(n, set()) - {author})
         marker_notes = marker_removals(base, ref, p["_pages"])
+        values = added_bound_values(base, ref, p["_pages"])
+        if marker_notes and not values and not p["_key_slots"]:
+            separate.add(n)
         outside = writes_outside_content(p["_files"])
-        notes = claim_check(p["title"], cells, p["_pages"],
-                            added_bound_values(base, ref, p["_pages"]))
+        removed = removed_bound_rows(base, ref, p["_pages"])
+        filled = filled_bound_rows(base, ref, p["_pages"])
+        notes = claim_check(p["title"], cells, p["_pages"], values)
         notes = notes + ["MARKER: " + x + " -- rule 3, the maintainer decides"
                          for x in marker_notes]
+        notes = notes + ["REMOVES A BOUND ROW: " + x
+                         + " -- the tables are histories, so append beside it"
+                         for x in removed]
+        notes = notes + ["FILLS IN A BOUND CELL: " + x
+                         + " -- not a deletion; check the digits out of band"
+                         for x in filled]
         if outside:
             notes = notes + ["WRITES OUTSIDE CONTENT: " + ", ".join(outside)
                              + " -- rule 6, the pass may not merge this"]
@@ -829,7 +1196,9 @@ def main(argv=None):
                 v[0] in ("landed", "no-keys") for v in verdict.values()) and \
                 any(v[0] == "landed" for v in verdict.values()):
             kind = "SUPERSEDED"
-        elif p["isDraft"] or flags or any("CROSSES" in x for x in notes):
+        elif p["isDraft"] or flags or removed or any("CROSSES" in x for x in notes):
+            # A deleted bound row outranks the cluster bucket: a consolidation
+            # does not make overwriting someone's row the right thing to do.
             kind = "HOLD"
         elif cluster > 1:
             # a cluster member's conflict is expected and beside the point: the
@@ -840,6 +1209,14 @@ def main(argv=None):
         else:
             kind = "MERGEABLE"
 
+        # Historical tables can be chronological. Only advise on reversals
+        # introduced by this branch, after deciding its bucket.
+        for page in p["_pages"]:
+            before = sh(["git", "show", "%s:%s" % (base, page)])
+            after = sh(["git", "show", "%s:%s" % (ref, page)])
+            for code, where, message in bound_order(after, page, before):
+                notes.append(f"{code} {where}: {message}")
+
         out.append({
             "number": n, "title": p["title"], "author": author,
             "created": p["createdAt"][:10], "updated": p["updatedAt"][:10],
@@ -848,6 +1225,8 @@ def main(argv=None):
             "mergeable": p["mergeable"], "kind": kind,
             "landed": {k[len("constants/"):-len(".md")]: v[0] for k, v in verdict.items()},
             "replay_mentioned_by": others, "flagged_by": flags, "claim_notes": notes,
+            "removed_rows": removed,
+            "filled_rows": filled,
         })
         sh(["git", "update-ref", "-d", "refs/heads/" + ref])
 
@@ -883,11 +1262,15 @@ def main(argv=None):
             print("  (none)")
 
     clusters = {slot_label(s_): sorted(v) for s_, v in races.items()}
+    candidates = consolidations(prs, races, separate)
     if clusters:
+        kinds = {r["number"]: r["kind"] for r in out}
         print()
         print("=" * 78)
         print("CLUSTERS  (%d)" % len(clusters))
         print("=" * 78)
+        if candidates:
+            print("  Possible consolidations match rows only. Check credit, README and holds.")
         for g in sorted(clusters, key=lambda k: (-len(clusters[k]), k)):
             mem = clusters[g]
             print("  %-16s (%d): %s" % (g, len(mem),
@@ -897,6 +1280,14 @@ def main(argv=None):
             if have:
                 print("           consolidation requested: %s" % ", ".join(
                     "#%d on %s" % (x, d) for d, x in have))
+            if g in candidates:
+                for match in candidates[g]:
+                    n = match["number"]
+                    status = "" if kinds[n] == "CLUSTER" else " (%s)" % kinds[n]
+                    rest = " ".join("#%d" % x for x in match["missing"])
+                    print("           possible consolidation: #%d%s%s" % (
+                        n, status, "   not covered: " + rest if rest else ""))
+                continue
             if missing and have:
                 print("           NOT yet asked: %s  <- ask only these"
                       % " ".join("#%d" % x for x in missing))
@@ -904,7 +1295,7 @@ def main(argv=None):
                 print("           no consolidation request yet  <- ask once")
 
     if a.json:
-        json.dump({"prs": out, "clusters": clusters,
+        json.dump({"prs": out, "clusters": clusters, "consolidations": candidates,
                    "consolidation_requested": {str(k): v for k, v in asked.items()}}, open(a.json, "w", encoding="utf-8"),
                   indent=1)
         print("\nwrote %s" % a.json)

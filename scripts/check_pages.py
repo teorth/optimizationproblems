@@ -19,9 +19,15 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
   W8  the unasterisked (certified) half of a README bound cell is stronger than every
       unasterisked row on the page (or the table has no unasterisked row), so an asterisked
       or withdrawn row is being presented as certified (MAINTENANCE defect #9)
+  W13 a lower bound decreases or an upper bound increases within one table.
+      Triage reports new reversals. Use --check-order to include historical ones.
   W10 a README label that has lost step with its variant family (bare when siblings
       exist, or lettered when it is the sole variant)
   W11 a reference entry placed outside "## References" (e.g. under "## Contribution notes")
+  W12 a bound row or a progress entry cites a reference key missing from the constant page
+  W14 a bound cell or a progress entry whose math will render as literal text: an unclosed
+      inline "$", or a LaTeX macro sitting outside math altogether. Checked before the value
+      is used, because W6 and W7 will otherwise read a number out of a broken row
   W5  a README bound recorded as certified whose row on the page still carries the asterisk,
       or an asterisked README bound whose page row does not. The marker means the same thing
       in both places, so they have to agree (CONTRIBUTING, the asterisk rule)
@@ -58,18 +64,22 @@ against every historical version of every page in this repository: it finds all 
 with broken inline math. It also flags 2 more lines that kramdown really does break but a naive check
 misses, and nothing else.
 
-Usage:  python3 scripts/check_pages.py [repo_root]
+Usage:  python3 scripts/check_pages.py [--check-order] [repo_root]
 Exit status is 1 if any E-level problem is found. Pure Python 3 standard library.
 """
+import argparse
+import math
 import os
 import re
 import sys
 import unicodedata
+from collections import Counter
 from decimal import Decimal, localcontext
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bounds import (  # noqa: E402  (what a cell says; this file decides whether it is wrong)
     CALC_PREC, HAS_ELLIPSIS, NUM, best_row, bound_cells, cell_values, is_infinity_bound,
+    bound_table_sections, is_excluded_row, parse_bound_with_tol,
     norm_sym, number_matches, parse_readme_cell_halves, scan_page_bounds, starred, sym_lhs,
 )
 
@@ -318,6 +328,19 @@ def page_damage(path, rel):
     return out
 
 
+def _rounds_to_unstarred(x, rows):
+    """True if some unasterisked row's number lies within one unit in the last place of x.
+
+    The README prints at most 10 significant figures, so a certified 2.15622552815421
+    appears there as 2.156225528; an asterisked row that happens to print exactly
+    2.156225528 must not make the README figure look as if only that row carried it.
+    """
+    ulp = Decimal(1).scaleb(-len(x.split(".")[1]))
+    dx = Decimal(x)
+    return any(not star and abs(Decimal(y) - dx) < ulp
+               for _, marks in rows for y, star in marks.items())
+
+
 def marker_disagreements(cid, cells, page_text, where):
     """W5: the asterisk has to mean the same thing in the README and on the page."""
     out = []
@@ -328,13 +351,38 @@ def marker_disagreements(cid, cells, page_text, where):
             hits = [marks[x] for _, marks in rows if x in marks]
             if not hits:
                 continue
-            if not want and all(hits):
+            if not want and all(hits) and not _rounds_to_unstarred(x, rows):
                 out.append(("W5", where, f"[{cid}] README records {x} as certified, but every row "
                                          f"carrying it on the page is asterisked"))
             elif want and not any(hits):
                 out.append(("W5", where, f"[{cid}] README marks {x} with an asterisk, but no row "
                                          f"carrying it on the page is asterisked"))
     return out
+
+
+README_SIG = 10
+
+
+def _abbreviates(cell, row, side, sig=README_SIG):
+    """True if cell could be row shortened to sig significant figures.
+
+    README bound cells are held to ten significant figures (abbrev_readme.py),
+    so a cell and the page row it summarises no longer match digit for digit.
+    A cell counts as summarising a row when it lies within one ulp at that
+    precision *and* on the weaker side, which is the only direction
+    abbreviation is allowed to move it. The window is one ulp wide, so a cell
+    genuinely left behind by a newer row still reports.
+    """
+    if cell == row:
+        return True
+    big = max(abs(cell), abs(row))
+    if not big:
+        return False
+    # cell_values() rounds to 9 decimal places, which costs another half-ulp.
+    tol = 10.0 ** (math.floor(math.log10(big)) - sig + 1) + 5e-10
+    if abs(cell - row) > tol:
+        return False
+    return cell >= row - tol if side == "upper" else cell <= row + tol
 
 
 def unverifiable_cells(cid, cells, page_text, where):
@@ -378,7 +426,7 @@ def unverifiable_cells(cid, cells, page_text, where):
             continue                      # a plain decimal: W1/W6/W7 have it
         row = last[which]
         rv, cv = cell_values(row), cell_values(txt)
-        if not rv or (rv & cv):
+        if not rv or any(_abbreviates(c, r, which) for c in cv for r in rv):
             continue                      # the newest row's value is in the cell
         out.append(("I2", where,
                     f"[{cid}] the {which} cell is a closed form, so W1, W6 and W7 cannot "
@@ -394,6 +442,48 @@ def _strictly_better(cand, ref, tol, side):
     with localcontext() as ctx:
         ctx.prec = prec
         return (cand + tol < ref) if side == "upper" else (cand - tol > ref)
+
+
+def _order_breaks(text):
+    # 22c omits the optional outer pipes. Keep the original line numbers.
+    lines = (("|" + line if line.count("|") >= 2 and not line.lstrip().startswith(("|", "#"))
+              else line) for line in text.splitlines())
+    rows, _ = bound_table_sections("\n".join(lines))
+    for side, table in rows.items():
+        previous = None
+        last_line = 0
+        for ln, cell, comments in table:
+            if ln != last_line + 1:  # a new table, even on the same side
+                previous = None
+            last_line = ln
+            if is_excluded_row(comments):
+                continue
+            value, ulp = parse_bound_with_tol(cell)
+            if value is None:
+                continue
+            # Compare stated bounds as written. Allow one unit in the last
+            # place for a displayed approximation or truncated expansion.
+            tol = ulp if HAS_ELLIPSIS.search(cell) or r"\approx" in cell else Decimal(0)
+            if previous:
+                prior_line, prior, prior_tol = previous
+                if _strictly_better(prior, value, max(prior_tol, tol), side):
+                    yield (side, prior, value), prior_line, ln
+            previous = ln, value, tol
+
+
+def bound_order(text, rel, before=""):
+    """W13: only flag new reversals when comparing a PR with its merge base."""
+    old = Counter(pair for pair, _, _ in _order_breaks(before))
+    out = []
+    for pair, first, second in _order_breaks(text):
+        if old[pair]:
+            old[pair] -= 1
+            continue
+        side, a, b = pair
+        verb = "decreases" if side == "lower" else "increases"
+        out.append(("W13", f"{rel}:{second}",
+                    f"{side} bound {verb} from {a} on line {first} to {b}"))
+    return out
 
 
 def certified_half_stale(cid, cells, page_text, where):
@@ -484,6 +574,113 @@ def repeated_progress(lines, rel="progress.md"):
     return out
 
 
+# Macros that mean nothing outside math. One of these sitting outside a $...$
+# span renders the backslash and the name literally, which is exactly how
+# "{23b} \ge 1/4 = 0.25" reached progress.md in #1245.
+MATH_MACRO = re.compile(
+    r"\\(?:[gl]eq?|[gl]{2}|[dt]?frac|times|cdot|approx|sim(?:eq)?|equiv|neq?"
+    r"|sqrt|infty|pm|mp|binom|[lr]vert|lceil|rceil|lfloor|rfloor|left|right"
+    r"|log|ln|exp|sum|prod|int|lim|sup|inf|max|min|bmod|pmod"
+    r"|alpha|beta|gamma|delta|varepsilon|epsilon|zeta|eta|theta|kappa|lambda"
+    r"|mu|nu|xi|rho|sigma|tau|upsilon|varphi|phi|chi|psi|omega"
+    r"|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Upsilon|Phi|Psi|Omega"
+    r"|math(?:bb|rm|cal|bf|sf|frak)|operatorname"
+    r"|[lc]dots|dots|vdots|ddots|quad|qquad)\b")
+
+
+#: The other delimiter pair MathJax is configured with in _layouts/default.html:
+#: inlineMath also accepts \( \), and displayMath also accepts \[ \]. Five pages
+#: use \( today (4a, 4b, 15a, 45a, 46a) and 13b used it on every row until
+#: January, so a check that only knows about "$" calls all of that broken math.
+MATH_DELIMS = {"\\(": "\\)", "\\[": "\\]"}
+
+
+def _math_split(text):
+    """(inside, outside, unclosed) for the math spans of one line.
+
+    A backslash escapes the next character, so "\\$" is a literal dollar and does
+    not open math, and "$$" is one delimiter rather than two empty spans. Inside
+    a \\( ... \\) span a "$" is just a character, so only its own closer ends it.
+    """
+    inside, outside, buf, in_math, closer = [], [], [], False, None
+    i = 0
+    while i < len(text):
+        two = text[i:i + 2]
+        if not in_math and two in MATH_DELIMS:
+            outside.append("".join(buf))
+            buf, in_math, closer = [], True, MATH_DELIMS[two]
+            i += 2
+            continue
+        if in_math and two == closer:
+            inside.append("".join(buf))
+            buf, in_math, closer = [], False, None
+            i += 2
+            continue
+        if text[i] == "\\" and i + 1 < len(text):
+            buf.append(text[i:i + 2])
+            i += 2
+            continue
+        if text[i] == "$" and closer is None:
+            (inside if in_math else outside).append("".join(buf))
+            buf, in_math = [], not in_math
+            i += 2 if two == "$$" else 1
+            continue
+        buf.append(text[i])
+        i += 1
+    (inside if in_math else outside).append("".join(buf))
+    return inside, outside, in_math
+
+
+def _literal_math(text, where, what):
+    """W14 for one bound cell or progress entry.
+
+    Code spans are blanked first. Inside backticks a backslash is *meant* to
+    render literally -- 57c's entry quotes a Lean term as `1531/2500 > \\sqrt{3/8}`
+    -- so reading them would make this fire on correct prose.
+    """
+    code = code_mask(text)
+    text = "".join(" " if code[i] else c for i, c in enumerate(text))
+    _, outside, unclosed = _math_split(text)
+    if unclosed:
+        # Once a delimiter is missing the spans are guesswork, so say only this.
+        return [("W14", where, f'{what} has an unclosed "$", so its math renders '
+                               f'as literal text (and W6/W7 still read a value out of it)')]
+    stray = sorted({m.group(0) for seg in outside for m in MATH_MACRO.finditer(seg)})
+    if stray:
+        return [("W14", where, f'{what} has {" ".join(stray[:3])} outside math, '
+                               f'which renders literally')]
+    return []
+
+
+def literal_math_rows(page_text, rel):
+    """W14 over a page's bound cells.
+
+    #1245 wrote `| $\\ge 1/4 = 0.25 |` -- a single dollar sign -- and the gate
+    said nothing about the line, while W6 and W7 both fired *using* it, parsing
+    0.25 as a valid bound and comparing it against the README. A row that renders
+    as broken literal text must not also be treated as a bound, so the Bound cell
+    is checked on its own. Only the Bound cell: the Comments column is prose, and
+    the 19 Dec lesson about scanning whole rows for an asterisk was that the
+    value-bearing cell is the one to parse.
+    """
+    out = []
+    raw_rows, _ = bound_table_sections(page_text)
+    for side in ("upper", "lower"):
+        for ln, cell, _comments in raw_rows[side]:
+            out += _literal_math(cell, f"{rel}:{ln}", "bound cell")
+    return out
+
+
+def literal_math_progress(lines, rel="progress.md"):
+    """W14 over the Recent progress entries."""
+    out = []
+    for n, line in enumerate(lines, 1):
+        st = line.strip()
+        if st.startswith("- ["):
+            out += _literal_math(st, f"{rel}:{n}", "progress entry")
+    return out
+
+
 def missing_from_readme(cid, cells, page_text, where):
     """W6: the page has a strictly better bound than the README cell records."""
     out = []
@@ -512,6 +709,54 @@ def missing_from_readme(cid, cells, page_text, where):
             shown_v = f"{best_v:.15g}" if len(best_v.as_tuple().digits) > 32 else str(best_v)
             out.append(("W6", where, f"[{cid}] page has a better {which} bound {best_raw} ({shown_v}{mark}) than the "
                                      f"README cell records"))
+    return out
+
+
+# A key can have a local anchor, or sit inside an extra pair of brackets.
+# Ordinary link labels, TeX subscripts and code examples are not citations.
+_CITATION = re.compile(r"(?<![!\\])\[([\w./=+-]+)\](?!\((?!#))")
+_DEFINITION = re.compile(r'^\s*[-*+]\s+(?:<a id="[^"]+"></a>\s*)?\*{0,2}\[([^\]]+)\]')
+_PROGRESS_PAGE = re.compile(r"\[[^]]+\]\((?:https://teorth\.github\.io/optimizationproblems/)?constants/([\w-]+)\.html(?:#[^)]*)?\)")
+
+
+def _cited_keys(text):
+    math, code = math_mask(text), code_mask(text)
+    return {m[1] for m in _CITATION.finditer(text)
+            if math[m.start()] is False and not code[m.start()] and any(c.isalpha() for c in m[1])}
+
+
+def undefined_references(pages, progress):
+    """W12: check the Reference column and single-page progress bullets against that page's bibliography."""
+    out, defined = [], {}
+
+    def check(page, where, text):
+        for key in sorted(_cited_keys(text) - defined[page]):
+            out.append(("W12", where, f"[{key}] is not defined under ## References in constants/{page}.md"))
+
+    for page, lines in pages.items():
+        section, rows = "", []
+        defined[page] = set()
+        for ln, line in enumerate(lines, 1):
+            if line.startswith("#"):
+                section = line.strip()
+            elif re.fullmatch(r"##\s+References", section):
+                m = _DEFINITION.match(line)
+                if m:
+                    defined[page].add(m[1])
+            elif re.fullmatch(r"##\s+Known (upper|lower) bounds", section, re.I):
+                # Some tables, e.g. 22c, omit the outer pipes.
+                cells = line.strip().strip("|").split("|")
+                if len(cells) >= 3 and "[" in cells[1]:
+                    rows.append((ln, cells[1]))
+        for ln, cell in rows:
+            check(page, f"constants/{page}.md:{ln}", cell)
+
+    for ln, line in enumerate(progress, 1):
+        if not line.startswith("- "):
+            continue
+        links = list(_PROGRESS_PAGE.finditer(line))
+        if len({m[1] for m in links}) == 1 and links[0][1] in defined:
+            check(links[0][1], f"progress.md:{ln}", line[links[0].end():])
     return out
 
 
@@ -552,8 +797,9 @@ def label_letters(readme_lines, page_ids):
     return out
 
 
-def main(root):
+def main(root, check_order=False):
     problems = []
+    pages, progress = {}, []
     readme_path = os.path.join(root, "README.md")
     const_dir = os.path.join(root, "constants")
     readme = open(readme_path, encoding="utf-8").read().splitlines()
@@ -565,6 +811,7 @@ def main(root):
         problems += conflict_markers(progress_path, "progress.md")
         problems += control_damage(progress_path, "progress.md")
         problems += repeated_progress(progress, "progress.md")
+        problems += literal_math_progress(progress, "progress.md")
     else:
         problems += [("E9", "progress.md", "the Recent progress list is missing")]
     problems += repeated_progress(readme, "README.md")
@@ -609,7 +856,11 @@ def main(root):
         text = open(os.path.join(const_dir, fname), encoding="utf-8").read()
         lines = text.split("\n")
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
+        pages[fname[:-3]] = lines
         problems += page_damage(os.path.join(const_dir, fname), rel)
+        problems += literal_math_rows(text, rel)
+        if check_order:
+            problems += bound_order(text, rel)
         if not re.search(r"^##\s+References\s*$", text, re.M):
             problems.append(("E3", rel, 'no "## References" heading'))
         if fname[:-3] not in linked:
@@ -636,6 +887,7 @@ def main(root):
             if all(has_bare_pipe(b) for b in block):
                 problems.append(("W3", f"{rel}:{i + 1}", 'bare "|" in inline math makes kramdown render this block as a table (use \\lvert ... \\rvert)'))
 
+    problems += undefined_references(pages, progress)
     problems += label_letters(readme, sorted(seen_id))
 
     order = {"E": 0, "W": 1, "I": 2}
@@ -649,4 +901,9 @@ def main(root):
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("repo_root", nargs="?", default=os.path.join(here, ".."))
+    parser.add_argument("--check-order", action="store_true",
+                        help="report all bound table reversals, including historical ones")
+    args = parser.parse_args()
+    sys.exit(main(args.repo_root, args.check_order))
