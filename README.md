@@ -145,7 +145,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [89d](https://teorth.github.io/optimizationproblems/constants/89d.html) | Ramsey multiplicity constant of $K\_7$ | $1/\binom{539}{6}$ ($1.0336 \times 10^{-8}$\*) | $0.6869 \cdot 2^{-20}$ ($0.6613724388 \cdot 2^{-20}$*) |
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2750379154*) | 0.315514 (0.2993752*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
-| [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.3029511681* | 0.3032980257 |
+| [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.3029511681* | 0.3032264356 |
 | [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.542780906 | 1.569190501 (1.569176118*) |
 | [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 19999/16000 (24405/19604*) |
 | [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.3390 (0.338396*) |
