@@ -160,6 +160,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [102d](https://teorth.github.io/optimizationproblems/constants/102d.html) | Packing density of congruent regular icosahedra in $\mathbb{R}^3$ | $0.8363574$ | $\sqrt{28200 - 12600\sqrt{5}}/(4\sqrt{2}) \approx 0.893439343$ (0.893429405*) |
 | [103](https://teorth.github.io/optimizationproblems/constants/103a.html) | Heilbronn triangle saving exponent | $1/622$ ($17/1494$\*) | $5/6$ |
 | [105](https://teorth.github.io/optimizationproblems/constants/105a.html) | Gap exponent for consecutive perfect powers | $0$ ($\frac{1}{6}$\*) | $\frac{1}{6}$ |
+| [107](https://teorth.github.io/optimizationproblems/constants/107a.html) | Turán's tetrahedron density | $\frac{5}{9}$ | 0.55753 (0.557304849*) |
 
 
 ## Recent progress
