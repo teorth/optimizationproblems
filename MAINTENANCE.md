@@ -210,6 +210,19 @@ Settled, so they need not be reopened:
   for 93a and 90a on 19 Dec, but it no longer decides anything. It does not
   reach the 14 Dec 89c/89d outcome, which turned on a declared-automated
   replay and on scope, not on the conflict.
+* **Two unrefereed, AI-assisted preprints asserting the same theorem do not
+  clear a marker between them.** Decided 21 Dec 2026 by the maintainer, on
+  #1246 (23b, $1/4$). The row rests on a Hadamard-order gap theorem claimed by
+  [Mar2026] (aiXiv, marked AI-authored) and [Kol2026] (Hexagon, marked as mixed
+  human/AI text, "human understanding: some parts"), by routes that are
+  genuinely independent at the construction step. It merged **asterisked**:
+  independent *derivations* are encouraging, but neither is a refereed source,
+  neither is a replay of the other, and neither Lean development was read. A
+  Palomar registration of either would clear it. The 19 Dec pass had stated
+  the opposite inclination on the thread, partly on the mistaken reading that
+  [Kol2026] carried no AI marking; that was corrected on #1246. Read a
+  preprint server's provenance labels before counting a source as independent
+  human confirmation.
 * **A registration whose editorial review carries substantial reservations may
   not be authoritative enough to clear a marker.** Decided 15 Dec 2026 by the
   maintainer, on #855 and #856. The bullet above makes a registry that
@@ -234,6 +247,10 @@ Settled, so they need not be reopened:
     exposition gave only the pairwise error sum where the Lean also enforces a
     per-error cap of 21. A gap in the prose about a condition the formal proof
     itself checks is presentational, and the branch already linked a clarification.
+    **Applied 21 Dec 2026 on #1354** (5a, [Vos26]), merged unmarked by the
+    maintainer: the one warning asked that the Wishart--Tao witnesses be
+    described as a feature of the proof rather than of the compared statement.
+    It did not touch the 5a bound.
   * **Substantial** -- the review cannot follow how the proof establishes some
     part of what it claims, or asks for an explanation of a step the account
     omits. Then the registration does **not** clear the marker by itself. The
