@@ -752,6 +752,8 @@ def writes_outside_content(files):
 def _short(val, keep=22):
     """A parsed bound value trimmed to something readable in a queue line."""
     s = str(val)
+    if s.startswith("text:"):          # an unparsed cell, keyed by `_page_markers`
+        s = s[len("text:"):]
     return s if len(s) <= keep else s[:keep] + "..."
 
 
@@ -769,10 +771,28 @@ def _page_markers(text):
     for side in ("upper", "lower"):
         for _ln, cell, _comments in rows[side]:
             val = bounds.parse_bound_value(cell)
-            if val is None:
-                continue
-            out[(side, str(val))] = bounds.is_row_starred(cell)
+            if val is None and bounds.is_infinity_bound(cell):
+                continue                  # "no finite bound is known" asserts nothing
+            # A cell the parser cannot read -- an elided enclosure such as
+            # 83a's `$0.30366300289873265859\!\ldots\!1759221$*`, or prose --
+            # still has a side and a marker. Skipping it made the guard blind
+            # to exactly the rows where a removal is hardest to see: #1321
+            # cleared both of 83a's 221-digit markers and read MERGEABLE on
+            # 20 Dec. Key such a row on its text with every marker taken out,
+            # so the same row before and after lands in the same slot.
+            key = str(val) if val is not None else "text:" + _marker_free(cell)
+            out[(side, key)] = bounds.is_row_starred(cell)
     return out
+
+
+def _marker_free(cell):
+    """A bound cell with every asterisk form removed and whitespace collapsed.
+
+    Removes `*`, `\\*`, `^*` and `^\\*` wherever they occur. Both sides of a
+    comparison go through the same function, so an inline `\\theta^*` that is
+    not a marker is stripped from both and cannot cause a false report.
+    """
+    return " ".join(re.sub(r"\^?\\?\*", "", cell).split())
 
 
 def marker_removals(base, ref, pages):
