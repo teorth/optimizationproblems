@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **improved upper bound (unverified):** $C\_{1b} < 0.380854836288324906$\* [PF2026-1b] by pinfloyd, 21 Dec 2026. Refines [Tir2026-1b-v4].
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885254315$\* [PS2026-9a-ternary] by Rethna Pulikkoonattu and Pavan Shivaram, 21 December 2026.
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.258852540557$\* [PS2026-9a-refit] by Rethna Pulikkoonattu and Pavan Shivaram, 21 December 2026.
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885254044938$\* [Champagne2026-9a-v14] by Jason Champagne, 21 Dec 2026. [Nested product substitutions](https://github.com/champagnej/c7-matching-9a/blob/4d24d54fd516d5933cc6542ef3dc0b7bf4b2451c/v14/README.md) extend [Champagne2026-9a-v8].
