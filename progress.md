@@ -11,7 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
-- [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.2588525412401$\* [PS2026-9a-ternary] by Rethna Pulikkoonattu and Pavan Shivaram, 21 December 2026.
+- [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885254148$\* [PS2026-9a-ternary] by Rethna Pulikkoonattu and Pavan Shivaram, 21 December 2026.
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.258852540557$\* [PS2026-9a-refit] by Rethna Pulikkoonattu and Pavan Shivaram, 21 December 2026.
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885254044938$\* [Champagne2026-9a-v14] by Jason Champagne, 21 Dec 2026. [Nested product substitutions](https://github.com/champagnej/c7-matching-9a/blob/4d24d54fd516d5933cc6542ef3dc0b7bf4b2451c/v14/README.md) extend [Champagne2026-9a-v8].
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** $> 3.25885216367969595$* [PS2026-9a-rate] by Rethna Pulikkoonattu and Pavan Shivaram, 21 Dec 2026, tightening the trial rate of Jason Champagne’s v8 schedule.
