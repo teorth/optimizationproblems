@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885306028001$\* [Champagne2026-9a-right] by Jason Champagne, 22 December 2026. [Right-branch substitutions and replay](https://github.com/champagnej/c7-matching-9a/tree/77c94e0da00b95dc0ab53ecc6358930acce7bb32/right-branches).
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885300548532$\* [Champagne2026-9a-conditional] by Jason Champagne, 22 December 2026. [Conditional substitutions and replay](https://github.com/champagnej/c7-matching-9a/tree/0537076190ea30d3bfe5493bab17da9569f7c64f/conditional).
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.2588529877296$\* [Champagne2026-9a-recursive] by Jason Champagne, 22 December 2026. [Recursive product lists and replay](https://github.com/champagnej/c7-matching-9a/tree/0fa1936316c98ab6455e9391252e360c3bca737b/recursive).
 - [9a](https://teorth.github.io/optimizationproblems/constants/9a.html) **improved lower bound (unverified)** for the Shannon capacity of the seven-cycle, $> 3.25885255932$\* [PS2026-9a-combined] by Rethna Pulikkoonattu and Pavan Shivaram, 22 December 2026.
