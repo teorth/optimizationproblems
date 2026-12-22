@@ -78,7 +78,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [34](https://teorth.github.io/optimizationproblems/constants/34a.html) | Falconer distance problem in $\mathbb{R}^2$ | 1 | 1 |
 | [35a](https://teorth.github.io/optimizationproblems/constants/35a.html) | Gradient Descent Exponent | $\log_2(1+\sqrt{2}) \approx 1.272$ | $\log_2(1+\sqrt{2}) \approx 1.2716$ |
 | [35b](https://teorth.github.io/optimizationproblems/constants/35b.html) | Deterministic Heavy-Ball Exponent (Bounded Momentum) | $\log_2(1+\sqrt{2}) \approx 1.2716$ | $\frac{1+\sqrt{5}}{2} \approx 1.6180$ ($\log_2(1+\sqrt{2}) \approx 1.2716$\*) |
-| [36a](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.636108 (0.6331567404*) |
+| [36a](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.627283 |
 | [36b](https://teorth.github.io/optimizationproblems/constants/36b.html) | Lattice sphere packing density exponent in high dimensions | 2 (3*) | $\infty$ |
 | [37](https://teorth.github.io/optimizationproblems/constants/37a.html) | The degree--sensitivity exponent | $\log_{3}(6) \approx 1.63093$ | 2 |
 | [38](https://teorth.github.io/optimizationproblems/constants/38a.html) | Square-lattice self-avoiding walk connective constant | 2.6273856 (2.6333185*) | 2.662343 (2.6586513*) |
