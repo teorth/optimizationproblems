@@ -269,7 +269,7 @@ def _page_rows(text):
     side = None
     rows = {"upper": {}, "lower": {}}
     keys = set()
-    for line in text.split("\n"):
+    for line in bounds.with_outer_pipes(text).split("\n"):
         st = line.strip()
         m = SIDE_HDR.match(st)
         if m:

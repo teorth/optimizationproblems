@@ -298,13 +298,33 @@ def sym_lhs(raw):
     return norm_sym(re.split(r"\\approx|=", raw, maxsplit=1)[0])
 
 
+_BARE_SEPARATOR = re.compile(r"\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+$")
+
+
+def with_outer_pipes(text):
+    """Give each table written without outer pipes, as on 22c, a leading "|" on every row.
+
+    kramdown accepts both styles. A table is recognised by its separator row, so
+    prose holding a "|" is left alone, and line numbers do not change.
+    """
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if i and "|" in lines[i - 1] and _BARE_SEPARATOR.match(line):
+            j = i - 1
+            while j < len(lines) and "|" in lines[j]:
+                if not lines[j].lstrip().startswith("|"):
+                    lines[j] = "|" + lines[j]
+                j += 1
+    return "\n".join(lines)
+
+
 def bound_table_sections(page_text):
     """Extract raw bound-table rows keyed by 'upper' / 'lower' along with header presence flags."""
     raw_rows = {"upper": [], "lower": []}
     has_table = {"upper": False, "lower": False}
     section = None
     in_bound = False
-    for ln, line in enumerate(page_text.splitlines(), 1):
+    for ln, line in enumerate(with_outer_pipes(page_text).splitlines(), 1):
         st = line.strip()
         low = st.lower()
         if st.startswith("##"):

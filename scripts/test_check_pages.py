@@ -57,6 +57,16 @@ def test_bound_order_handles_tables_without_outer_pipes():
     assert check_pages.bound_order(page, "22c.md")[0][:2] == ("W13", "22c.md:5")
 
 
+def test_bound_rows_without_outer_pipes_are_read():
+    piped = ("## Known upper bounds\n\nHere $|x|$ and $|y|$ are prose.\n\n"
+             "| Bound | Reference | Comments |\n| --- | --- | --- |\n"
+             "| $32.76$ | [A] | text |\n| $32.5$* | [B] | text |\n")
+    bare = "\n".join(line.strip("| ") for line in piped.split("\n"))
+    assert bounds.bound_table_sections(bare) == bounds.bound_table_sections(piped)
+    cells = ["name", "31.32", "32.76"]
+    assert [w[0] for w in check_pages.missing_from_readme("22c", cells, bare, "README.md:1")] == ["W6"]
+
+
 def test_opposite_signs_do_not_match():
     assert bounds.number_matches("-1.25", ["1.25"]) is False
     assert bounds.number_matches("1.25", ["-1.25"]) is False
