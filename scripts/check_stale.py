@@ -60,6 +60,7 @@ def cells(path, text):
             match = ROW_KEY.search(entry)
             out[(match[1] if match else "unlinked") + " progress"][entry] += 1
     else:
+        lines = bounds.with_outer_pipes(text).splitlines()
         rows, _ = bounds.bound_table_sections(text)
         for side, records in rows.items():
             for ln, bound, comments in records:

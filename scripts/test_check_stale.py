@@ -77,6 +77,12 @@ def test_marker_reversion_even_after_sync():
     assert len(diff(now, now, old, old, "constants/1a.md")) == 1
 
 
+def test_rows_without_outer_pipes_keep_their_reference():
+    # 22c is written this way.
+    bare = "\n".join(line.strip("| ") for line in page(("4*", "claimed")).split("\n"))
+    assert stale.cells("constants/22c.md", bare) == {"upper [Du]": {"4* | claimed": 1}}
+
+
 def test_repeated_reference_and_reordering():
     row, other = ("0.7", "first"), ("0.6", "second")
     base, main = page(row, other), page(row, row, other)

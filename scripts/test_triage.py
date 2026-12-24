@@ -67,6 +67,13 @@ def test_page_rows_sees_a_new_row_on_one_side_only():
     assert before["lower"] != after["lower"], "the lower side must move"
 
 
+def test_page_rows_reads_a_table_without_outer_pipes():
+    # 22c is written this way, so #1107's new row went unseen.
+    page = ("## Known upper bounds\n\nBound | Reference | Comments\n--- | --- | ---\n"
+            "$32.76$ | [A] | text\n$32.5$* | [B] | text\n")
+    assert triage._page_rows(page)[0]["upper"] == {("$32.76$", "[A]"): 1, ("$32.5$*", "[B]"): 1}
+
+
 def test_page_rows_ignores_a_comment_only_edit():
     """Recording a replay edits only the Comments cell. #540 did that on 31
     rows across 20 pages and was reported as a cluster member on every one."""

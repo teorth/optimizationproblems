@@ -81,6 +81,7 @@ from bounds import (  # noqa: E402  (what a cell says; this file decides whether
     CALC_PREC, HAS_ELLIPSIS, NUM, best_row, bound_cells, cell_values, is_infinity_bound,
     bound_table_sections, is_excluded_row, parse_bound_with_tol,
     norm_sym, number_matches, parse_readme_cell_halves, scan_page_bounds, starred, sym_lhs,
+    with_outer_pipes,
 )
 
 
@@ -445,10 +446,7 @@ def _strictly_better(cand, ref, tol, side):
 
 
 def _order_breaks(text):
-    # 22c omits the optional outer pipes. Keep the original line numbers.
-    lines = (("|" + line if line.count("|") >= 2 and not line.lstrip().startswith(("|", "#"))
-              else line) for line in text.splitlines())
-    rows, _ = bound_table_sections("\n".join(lines))
+    rows, _ = bound_table_sections(text)
     for side, table in rows.items():
         previous = None
         last_line = 0
@@ -834,7 +832,7 @@ def main(root, check_order=False):
         seen_file.setdefault(fname, ln)
         cells = [c.strip() for c in rest.split("|")]
         if os.path.exists(path) and len(cells) >= 3:
-            page_text = open(path, encoding="utf-8").read()
+            page_text = with_outer_pipes(open(path, encoding="utf-8").read())
             page_nums = NUM.findall(page_text)
             problems += marker_disagreements(cid, cells[1:3], page_text, where)
             problems += missing_from_readme(cid, cells, page_text, where)
