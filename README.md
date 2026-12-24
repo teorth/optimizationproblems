@@ -72,7 +72,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [29](https://teorth.github.io/optimizationproblems/constants/29a.html) | Kissing number in dimension $5$ | 40 | 44 |
 | [30](https://teorth.github.io/optimizationproblems/constants/30a.html) | Stanley–Wilf limit for the permutation pattern $1324$ | 10.753 | 12.871996 (12.87114*) |
 | [31a](https://teorth.github.io/optimizationproblems/constants/31a.html) | Chvátal–Sankoff constant for a binary alphabet | 0.792665992 (0.8001988548*) | 0.824120 (0.8219629194*) |
-| [31b](https://teorth.github.io/optimizationproblems/constants/31b.html) | Chvátal–Sankoff constant for a four-letter alphabet | 0.614333 (0.629155079*) | 0.708236 (0.6774429587*) |
+| [31b](https://teorth.github.io/optimizationproblems/constants/31b.html) | Chvátal–Sankoff constant for a four-letter alphabet | 0.614333 (0.629155079*) | $83/120 \approx 0.691667$ (0.6774429587*) |
 | [32](https://teorth.github.io/optimizationproblems/constants/32a.html) | Constant term of one-shot channel simulation | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ |
 | [33](https://teorth.github.io/optimizationproblems/constants/33a.html) | Ihara constant over $\mathbb{F}_2$ | 0.3187817390 (0.3573504568*) | $\sqrt{2}-1 \approx 0.41421$ |
 | [34](https://teorth.github.io/optimizationproblems/constants/34a.html) | Falconer distance problem in $\mathbb{R}^2$ | 1 | 1 |
