@@ -886,7 +886,7 @@ def main(root, check_order=False):
                 problems.append(("W3", f"{rel}:{i + 1}", 'bare "|" in inline math makes kramdown render this block as a table (use \\lvert ... \\rvert)'))
 
     problems += undefined_references(pages, progress)
-    problems += label_letters(readme, sorted(seen_id))
+    problems += label_letters(readme, sorted(pages))
 
     order = {"E": 0, "W": 1, "I": 2}
     problems.sort(key=lambda p: (order[p[0][0]], p[0], p[1]))

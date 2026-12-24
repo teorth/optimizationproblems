@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """The sign of a bound is part of the number the README checker compares."""
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -302,6 +304,24 @@ def test_w10_label_letters():
     # Recent progress entries are checked too
     prog = ["- [21](https://x/constants/21a.html) **asterisk removed**, 5 Dec 2026: ..."]
     assert len(check_pages.label_letters(prog, ids)) == 1
+
+
+def test_w10_counts_pages_not_readme_labels():
+    # A bare "17" gains a sibling: the old row is wrong, and the new one is right.
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(os.path.join(root, "constants"))
+        for name in ("README.md", "progress.md", "constants/17a.md", "constants/17b.md"):
+            with open(os.path.join(root, name), "w", encoding="utf-8") as fh:
+                if name == "README.md":
+                    fh.write("| [17](https://teorth.github.io/optimizationproblems/constants/17a.html) | a | 0 | 1 |\n"
+                             "| [17b](https://teorth.github.io/optimizationproblems/constants/17b.html) | b | 0 | 1 |\n")
+                elif name != "progress.md":
+                    fh.write("## References\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            check_pages.main(root)
+    w10 = [line for line in out.getvalue().splitlines() if line.startswith("W10")]
+    assert len(w10) == 1 and "README.md:1:" in w10[0] and "write [17a]" in w10[0], w10
 
 
 def test_w11_reference_after_contribution_notes():
