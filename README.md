@@ -96,7 +96,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [47](https://teorth.github.io/optimizationproblems/constants/47a.html) | Centered Hardy-Littlewood maximal constant in dimension $2$ | 1.7080333 ($>1.709129039$\*) | 3.588453 |
 | [48](https://teorth.github.io/optimizationproblems/constants/48a.html) | One-dimensional convex sub-Gaussian comparison constant | $\approx 5.33386$ | $\approx 5.33386$ |
 | [49](https://teorth.github.io/optimizationproblems/constants/49a.html) | Erdős–Szemerédi $3$-sunflower-free capacity | 1.571690020 (1.574007746*) | $1+\sqrt[3]{1-\frac{2}{3\sqrt{3}}} \approx 1.850449506$ |
-| [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.6258036*) | $<1$ (0.5 for product states) |
+| [50](https://teorth.github.io/optimizationproblems/constants/50a.html) | Approximation ratio for quantum Max Cut | 0.614 (0.626*) | $<1$ (0.5 for product states) |
 | [51](https://teorth.github.io/optimizationproblems/constants/51a.html) | Erdős maximum term problem | 0.5850788196 | $\frac{31}{50} = 0.62$ (0.605*) |
 | [52](https://teorth.github.io/optimizationproblems/constants/52a.html) | Satisfiability threshold for random 3-SAT | 3.52 (4.266784294*) | 4.490 (4.266784295*) |
 | [53](https://teorth.github.io/optimizationproblems/constants/53a.html) | Davenport constant for $C_n^3$ | 3 | $\frac{461}{142} \approx 3.246479$ (3.2*) |
