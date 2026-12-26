@@ -149,7 +149,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2823756432*) | 0.31122 (0.2993752*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
 | [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.3029511681* | 0.3032264356 (0.3032264038*) |
-| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.542780906 | 1.569135001 |
+| [94](https://teorth.github.io/optimizationproblems/constants/94a.html) | Online bin packing asymptotic competitive ratio | 1.542780906 | 1.569135001 (1.568959*) |
 | [95](https://teorth.github.io/optimizationproblems/constants/95a.html) | Schrijver–Seymour–Winkler ring loading constant | 9/8 | 229/184 |
 | [96](https://teorth.github.io/optimizationproblems/constants/96a.html) | Caccetta–Häggkvist directed triangle constant | 1/3 | 0.33866 (0.338396*) |
 | [97](https://teorth.github.io/optimizationproblems/constants/97a.html) | Reciprocal Fourier extremal constant at $A=4$ | 0.8510511179 (0.8510511194*) | 0.8510511197 |
