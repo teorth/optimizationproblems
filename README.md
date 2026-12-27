@@ -90,7 +90,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [41a](https://teorth.github.io/optimizationproblems/constants/41a.html) | Moving sofa constant | 2.2195 ($> 2.219531668$\*) | 2.37 (2.2195*)|
 | [41b](https://teorth.github.io/optimizationproblems/constants/41b.html) | Ambidextrous moving sofa constant | 1.64495521 | 1.78 (1.700*) |
 | [42](https://teorth.github.io/optimizationproblems/constants/42a.html) | Turan's pure power sum constant | 0.50332 (0.5043*) | 0.686360751 (0.6863607419*) |
-| [43a](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | 0.8559 (0.860*) | 0.8660254038 |
+| [43a](https://teorth.github.io/optimizationproblems/constants/43a.html) | Gilbert-Pollak conjecture (Steiner ratio) | $\sqrt{3}/2$ | $\sqrt{3}/2$ |
 | [43b](https://teorth.github.io/optimizationproblems/constants/43b.html) | Dimension-free Euclidean Steiner ratio | 0.62 (0.6698352123*) | 0.6698352124 |
 | [44](https://teorth.github.io/optimizationproblems/constants/44a.html) | Maximal number of relevant variables in Boolean functions of degree $d$ | 1.5 | 1.5 |
 | [45](https://teorth.github.io/optimizationproblems/constants/45a.html) | Density of odd integers that are the sum of a prime and a power of two | 0.10834 (0.1114913210*) | 0.4901800633 (0.489155*) |
