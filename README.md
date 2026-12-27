@@ -181,7 +181,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [112b](https://teorth.github.io/optimizationproblems/constants/112b.html) | Three-dimensional random Euclidean Steiner tree constant | 0.3434 (0.4299*) | 0.6980 (0.6509*) |
 | [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 |
 | [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524320*) | 0.526750 (0.524537*) |
-| [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787686*) |
+| [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787585*) |
 
 
 ## Recent progress
