@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified):** $C_{1a} \le 1.502640212415045822$\* [Pan2026-1a] by Jason Pantano, 27 Dec 2026 (previously $1.502640212416471052$\* [Geb2026K]), with a pure Lean 4.36.0 kernel proof (`check_lean.lean` passed).
 - [116](https://teorth.github.io/optimizationproblems/constants/116a.html) **new constant:** the three-dimensional Lieb–Oxford constant, contributed by Mohan Kolli, 26 Dec 2026. The lower bound $1.4442$ [LLS2019], [CP2019] and upper bound $1.450791776106$ [Kol2026] are accompanied by three proposed improvements, the smallest being $1.450787685677$\* [But2026].
 - [106](https://teorth.github.io/optimizationproblems/constants/106a.html) **improved upper bound (unverified):** $C\_{106} < 5541/50000 = 0.11082$\* [Col2026-106a] by Theo Coleman, 26 Dec 2026 (previously $< 0.111$\* [WD2026-106a]): sharpens Sections 6 and 7 of [WD2026-106a] for arbitrary finite alphabets. Entry added on merge; the pull request moved the README cell without one.
 - [81a](https://teorth.github.io/optimizationproblems/constants/81a.html) **improved upper bound (unverified):** $C\_{81a} < 415163/200000 = 2.075815$\* [Col2026-81a] by Theo Coleman, 26 Dec 2026 (previously $2.076042$\* [Tir2026-81a-v2]): hypoexponential survival sieve certificate on the same external inputs. Entry added on merge; the pull request moved the README cell without one.
