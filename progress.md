@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified)** $C\_{1a} \le 1.502640211943341605$\* [Geb2026NR] by Jonas J. Gebendorfer, 27 Dec 2026 (previously $1.502640211943360899$\* [Geb2026N]).
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified)** $C\_{1a} \le 1.502640211943360899$\* [Geb2026N] by Jonas J. Gebendorfer, 27 Dec 2026 (previously $1.502640211972986059$\* [Geb2026M]).
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified)** $C\_{1a} \le 1.502640211972986059$\* [Geb2026M] by Jonas J. Gebendorfer, 27 Dec 2026 (previously $1.502640212274857879$\* [Geb2026L]).
 - [1a](https://teorth.github.io/optimizationproblems/constants/1a.html) **improved upper bound (unverified)** $C\_{1a} \le 1.502640212274857879$\* [Geb2026L] by Jonas J. Gebendorfer, 27 Dec 2026 (previously $1.502640212415045822$\* [Pan2026-1a] by Jason Pantano).
