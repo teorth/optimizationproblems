@@ -11,6 +11,7 @@ checking first.
 ## The pass
 
 ```sh
+git fetch --unshallow origin          # first, in any shallow clone (the cloud session's is); triage.py refuses to run without it
 python scripts/check_pages.py        # the gate: must end "0 errors"; W and I are advisory
 python scripts/test_all.py           # every test in scripts/test_*.py; must end "0 failed"
 python scripts/triage.py             # sorts the open pull requests
@@ -20,6 +21,14 @@ python scripts/check_stale.py main triage/prN   # advisory: what resolving a bra
 python scripts/sync_readme.py        # advisory: README cell halves behind their page
 python scripts/abbrev_readme.py      # advisory: README cells over ten significant figures
 ```
+
+**Unshallow first.** Since #1627 (28 Dec) `triage.py` exits 2 in a shallow clone,
+because there `git merge-base` can silently return an older base and invent
+clusters (the phantom 60-page #803 of 28 Dec). `check_stale.py` has the same
+requirement. `git rev-parse --is-shallow-repository` says which you have; the
+GitHub workflow already fetches full history, the scheduled cloud session does not.
+Since #1629 `triage.py` also prints an `OPEN ISSUES` section, since replays are
+sometimes posted as issues (#1498); close an issue once what it reports is on the page.
 
 The first three are the gate and are stdlib-only, so they run anywhere with no
 install step. The audits are advisory and may be skipped on a pass that is
