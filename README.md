@@ -59,8 +59,8 @@ Bounds for which the level of available verification is currently at minimal lev
 | [21a](https://teorth.github.io/optimizationproblems/constants/21a.html) | de Bruijn–Newman constant | 0 | 0.2 (0*) |
 | [21b](https://teorth.github.io/optimizationproblems/constants/21b.html) | de Bruijn–Newman constant of the principal Epstein zeta function of discriminant −15 | >0.3052707130 | <0.3052707131* |
 | [21c](https://teorth.github.io/optimizationproblems/constants/21c.html) | de Bruijn–Newman constant of the Davenport–Heilbronn function | >0.2306073618* | <0.2306073619* |
-| [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (6.138*) | 9.3405 (8.56883928*) |
-| [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.0833 ($4/\sqrt{5} \approx 1.78885$*)  | 6.9688 (6.96234*) |
+| [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (6.138*) | 9.3405 (8.568830825*) |
+| [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.0833 (1.81846*) | 6.9688 (6.961982327*) |
 | [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) | Minimum Length of Nontrivial Knots | 31.32 (32.74293447*) | 32.7429345 (32.74293448*) |
 | [22d](https://teorth.github.io/optimizationproblems/constants/22d.html) | Minimum distortion of a trefoil | $5\pi/3$ (6.904799334*) | 6.904799335* |
 | [23a](https://teorth.github.io/optimizationproblems/constants/23a.html) | Smallest unsolved instance of the Hadamard conjecture | 2396 (3452*) | $\infty$ |
@@ -149,7 +149,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [89b](https://teorth.github.io/optimizationproblems/constants/89b.html) | Ramsey multiplicity constant of $K\_5$ | 0.00152415 (0.0015241619*) | 0.001648779435 |
 | [89c](https://teorth.github.io/optimizationproblems/constants/89c.html) | Ramsey multiplicity constant of $K\_6$ | $0.00003312392411$ ($0.00003402169388$\*) | $0.7406877630 \cdot 2^{-14}$ |
 | [89d](https://teorth.github.io/optimizationproblems/constants/89d.html) | Ramsey multiplicity constant of $K\_7$ | $1/\binom{539}{6}$ ($2.25 \times 10^{-8}$\*) | $0.6869 \cdot 2^{-20}$ ($0.6613724388 \cdot 2^{-20}$*) |
-| [89e](https://teorth.github.io/optimizationproblems/constants/89e.html) | Ramsey multiplicity constant of $K\_8$ | $1/\binom{3432}{8}$ ($3.04 \times 10^{-12}$\*) | $0.7002 \cdot 2^{-27}$ ($0.6125808071 \cdot 2^{-27}$*) |
+| [89e](https://teorth.github.io/optimizationproblems/constants/89e.html) | Ramsey multiplicity constant of $K\_8$ | $1/\binom{3432}{8}$ ($3.04 \times 10^{-12}$\*) | $0.7002 \cdot 2^{-27}$ ($0.6125413444 \cdot 2^{-27}$*) |
 | [89f](https://teorth.github.io/optimizationproblems/constants/89f.html) | Three-colour Ramsey multiplicity exponent of complete graphs | $\frac12\log 3 \approx 0.54931$ (0.6126*) | $\frac52\log 3 \approx 2.74653$ (2.11381*) |
 | [89g](https://teorth.github.io/optimizationproblems/constants/89g.html) | Ramsey multiplicity constant of $K\_9$ | $1/\binom{12870}{9}$ ($7.75 \times 10^{-17}$\*) | $0.835 \cdot 2^{-35}$ ($0.5934728012 \cdot 2^{-35}$*) |
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2823766379*) | 0.31122 (0.2993752*) |
