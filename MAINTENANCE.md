@@ -210,6 +210,18 @@ Settled, so they need not be reopened:
   for 93a and 90a on 19 Dec, but it no longer decides anything. It does not
   reach the 14 Dec 89c/89d outcome, which turned on a declared-automated
   replay and on scope, not on the conflict.
+* **An asterisked submission needs only minimal quality and evidence of care;
+  a fully automated one is acceptable.** Decided 28 Dec 2026 by the
+  maintainer, answering @chaser940428-pixel on #1578: "For an asterisked
+  submission, only minimal standards of quality and evidence of care are
+  required, to avoid spam or frivolous submissions; a fully automated
+  submission would be fine if you find that due diligence has been performed
+  and no red flags of carelessness are raised. The human requirements are more
+  for the non-asterisked submissions." So a disclosure such as "the
+  contributor has not checked the mathematical argument" (#1578, #1601) does
+  not by itself block an asterisked row. Due diligence means a pinned or
+  archived certificate, matching digests, an accurately stated claim, and an
+  honest contribution note. The bar for clearing a marker is unchanged.
 * **Two unrefereed, AI-assisted preprints asserting the same theorem do not
   clear a marker between them.** Decided 21 Dec 2026 by the maintainer, on
   #1246 (23b, $1/4$). The row rests on a Hadamard-order gap theorem claimed by
