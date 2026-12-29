@@ -13,6 +13,8 @@ believes about column order.
 
 Run:  python scripts/test_abbrev_readme.py
 """
+import contextlib
+import io
 import os
 import sys
 
@@ -121,8 +123,14 @@ def test_main_refuses_to_write_when_a_row_is_inconsistent(tmp="_abbrev_tmp.md"):
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(_readme("0.30282527954", "0.30282527941"))
     try:
-        assert abbrev_readme.main(["--fix", "--path", path]) == 2, \
-            "an impossible enclosure must stop the write"
+        # Capture the tool's own "BEFORE: ... exceeds upper" message: printed to
+        # stdout it opened the daily report's Tests block looking like a real
+        # inversion on main (28 Dec). Assert on it instead of letting it leak.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = abbrev_readme.main(["--fix", "--path", path])
+        assert rc == 2, "an impossible enclosure must stop the write"
+        assert "exceeds upper" in out.getvalue(), out.getvalue()
         with open(path, encoding="utf-8") as fh:
             assert "0.30282527954" in fh.read(), "nothing may be written"
     finally:
