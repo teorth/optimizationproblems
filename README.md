@@ -176,7 +176,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [107](https://teorth.github.io/optimizationproblems/constants/107a.html) | Turán's tetrahedron density | $\frac{5}{9}$ | 0.55753 (0.5573006058*) |
 | [108a](https://teorth.github.io/optimizationproblems/constants/108a.html) | Granville–Lumley constant $c\_+$ | 1.010123 (1.081996754*) | $e^\gamma \approx 1.781072418$ |
 | [108b](https://teorth.github.io/optimizationproblems/constants/108b.html) | Granville–Lumley constant $c\_-$ | $0$ | $\frac12 e^\gamma \approx 0.8905362090$ |
-| [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) | Planar Euclidean minimum spanning tree constant | 0.6289 (0.6433831*) | 0.7072 (0.6573556*) |
+| [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) | Planar Euclidean minimum spanning tree constant | 0.6289 (0.6433831*) | 0.7072 (0.656894*) |
 | [109b](https://teorth.github.io/optimizationproblems/constants/109b.html) | Three-dimensional random Euclidean minimum spanning tree constant | 0.5539 (0.643111*) | 0.6980 (0.6622*) |
 | [110a](https://teorth.github.io/optimizationproblems/constants/110a.html) | Minimum number of hyperplanes slicing all edges of the 7-cube | 5 (6*) | 6 |
 | [110b](https://teorth.github.io/optimizationproblems/constants/110b.html) | Minimum number of hyperplanes slicing all edges of the 8-cube | 5 (7*) | 7 |
