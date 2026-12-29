@@ -191,7 +191,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 (0.69160664*) |
 | [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524352*) | 0.526750 (0.524485*) |
 | [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787585*) |
-| [117](https://teorth.github.io/optimizationproblems/constants/117a.html) | Reverse Sidorenko constant for linear extensions | 1.123 (1.1426*) | $\pi/2$ |
+| [117](https://teorth.github.io/optimizationproblems/constants/117a.html) | Reverse Sidorenko constant for linear extensions | 1.123 ($>1.14411$\*) | $\pi/2$ |
 | [118](https://teorth.github.io/optimizationproblems/constants/118a.html) | Montgomery–Vaughan weighted Hilbert inequality constant | 3.141592670 (3.158113349*) | 4.020147331 (3.158113350*) |
 
 
