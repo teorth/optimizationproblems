@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [30a](https://teorth.github.io/optimizationproblems/constants/30a.html) **Improved upper bound (unverified)** by magnusButler [MB2026-30a], 29 Dec 2026. A 768-state automaton gives $C\_{30} \le 12.477359$\*, improving on $12.489962$\* [Magnus2026-30a]. [Lean proof](https://github.com/TMagnusN/1324/blob/c886277f1f41cb0ca3bf65a498969df58bf4e9bf915912ab4f596f71316ae81b/lean/Solution.lean#L13-L29).
 - [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) **lower bound (unverified)** $0.644813217842$\* by the Hazenix project, 29 Dec 2026 [Haz2026-109a]. An eight-edge bypass search and component estimates through size 20.
 - [112a](https://teorth.github.io/optimizationproblems/constants/112a.html) **lower bound (unverified)** $0.558424627$\* by the Hazenix project, 29 Dec 2026 [Haz2026-109a]. The full lower sum for 109a times the Steiner ratio bound of [Bar2026-43a].
 - [109a](https://teorth.github.io/optimizationproblems/constants/109a.html), [112a](https://teorth.github.io/optimizationproblems/constants/112a.html) **Improved lower bounds (unverified)** by Zi-Ning Ye, 29 Dec 2026. Ordered components of sizes 5 through 20 give $C\_{109}>0.64350573$\* (previously $0.6433831$\*); the planar Steiner ratio gives $C\_{112a}>0.5572923$\* (previous table entry $0.5506$\*). [Preprint and two verification programs](https://doi.org/10.5281/zenodo.25751914).
