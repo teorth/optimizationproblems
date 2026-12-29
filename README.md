@@ -59,7 +59,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [21a](https://teorth.github.io/optimizationproblems/constants/21a.html) | de Bruijn–Newman constant | 0 | 0.2 (0*) |
 | [21b](https://teorth.github.io/optimizationproblems/constants/21b.html) | de Bruijn–Newman constant of the principal Epstein zeta function of discriminant −15 | >0.3052707130 | <0.3052707131* |
 | [21c](https://teorth.github.io/optimizationproblems/constants/21c.html) | de Bruijn–Newman constant of the Davenport–Heilbronn function | >0.2306073618* | <0.2306073619* |
-| [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (6.138*) | 9.3405 (8.56883928*) |
+| [22a](https://teorth.github.io/optimizationproblems/constants/22a.html) | Tight knot constant | 1.647 (6.138*) | 9.3405 (8.568830825*) |
 | [22b](https://teorth.github.io/optimizationproblems/constants/22b.html) | Tight alternating knot constant | 0.0833 (1.81846*) | 6.9688 (6.961982327*) |
 | [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) | Minimum Length of Nontrivial Knots | 31.32 (32.74293447*) | 32.7429345 (32.74293448*) |
 | [22d](https://teorth.github.io/optimizationproblems/constants/22d.html) | Minimum distortion of a trefoil | $5\pi/3$ (6.904799334*) | 6.904799335* |
