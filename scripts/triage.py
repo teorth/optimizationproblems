@@ -33,8 +33,9 @@ Usage:
   python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
                             [--stale-report FILE] [--allow-behind]
 
-Refuses to run when HEAD is behind origin/main: every bucket is computed against
-the local tree, so a stale clone does not degrade the report, it invents one.
+Refuses to run in a shallow clone or when HEAD is behind origin/main: every
+bucket is computed against the local tree, so truncated or stale history does
+not degrade the report, it invents one.
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -243,6 +244,24 @@ def require_current_clone(allow_behind=False):
     if n:
         print("warning: HEAD is %d commit(s) behind origin/main and --allow-behind "
               "was given; buckets below may be fiction" % n)
+
+
+def require_full_history(cwd=None):
+    """Refuse to triage in a shallow clone, where a merge base can be wrong.
+
+    `git merge-base` in a shallow clone does not always fail. It can return an
+    older commit reachable through a merged side branch, and the diff from there
+    credits the branch with everything that landed on `main` in between. In a
+    `--depth 50` clone of `0a990b5`, #803 gets a merge base of 11 Dec (`fe73372`)
+    instead of 14 Dec (`13dfdb3`): 85 changed files instead of 3, and phantom
+    two-member clusters with unrelated branches. Fast-forwarding does not help.
+    """
+    p = subprocess.run(["git", "rev-parse", "--is-shallow-repository"],
+                       capture_output=True, text=True, cwd=cwd)
+    if p.returncode == 0 and (p.stdout or "").strip() == "true":
+        die("this clone is shallow, so merge bases can be wrong and unrelated "
+            "branches can be reported as clusters (#803 on 28 Dec). Run "
+            "`git fetch --unshallow origin` first.")
 
 
 def gh_api(path):
@@ -1098,6 +1117,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = a.root
 
+    require_full_history()
     require_current_clone(a.allow_behind)
 
     raw = gh_paged("repos/%s/pulls?state=open" % a.repo)

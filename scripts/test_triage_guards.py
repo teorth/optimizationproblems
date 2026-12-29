@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Tests for the two triage guards added 19 Dec.
+r"""Tests for the triage guards.
 
 `_removed_rows` exists because of #1273, which rewrote its own `141/44` row into
 `16/5` when its preprint reached v2 -- same author, same reference key -- and
@@ -11,20 +11,26 @@ which still said "previously 141/44*", gave it away.
 bucket was computed against the stale tree, reporting 13 unrelated branches as one
 "cluster of 14" across nine pages none of them had touched.
 
+`require_full_history` exists because in a shallow clone `git merge-base` can
+return an older commit reachable through a merged branch instead of failing. In
+a `--depth 50` clone of `0a990b5`, #803 got an 11 Dec merge base instead of
+14 Dec and was paired in phantom two-member clusters with unrelated branches.
+
 Run via scripts/test_all.py.
 """
 import os
 import subprocess
 import sys
 import tempfile
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from pathlib import Path
 from unittest import SkipTest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import triage  # noqa: E402
 from triage import (_filled_rows, _removed_rows, behind_origin,  # noqa: E402
-                    require_current_clone)
+                    require_current_clone, require_full_history)
 
 HEAD = "## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n"
 UP = "## Known upper bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n"
@@ -243,3 +249,28 @@ def test_an_unknown_origin_does_not_stop_the_run():
     finally:
         triage.behind_origin = _saved
     assert "unchecked" in out.getvalue(), out.getvalue()
+
+
+# --- require_full_history ---------------------------------------------------
+
+def test_a_shallow_clone_stops_the_run_until_unshallowed():
+    with tempfile.TemporaryDirectory() as tmp:
+        origin = os.path.join(tmp, "origin")
+        clone = os.path.join(tmp, "clone")
+        os.makedirs(origin)
+        _git(tmp, "init", "-q", "-b", "main", origin)
+        for name in ("a.txt", "b.txt"):
+            with open(os.path.join(origin, name), "w", encoding="utf-8") as f:
+                f.write(name + "\n")
+            _git(origin, "add", name)
+            _git(origin, "commit", "-qm", name)
+        _git(tmp, "clone", "-q", "--depth", "1", Path(origin).as_uri(), clone)
+        with redirect_stderr(StringIO()) as errors:
+            try:
+                require_full_history(cwd=clone)
+            except SystemExit as exc:
+                assert exc.code == 2 and "--unshallow" in errors.getvalue()
+            else:
+                raise AssertionError("a shallow clone must stop the run")
+        _git(clone, "fetch", "-q", "--unshallow", "origin")
+        require_full_history(cwd=clone)
