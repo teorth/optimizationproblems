@@ -11,6 +11,7 @@ checking first.
 ## The pass
 
 ```sh
+git fetch --unshallow origin          # first, in any shallow clone (the cloud session's is); triage.py refuses to run without it
 python scripts/check_pages.py        # the gate: must end "0 errors"; W and I are advisory
 python scripts/test_all.py           # every test in scripts/test_*.py; must end "0 failed"
 python scripts/triage.py             # sorts the open pull requests
@@ -20,6 +21,14 @@ python scripts/check_stale.py main triage/prN   # advisory: what resolving a bra
 python scripts/sync_readme.py        # advisory: README cell halves behind their page
 python scripts/abbrev_readme.py      # advisory: README cells over ten significant figures
 ```
+
+**Unshallow first.** Since #1627 (28 Dec) `triage.py` exits 2 in a shallow clone,
+because there `git merge-base` can silently return an older base and invent
+clusters (the phantom 60-page #803 of 28 Dec). `check_stale.py` has the same
+requirement. `git rev-parse --is-shallow-repository` says which you have; the
+GitHub workflow already fetches full history, the scheduled cloud session does not.
+Since #1629 `triage.py` also prints an `OPEN ISSUES` section, since replays are
+sometimes posted as issues (#1498); close an issue once what it reports is on the page.
 
 The first three are the gate and are stdlib-only, so they run anywhere with no
 install step. The audits are advisory and may be skipped on a pass that is
@@ -210,6 +219,18 @@ Settled, so they need not be reopened:
   for 93a and 90a on 19 Dec, but it no longer decides anything. It does not
   reach the 14 Dec 89c/89d outcome, which turned on a declared-automated
   replay and on scope, not on the conflict.
+* **An asterisked submission needs only minimal quality and evidence of care;
+  a fully automated one is acceptable.** Decided 28 Dec 2026 by the
+  maintainer, answering @chaser940428-pixel on #1578: "For an asterisked
+  submission, only minimal standards of quality and evidence of care are
+  required, to avoid spam or frivolous submissions; a fully automated
+  submission would be fine if you find that due diligence has been performed
+  and no red flags of carelessness are raised. The human requirements are more
+  for the non-asterisked submissions." So a disclosure such as "the
+  contributor has not checked the mathematical argument" (#1578, #1601) does
+  not by itself block an asterisked row. Due diligence means a pinned or
+  archived certificate, matching digests, an accurately stated claim, and an
+  honest contribution note. The bar for clearing a marker is unchanged.
 * **Two unrefereed, AI-assisted preprints asserting the same theorem do not
   clear a marker between them.** Decided 21 Dec 2026 by the maintainer, on
   #1246 (23b, $1/4$). The row rests on a Hadamard-order gap theorem claimed by

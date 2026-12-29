@@ -33,8 +33,9 @@ Usage:
   python3 scripts/triage.py [--json FILE] [--repo OWNER/NAME] [--no-comments]
                             [--stale-report FILE] [--allow-behind]
 
-Refuses to run when HEAD is behind origin/main: every bucket is computed against
-the local tree, so a stale clone does not degrade the report, it invents one.
+Refuses to run in a shallow clone or when HEAD is behind origin/main: every
+bucket is computed against the local tree, so truncated or stale history does
+not degrade the report, it invents one.
 
 Requires `gh` on PATH and authenticated. Pure standard library otherwise.
 """
@@ -175,6 +176,53 @@ def post_merge_comments(comments, merged_at, owner=None):
     return out
 
 
+def open_issues(issues, comments=(), owner=None):
+    """Open non-PR issues that may carry a replay, dispute, or question.
+
+    Contributors sometimes post an independent replay or an error report as an
+    issue rather than on a merged PR thread (#1498 on 110a/110b, #654 on 100a,
+    #348, #349, #352 and #353). `COMMENTS AFTER MERGE` only looks at merged pull
+    requests, so those sit unseen until someone checks the issues tab by hand.
+
+    `issues` is the raw list from `repos/<repo>/issues?state=open` (entries
+    with a `pull_request` key are skipped). Bot-authored issues (such as the
+    automated `Maintenance report` on #511) are skipped. Maintainer-authored
+    issues are skipped unless someone else has posted a non-bot comment on
+    them, and only non-owner non-bot text is scanned for signals. `comments`
+    is the same `[(number, login, body, created_iso)]` sequence passed to
+    `post_merge_comments` (the latest 800 repository comments, 8 pages of 100),
+    so older replies on maintainer-authored issues fall outside that window.
+    Returns `[(number, when, author, title, signals)]` sorted by issue number.
+    """
+    owner = OWNER if owner is None else owner
+    by_num = collections.defaultdict(list)
+    for n, who, body, when in comments:
+        if who == owner or who.endswith("[bot]"):
+            continue
+        by_num[n].append((when, who, body))
+    out = []
+    for r in issues:
+        if "pull_request" in r:
+            continue
+        user = r.get("user") or {}
+        who = user.get("login", "")
+        if user.get("type") == "Bot" or who.endswith("[bot]"):
+            continue
+        n = r["number"]
+        title = (r.get("title") or "").strip()
+        body = r.get("body") or ""
+        extra = by_num.get(n, [])
+        if who == owner and not extra:
+            continue
+        texts = ([] if who == owner else [title + "\n" + body]) + [b for _, _, b in extra]
+        signals = [name for name, rx in (("replay", REPLAY), ("objection", OBJECT))
+                   if any(rx.search(t) for t in texts)]
+        when = max([r.get("created_at") or ""] + [w for w, _, _ in extra])
+        out.append((n, when, who, title, signals))
+    out.sort(key=lambda row: row[0])
+    return out
+
+
 def die(msg):
     """Stop with a non-zero exit. Never report an empty queue we cannot see."""
     sys.stderr.write("triage.py: %s\n" % msg)
@@ -243,6 +291,24 @@ def require_current_clone(allow_behind=False):
     if n:
         print("warning: HEAD is %d commit(s) behind origin/main and --allow-behind "
               "was given; buckets below may be fiction" % n)
+
+
+def require_full_history(cwd=None):
+    """Refuse to triage in a shallow clone, where a merge base can be wrong.
+
+    `git merge-base` in a shallow clone does not always fail. It can return an
+    older commit reachable through a merged side branch, and the diff from there
+    credits the branch with everything that landed on `main` in between. In a
+    `--depth 50` clone of `0a990b5`, #803 gets a merge base of 11 Dec (`fe73372`)
+    instead of 14 Dec (`13dfdb3`): 85 changed files instead of 3, and phantom
+    two-member clusters with unrelated branches. Fast-forwarding does not help.
+    """
+    p = subprocess.run(["git", "rev-parse", "--is-shallow-repository"],
+                       capture_output=True, text=True, cwd=cwd)
+    if p.returncode == 0 and (p.stdout or "").strip() == "true":
+        die("this clone is shallow, so merge bases can be wrong and unrelated "
+            "branches can be reported as clusters (#803 on 28 Dec). Run "
+            "`git fetch --unshallow origin` first.")
 
 
 def gh_api(path):
@@ -1098,6 +1164,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = a.root
 
+    require_full_history()
     require_current_clone(a.allow_behind)
 
     raw = gh_paged("repos/%s/pulls?state=open" % a.repo)
@@ -1300,6 +1367,11 @@ def main(argv=None):
                      if r.get("merged_at") and r["merged_at"] >= cutoff}
         late = post_merge_comments(closed_comments, merged_at)
 
+    issues = []
+    if not a.no_comments:
+        raw_issues = gh_paged("repos/%s/issues?state=open" % a.repo)
+        issues = open_issues(raw_issues, closed_comments)
+
     for kind in ("SUPERSEDED", "MERGEABLE", "CLUSTER", "HOLD", "HELD"):
         rows = [r for r in out if r["kind"] == kind]
         print("=" * 78)
@@ -1338,6 +1410,15 @@ def main(argv=None):
                 print("  #%-4d %s %-16s %s%s" % (n, when[:10], who[:16], first[:70],
                                                "  [%s]" % ",".join(signals) if signals else ""))
 
+    if issues:
+        print("=" * 78)
+        print("OPEN ISSUES  (%d)" % len(issues))
+        print("=" * 78)
+        print("  Read each issue: a replay, dispute or question may sit outside PR threads.")
+        for n, when, who, title, signals in issues:
+            print("  #%-4d %s %-16s %s%s" % (n, when[:10], who[:16], title[:70],
+                                           "  [%s]" % ",".join(signals) if signals else ""))
+
     clusters = {slot_label(s_): sorted(v) for s_, v in races.items()}
     candidates = consolidations(prs, races, separate)
     if clusters:
@@ -1374,6 +1455,7 @@ def main(argv=None):
     if a.json:
         json.dump({"prs": out, "clusters": clusters, "consolidations": candidates,
                    "comments_after_merge": {str(k): v for k, v in late.items()},
+                   "open_issues": issues,
                    "consolidation_requested": {str(k): v for k, v in asked.items()}}, open(a.json, "w", encoding="utf-8"),
                   indent=1)
         print("\nwrote %s" % a.json)
