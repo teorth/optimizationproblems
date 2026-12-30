@@ -231,6 +231,29 @@ Settled, so they need not be reopened:
   not by itself block an asterisked row. Due diligence means a pinned or
   archived certificate, matching digests, an accurately stated claim, and an
   honest contribution note. The bar for clearing a marker is unchanged.
+* **Retracted unpublished entries are removed, not kept as history.** Decided
+  30 Dec 2026 by the maintainer on 22a (issue #1641): when a source was never
+  formally published or accepted through citations, and its authors have
+  withdrawn it on their own pages, "there is no pressing need to record the
+  retractions to keep the literature record intact ... we can just remove all
+  retracted entries and roll back to the entries that meet the database
+  standards." Applied to [Col2026-22a] (6.138\*) and [Tir2026-22a-v3]
+  (6.128\*): rows, references, contribution notes and progress entries were
+  removed, and the cell rolled back. A refereed or widely cited source would
+  instead keep its row, struck through or annotated.
+* **An announcement alone does not qualify.** Decided 30 Dec 2026 by the
+  maintainer on #1687 (12a, 12b): a bound needs a public proof or a certificate
+  a reader can check, even for an asterisked row.
+* **A Lean proof that no registration covers does not clear a marker.**
+  Decided 30 Dec 2026 by the maintainer on #1677 (41b): the only Palomar
+  registration on the page covers the two-passage theorem, not the single-Z
+  constant, so the asterisk stays until `SingleZ.lean` is registered or the
+  result is refereed. #1677 is left open for that.
+* **Before posting, check a comment against `triage.py`'s patterns.** Agreed
+  30 Dec 2026 (from the 30 Dec pass): the pass posts as the owner, and an
+  `OBJECT` word such as "retract" in its own comment moves a branch to `HOLD`
+  on the next run. Write "remove", and run the draft through `fold_comment()`'s
+  `ASKED`/`OBJECT`/`REPLAY` regexes first.
 * **A superseded bound keeps its asterisk even when a stronger verified bound
   implies it.** Decided 29 Dec 2026 by the maintainer, answering @Dale-Dug on
   #541 about 21b's [Ray2026e] row: "I would keep the asterisk on superseded
