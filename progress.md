@@ -11,6 +11,8 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [1b](https://teorth.github.io/optimizationproblems/constants/1b.html) **improved lower and upper bounds (unverified):** $0.38076031$\* [NW2026-1b-lb5] $< C\_{1b} < 0.380854836212434185844690$\* [NW2026-1b-ub5] by Devin Wright (NIGHTFALL), 29 Dec 2026. Retargets Sonny’s prior pair via modular outward-rounded interval replay and exact integer convolution, respectively. [Both certificates and verification receipts](https://github.com/d3lefts/d3lefts/releases/tag/erdos-1b-retake-20261229).
+
 - [89g](https://teorth.github.io/optimizationproblems/constants/89g.html) **improved upper bound (unverified):** $C\_{89g} \le 0.591191325706 \cdot 2^{-35}$\* [Bus2026b-89g] by Vin Busquet, 29 Dec 2026 (previously $0.593472801178 \cdot 2^{-35}$\* [Bus2026-89g]): a step graphon on $16384$ equal blocks, of the same form with another permutation. [Description, proof of the count and program](https://github.com/computationalcore/ramsey-multiplicity/tree/1935bb2ce140781e2e189b2905c7195bf299a6a2).
 - [30a](https://teorth.github.io/optimizationproblems/constants/30a.html) **Improved upper bound (unverified)** by magnusButler [MB2026-30a], 29 Dec 2026. A 768-state automaton gives $C\_{30} \le 12.477359$\*, improving on $12.489962$\* [Magnus2026-30a]. [Lean proof](https://github.com/TMagnusN/1324/blob/c886277f1f41cb0ca3bf65a498969df58bf4e9bf915912ab4f596f71316ae81b/lean/Solution.lean#L13-L29).
 - [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) **lower bound (unverified)** $0.644813217842$\* by the Hazenix project, 29 Dec 2026 [Haz2026-109a]. An eight-edge bypass search and component estimates through size 20.
