@@ -64,7 +64,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [22c](https://teorth.github.io/optimizationproblems/constants/22c.html) | Minimum Length of Nontrivial Knots | 31.32 (32.74293447*) | 32.7429345 (32.74293448*) |
 | [22d](https://teorth.github.io/optimizationproblems/constants/22d.html) | Minimum distortion of a trefoil | $5\pi/3$ (6.904799334*) | 6.904799335* |
 | [22e](https://teorth.github.io/optimizationproblems/constants/22e.html) | Least Möbius energy of a nontrivial knot | 74.41204288\* | 74.41204289\* |
-| [22f](https://teorth.github.io/optimizationproblems/constants/22f.html) | Shortest paper Möbius band with knotted boundary | $\sqrt{3}$\* | 2.8219\* |
+| [22f](https://teorth.github.io/optimizationproblems/constants/22f.html) | Shortest paper Möbius band with knotted boundary | 2.060* | 2.783721143* |
 | [22g](https://teorth.github.io/optimizationproblems/constants/22g.html) | Least folded ribbonlength of a nontrivial knot | $5/22$\* | $4\sqrt{3}$\* |
 | [23a](https://teorth.github.io/optimizationproblems/constants/23a.html) | Smallest unsolved instance of the Hadamard conjecture | 2396 (3452*) | $\infty$ |
 | [23b](https://teorth.github.io/optimizationproblems/constants/23b.html) | Minimal condition number decay for sign matrices | $\frac{5}{23}$ (1/4*) | $1/2$ |
