@@ -186,8 +186,8 @@ Bounds for which the level of available verification is currently at minimal lev
 | [111](https://teorth.github.io/optimizationproblems/constants/111a.html) | Maximum number of triangulations of a planar point set | 9.083095 (9.083096545*) | 30 (27.2727273*) |
 | [112a](https://teorth.github.io/optimizationproblems/constants/112a.html) | Random Euclidean Steiner tree constant | 0.5382 (0.558424627*) | 0.7072 (0.6500859*) |
 | [112b](https://teorth.github.io/optimizationproblems/constants/112b.html) | Three-dimensional random Euclidean Steiner tree constant | 0.3434 (0.43581321*) | 0.6980 (0.6509*) |
-| [113a](https://teorth.github.io/optimizationproblems/constants/113a.html) | Planar random Euclidean minimum matching constant | 0.25 (0.2740588764*) | 0.40106 (0.37465*) |
-| [113b](https://teorth.github.io/optimizationproblems/constants/113b.html) | Three-dimensional random Euclidean minimum matching constant | 0.2769 (0.2945778054*) | 0.4188 (0.3990*) |
+| [113a](https://teorth.github.io/optimizationproblems/constants/113a.html) | Planar random Euclidean minimum matching constant | 0.25 (0.2770788094*) | 0.40106 (0.37465*) |
+| [113b](https://teorth.github.io/optimizationproblems/constants/113b.html) | Three-dimensional random Euclidean minimum matching constant | 0.2769 (0.2961535685*) | 0.4188 (0.3990*) |
 | [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 (0.69160664*) |
 | [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524352*) | 0.526750 (0.524485*) |
 | [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787585*) |
