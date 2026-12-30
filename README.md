@@ -152,7 +152,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [89b](https://teorth.github.io/optimizationproblems/constants/89b.html) | Ramsey multiplicity constant of $K\_5$ | 0.00152415 (0.0015241619*) | 0.001648779435 |
 | [89c](https://teorth.github.io/optimizationproblems/constants/89c.html) | Ramsey multiplicity constant of $K\_6$ | $0.00003312392411$ ($0.00003402169388$\*) | $0.7406877630 \cdot 2^{-14}$ |
 | [89d](https://teorth.github.io/optimizationproblems/constants/89d.html) | Ramsey multiplicity constant of $K\_7$ | $1/\binom{539}{6}$ ($2.503450279 \times 10^{-8}$\*) | $0.6869 \cdot 2^{-20}$ ($0.6613724388 \cdot 2^{-20}$*) |
-| [89e](https://teorth.github.io/optimizationproblems/constants/89e.html) | Ramsey multiplicity constant of $K\_8$ | $1/\binom{3432}{8}$ ($3.04 \times 10^{-12}$\*) | $0.7002 \cdot 2^{-27}$ ($0.6125409286 \cdot 2^{-27}$*) |
+| [89e](https://teorth.github.io/optimizationproblems/constants/89e.html) | Ramsey multiplicity constant of $K\_8$ | $1/\binom{3432}{8}$ ($3.04 \times 10^{-12}$\*) | $0.7002 \cdot 2^{-27}$ ($0.6125377816 \cdot 2^{-27}$*) |
 | [89f](https://teorth.github.io/optimizationproblems/constants/89f.html) | Three-colour Ramsey multiplicity exponent of complete graphs | $\frac12\log 3 \approx 0.54931$ (0.6126*) | $\frac52\log 3 \approx 2.74653$ (2.11*) |
 | [89g](https://teorth.github.io/optimizationproblems/constants/89g.html) | Ramsey multiplicity constant of $K\_9$ | $1/\binom{12870}{9}$ ($7.75 \times 10^{-17}$\*) | $0.835 \cdot 2^{-35}$ ($0.5911913258 \cdot 2^{-35}$*) |
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2823766379*) | 0.31122 (0.2993752*) |
