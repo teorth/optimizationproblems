@@ -83,7 +83,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [32](https://teorth.github.io/optimizationproblems/constants/32a.html) | Constant term of one-shot channel simulation | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ | $(1-\gamma)\log_2 e-\log_2\log_2 e \approx 0.0811825$ |
 | [33](https://teorth.github.io/optimizationproblems/constants/33a.html) | Ihara constant over $\mathbb{F}_2$ | 0.3187817390 (0.3573509300*) | $\sqrt{2}-1 \approx 0.41421$ |
 | [34](https://teorth.github.io/optimizationproblems/constants/34a.html) | Falconer distance problem in $\mathbb{R}^2$ | 1 | 1 |
-| [35a](https://teorth.github.io/optimizationproblems/constants/35a.html) | Gradient Descent Exponent | $\log_2(1+\sqrt{2}) \approx 1.271553303$ (1.271553303*) | $\log_2(1+\sqrt{2}) \approx 1.2716$ (1.271553304*) |
+| [35a](https://teorth.github.io/optimizationproblems/constants/35a.html) | Gradient Descent Exponent | $\log_2(1+\sqrt{2}) \approx 1.271553303$ | $\log_2(1+\sqrt{2}) \approx 1.271553303$ |
 | [35b](https://teorth.github.io/optimizationproblems/constants/35b.html) | Deterministic Heavy-Ball Exponent (Bounded Momentum) | $\log_2(1+\sqrt{2}) \approx 1.2716$ | $\frac{1+\sqrt{5}}{2} \approx 1.6180$ ($\log_2(1+\sqrt{2}) \approx 1.2716$\*) |
 | [36a](https://teorth.github.io/optimizationproblems/constants/36a.html) | Sphere packing density in $\mathbb{R}^4$ | $\pi^2/16 \approx 0.616850$ | 0.627283 (0.626804*) |
 | [36b](https://teorth.github.io/optimizationproblems/constants/36b.html) | Lattice sphere packing density exponent in high dimensions | 2 (3*) | $\infty$ |
