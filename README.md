@@ -189,7 +189,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [113a](https://teorth.github.io/optimizationproblems/constants/113a.html) | Planar random Euclidean minimum matching constant | 0.25 (0.2816*) | 0.40106 (0.3659741549*) |
 | [113b](https://teorth.github.io/optimizationproblems/constants/113b.html) | Three-dimensional random Euclidean minimum matching constant | 0.2769 (0.2997465999*) | 0.4188 (0.3990*) |
 | [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 (0.69160648*) |
-| [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524352*) | 0.526750 (0.524485*) |
+| [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524370*) | 0.526750 (0.524435*) |
 | [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787585*) |
 | [117](https://teorth.github.io/optimizationproblems/constants/117a.html) | Reverse Sidorenko constant for linear extensions | 1.123 (1.145209*) | $\pi/2$ |
 | [118](https://teorth.github.io/optimizationproblems/constants/118a.html) | Montgomery–Vaughan weighted Hilbert inequality constant | 3.141592670 (3.158113349*) | 4.020147331 (3.158113350*) |
