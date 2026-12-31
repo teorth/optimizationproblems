@@ -48,6 +48,9 @@ It catches the defects that CONTRIBUTING.md describes and that have needed manua
       README.md until 14 Dec 2026 and now lives in progress.md; both files are read, so a
       stray entry left behind in the README is still caught
   E9  progress.md is missing
+  E10 a block of bound-table rows with no header separator: a row cut off from its table by a
+      blank line (or stranded in another section). kramdown starts a new header-less table there,
+      while the checks here still read its numbers (#1664, and #1681/#1686 on 30 Dec 2026)
   W4  a bold bullet heading ("- **Name.**") repeated within one section (same cause)
   I1  constants/ page not linked from the README (often intentional while a number is assigned)
   I2  a README cell half that W1, W6 and W7 cannot check, because it is a closed form rather
@@ -282,6 +285,31 @@ def control_damage(path, rel):
             out.append(("E5", f"{rel}:{ln}",
                         f"character U+{o:04X} inside the line ({why})"))
             break
+    return out
+
+
+_TABLE_SEP = re.compile(r"^\|?\s*:?-{3,}")
+
+
+def orphaned_rows(lines, rel):
+    """E10: a run of "| a | b | c |" lines, outside display math, with no "| --- |" separator line in it.
+    A blank line ends a kramdown table, so a bound row appended after one renders as a separate,
+    header-less table; this file would still read the number out of it, so nothing else sees it."""
+    out, display, i = [], False, 0
+    while i < len(lines):
+        st = lines[i].strip()
+        if st.startswith("$$") and st.count("$$") == 1:
+            display = not display
+        if display or not st.startswith("|"):
+            i += 1
+            continue
+        j = i
+        while j < len(lines) and lines[j].strip().startswith("|"):
+            j += 1
+        block = [b.strip() for b in lines[i:j]]
+        if block[0].count("|") >= 4 and not any(_TABLE_SEP.match(b) for b in block):
+            out.append(("E10", f"{rel}:{i + 1}", f"{len(block)} table row(s) with no header separator: a row cut off from its table by a blank line"))
+        i = j
     return out
 
 
@@ -927,6 +955,7 @@ def main(root, check_order=False):
         problems += conflict_markers(os.path.join(const_dir, fname), rel)
         pages[fname[:-3]] = lines
         problems += page_damage(os.path.join(const_dir, fname), rel)
+        problems += orphaned_rows(text.split("\n"), rel)
         problems += literal_math_rows(text, rel)
         if check_order:
             problems += bound_order(text, rel)

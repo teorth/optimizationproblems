@@ -515,6 +515,17 @@ def test_w15_progress_order():
     assert check_pages.entry_date(lines[4]).isoformat() == "2026-12-24"
 
 
+def test_orphaned_bound_rows_are_an_error():
+    """#1664, #1681 and #1686 (30 Dec) appended a row after a blank line, off its table."""
+    head = ["## Known lower bounds", "", "| Bound | Reference | Comments |", "| ----- | --------- | -------- |",
+            "| $1$ | [A] | x |"]
+    assert check_pages.orphaned_rows(head + ["| $2$ | [B] | y |"], "p.md") == []
+    out = check_pages.orphaned_rows(head + ["", "| $2$ | [B] | y |"], "p.md")
+    assert [(c, w) for c, w, _ in out] == [("E10", "p.md:7")], out
+    # Display math with absolute values is not a table.
+    assert check_pages.orphaned_rows(["$$", "|A - A| \\le |A + A|^{C} | x |", "$$"], "p.md") == []
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
