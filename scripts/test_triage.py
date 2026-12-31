@@ -754,6 +754,59 @@ def test_post_merge_comments():
     assert who == "alice" and first.startswith("Replayed")
 
 
+def test_open_issues_skips_prs_and_bots_and_flags_replays():
+    issues = [
+        {"number": 10, "title": "a PR", "user": {"login": "alice"},
+         "body": "replayed", "created_at": "2026-12-26T00:00:00Z",
+         "pull_request": {}},
+        {"number": 511, "title": "Maintenance report",
+         "user": {"login": "github-actions[bot]"}, "body": "replayed",
+         "created_at": "2026-12-02T00:00:00Z"},
+        {"number": 512, "title": "Bot check",
+         "user": {"login": "auto-checker", "type": "Bot"}, "body": "replayed",
+         "created_at": "2026-12-26T00:00:00Z"},
+        {"number": 1498, "title": "110a, 110b: independent replay: PASS",
+         "user": {"login": "Lastoneparis"}, "body": "I replayed both.",
+         "created_at": "2026-12-26T00:01:27Z"},
+        {"number": 1500, "title": "Scope question",
+         "user": {"login": "bob"}, "body": "Does this constant belong?",
+         "created_at": "2026-12-27T00:00:00Z"},
+        {"number": 1501, "title": "3e check",
+         "user": {"login": "carol"}, "body": "This claim is incorrect.",
+         "created_at": "2026-12-27T12:00:00Z"},
+    ]
+    out = triage.open_issues(issues)
+    assert [r[0] for r in out] == [1498, 1500, 1501], out
+    assert out[0][2] == "Lastoneparis" and out[0][4] == ["replay"]
+    assert out[1][2] == "bob" and out[1][4] == []
+    assert out[2][2] == "carol" and out[2][4] == ["objection"]
+
+
+def test_open_issues_owner_issue_needs_third_party_comment():
+    issues = [
+        {"number": 20, "title": "owner only",
+         "user": {"login": triage.OWNER}, "body": "replayed earlier",
+         "created_at": "2026-12-20T00:00:00Z"},
+        {"number": 21, "title": "owner with reply",
+         "user": {"login": triage.OWNER}, "body": "replayed earlier",
+         "created_at": "2026-12-20T00:00:00Z"},
+        {"number": 22, "title": "owner with replay reply",
+         "user": {"login": triage.OWNER}, "body": "please check",
+         "created_at": "2026-12-20T00:00:00Z"},
+    ]
+    comments = [
+        (20, triage.OWNER, "follow-up", "2026-12-21T00:00:00Z"),
+        (20, "helper[bot]", "automated note", "2026-12-21T01:00:00Z"),
+        (21, "dana", "Here is the value I found.", "2026-12-25T08:00:00Z"),
+        (22, "eve", "independently replayed and confirmed", "2026-12-25T09:00:00Z"),
+        (22, "helper[bot]", "later bot note", "2026-12-26T09:00:00Z"),
+    ]
+    out = triage.open_issues(issues, comments)
+    assert [r[0] for r in out] == [21, 22], out
+    assert out[0][1] == "2026-12-25T08:00:00Z" and out[0][4] == []
+    assert out[1][1] == "2026-12-25T09:00:00Z" and out[1][4] == ["replay"]
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
