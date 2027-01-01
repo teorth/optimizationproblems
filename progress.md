@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [36a](https://teorth.github.io/optimizationproblems/constants/36a.html) Proposed upper bound $< 0.626277526998$\* [Sch2026-36a] by Andrew Adams Schoen, 31 Dec 2026. [A weighted kissing correction for four-dimensional sphere packing](https://github.com/andrewaschoen/optimization-constants-certificates/tree/53228ddac4ddfef172e53604478a7ff69aad1803/36a/weighted).
 - [114a](https://teorth.github.io/optimizationproblems/constants/114a.html) Proposed upper bound $< 0.688894$\* [Sch2026-114a] by Andrew Adams Schoen, 31 Dec 2026. [Angular fourth moments and the Pleijel constant of the square](https://github.com/andrewaschoen/optimization-constants-certificates/tree/f0a35489d04214ff665ed5fd83deb62a90afa6ad/114a/level-curves).
 - [102d](https://teorth.github.io/optimizationproblems/constants/102d.html) Proposed upper bound $< 0.8855967100$\* [Sch2026-102d] by Andrew Adams Schoen, 31 Dec 2026. [Coupled edge estimates for packing regular icosahedra](https://github.com/andrewaschoen/optimization-constants-certificates/tree/f0a35489d04214ff665ed5fd83deb62a90afa6ad/102d/edge-pairs).
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **improved upper bound (unverified)** $C\_{1d} \le 1.451299567136369013$\* [Cys2027-1d] by `cyanseek`, 1 Jan 2027 (previously $1.451299567136370362$\* [Pan2026-1d]).
