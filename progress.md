@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [102d](https://teorth.github.io/optimizationproblems/constants/102d.html) Proposed upper bound $< 0.8855967100$\* [Sch2026-102d] by Andrew Adams Schoen, 31 Dec 2026. [Coupled edge estimates for packing regular icosahedra](https://github.com/andrewaschoen/optimization-constants-certificates/tree/f0a35489d04214ff665ed5fd83deb62a90afa6ad/102d/edge-pairs).
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **improved upper bound (unverified)** $C\_{1d} \le 1.451299567136369013$\* [Cys2027-1d] by `cyanseek`, 1 Jan 2027 (previously $1.451299567136370362$\* [Pan2026-1d]).
 - [1d](https://teorth.github.io/optimizationproblems/constants/1d.html) **improved lower bound (unverified)** $C\_{1d} \ge 180000000/134999999$\* [Cys2027-1dL] by `cyanseek`, 1 Jan 2027 (previously $10^{12}/749999999769$\* [Arifuddin2026-1d]).
 - [113b](https://teorth.github.io/optimizationproblems/constants/113b.html) **improved upper bound (unverified):** $C\_{113b} \le 0.3934001066$\* [Yan2026-113b] by Yi Yuan Yang, 31 Dec 2026 (previously $0.3990$\* [Gup2026-3D]): columns that share a row of boxes, a look at $4 \times 4 \times 2$ parts of a box, moves that match four points at once, and an integer potential on $12248679 \cdot 8$ states. [Proof and programs](https://github.com/Paul4912/space-matching-bound/tree/f30ca7585795df47847633df08b94ad5f0d927a4).
