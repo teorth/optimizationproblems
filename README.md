@@ -185,7 +185,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) | Planar Euclidean minimum spanning tree constant | 0.6289 (0.6448525084*) | 0.683 (0.656894*) |
 | [109b](https://teorth.github.io/optimizationproblems/constants/109b.html) | Three-dimensional random Euclidean minimum spanning tree constant | 0.5539 (0.6432100963*) | 0.6980 (0.6585*) |
 | [110a](https://teorth.github.io/optimizationproblems/constants/110a.html) | Minimum number of hyperplanes slicing all edges of the 7-cube | 6 | 6 |
-| [110b](https://teorth.github.io/optimizationproblems/constants/110b.html) | Minimum number of hyperplanes slicing all edges of the 8-cube | 5 (7*) | 7 |
+| [110b](https://teorth.github.io/optimizationproblems/constants/110b.html) | Minimum number of hyperplanes slicing all edges of the 8-cube | 6 (7*) | 7 |
 | [111](https://teorth.github.io/optimizationproblems/constants/111a.html) | Maximum number of triangulations of a planar point set | 9.083095 (9.083096588*) | 30 (27.2727273*) |
 | [112a](https://teorth.github.io/optimizationproblems/constants/112a.html) | Random Euclidean Steiner tree constant | 0.5382 (0.5879224307*) | 0.7072 (0.649389626*) |
 | [112b](https://teorth.github.io/optimizationproblems/constants/112b.html) | Three-dimensional random Euclidean Steiner tree constant | 0.3434 (0.5492381140*) | 0.6980 (0.6472*) |
