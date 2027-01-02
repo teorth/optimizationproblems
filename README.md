@@ -157,7 +157,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [89e](https://teorth.github.io/optimizationproblems/constants/89e.html) | Ramsey multiplicity constant of $K\_8$ | $1/\binom{3432}{8}$ ($3.04 \times 10^{-12}$\*) | $0.7002 \cdot 2^{-27}$ ($0.6125377760 \cdot 2^{-27}$*) |
 | [89f](https://teorth.github.io/optimizationproblems/constants/89f.html) | Three-colour Ramsey multiplicity exponent of complete graphs | $\frac12\log 3 \approx 0.54931$ (0.6126*) | $\frac52\log 3 \approx 2.74653$ (2.11*) |
 | [89g](https://teorth.github.io/optimizationproblems/constants/89g.html) | Ramsey multiplicity constant of $K\_9$ | $1/\binom{12870}{9}$ ($7.75 \times 10^{-17}$\*) | $0.835 \cdot 2^{-35}$ ($0.5908608403 \cdot 2^{-35}$*) |
-| [89h](https://teorth.github.io/optimizationproblems/constants/89h.html) | Ramsey multiplicity constant of $K\_{11}$ | $1/\binom{184756}{11}$ | $0.835 \cdot 2^{-54}$ ($0.5888724929 \cdot 2^{-54}$*) |
+| [89h](https://teorth.github.io/optimizationproblems/constants/89h.html) | Ramsey multiplicity constant of $K\_{11}$ | $1/\binom{184756}{11}$ ($3.92105107 \times 10^{-32}$\*) | $0.835 \cdot 2^{-54}$ ($0.5888724929 \cdot 2^{-54}$*) |
 | [91](https://teorth.github.io/optimizationproblems/constants/91a.html) | Average edit distance between two random binary strings | 0.216276 (0.2823766379*) | 0.31122 (0.2993752*) |
 | [92](https://teorth.github.io/optimizationproblems/constants/92a.html) | Largest probability that X1+X2+X3 < 2X4 for iid nonnegative variables | 0.4006953723 | 0.4006953723 |
 | [93](https://teorth.github.io/optimizationproblems/constants/93a.html) | Positive sign uncertainty constant in dimension one | >0.3029511681* | 0.3032264356 (<0.3032199286*) |
