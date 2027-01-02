@@ -67,7 +67,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [22f](https://teorth.github.io/optimizationproblems/constants/22f.html) | Shortest paper Möbius band with knotted boundary | 2.062* | 2.783721143* |
 | [22g](https://teorth.github.io/optimizationproblems/constants/22g.html) | Least folded ribbonlength of a nontrivial knot | 3.363* | $2+2\sqrt{2}$\* |
 | [22h](https://teorth.github.io/optimizationproblems/constants/22h.html) | Pearl necklace number of the trefoil knot | 11 (15*) | 15 |
-| [22i](https://teorth.github.io/optimizationproblems/constants/22i.html) | Minimum ropelength of the figure-eight knot | 31.32 ($8\pi+15.6648$\*) | 42.0887 (42.08581197*) |
+| [22i](https://teorth.github.io/optimizationproblems/constants/22i.html) | Minimum ropelength of the figure-eight knot | 31.32 ($8\pi+15.68$\*) | 42.0887 (42.08581197*) |
 | [23a](https://teorth.github.io/optimizationproblems/constants/23a.html) | Smallest unsolved instance of the Hadamard conjecture | 2396 (3452*) | $\infty$ |
 | [23b](https://teorth.github.io/optimizationproblems/constants/23b.html) | Minimal condition number decay for sign matrices | $\frac{5}{23}$ (1/4*) | $1/2$ |
 | [23c](https://teorth.github.io/optimizationproblems/constants/23c.html) | Asymptotic counting exponent for partial Hadamard matrices | 1 | 2 |
