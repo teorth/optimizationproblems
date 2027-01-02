@@ -189,7 +189,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [112b](https://teorth.github.io/optimizationproblems/constants/112b.html) | Three-dimensional random Euclidean Steiner tree constant | 0.3434 (0.5492302202*) | 0.6980 (0.6472*) |
 | [113a](https://teorth.github.io/optimizationproblems/constants/113a.html) | Planar random Euclidean minimum matching constant | 0.25 (0.2816*) | 0.40106 (0.3659741549*) |
 | [113b](https://teorth.github.io/optimizationproblems/constants/113b.html) | Three-dimensional random Euclidean minimum matching constant | 0.2769 (0.2997465999*) | 0.4188 (0.3934001066*) |
-| [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 (0.688894*) |
+| [114](https://teorth.github.io/optimizationproblems/constants/114a.html) | Pleijel constant of the square | 0.6366197723 | 0.6916602732 (0.68820198*) |
 | [115](https://teorth.github.io/optimizationproblems/constants/115a.html) | Kagome lattice bond percolation critical probability | 0.522394 (0.524370*) | 0.526750 (0.524435*) |
 | [116](https://teorth.github.io/optimizationproblems/constants/116a.html) | Lieb–Oxford constant | 1.4442 | 1.450791777 (1.450787585*) |
 | [117](https://teorth.github.io/optimizationproblems/constants/117a.html) | Reverse Sidorenko constant for linear extensions | 1.123 (1.149764*) | $\pi/2$ (1.46*) |
