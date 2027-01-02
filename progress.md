@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [114a](https://teorth.github.io/optimizationproblems/constants/114a.html) **improved upper bound (unverified)** $< 0.688184601$\* for the Pleijel constant of the square, 2 Jan 2027 [Anon2027-114a]. Anonymous. The conditional bound uses a deficit of $1/199$ in the argument of [Guo2027-114a].
 - [109a](https://teorth.github.io/optimizationproblems/constants/109a.html) **improved lower bound (unverified)** $0.644852508451229411$\* for the planar Euclidean minimum spanning tree constant, 2 Jan 2027 [Anon2027-109a]. Anonymous. Eight disjoint crossing events replace the single six-box term of [Sch2026-109a] under the same assumptions.
 - [112b](https://teorth.github.io/optimizationproblems/constants/112b.html) **Improved lower bound (unverified)**. Anonymous, 2 Jan 2027, [Anon2027-112b]. A fixed-slice packing estimate in the framework of [Gast2027-ST] gives the conditional bound $C\_{112b}\ge 0.5492381140771231804041$\*.
 - [112a](https://teorth.github.io/optimizationproblems/constants/112a.html) **Improved lower bound (unverified)**. Anonymous, 2 Jan 2027, [Anon2027-112a]. A three-edge obstruction reduces the switching loss in [Gast2027-ST], giving the conditional lower bound $C\_{112a}\ge 0.5879224307412583027415$\*.
