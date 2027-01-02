@@ -176,7 +176,7 @@ Bounds for which the level of available verification is currently at minimal lev
 | [103](https://teorth.github.io/optimizationproblems/constants/103a.html) | Heilbronn triangle saving exponent | $1/622$ ($17/1494$\*) | $5/6$ |
 | [104](https://teorth.github.io/optimizationproblems/constants/104a.html) | Balance constant of finite posets | $\frac{5-\sqrt{5}}{10}+\varepsilon$ (0.3075*) | $1/3$ |
 | [105](https://teorth.github.io/optimizationproblems/constants/105a.html) | Gap exponent for consecutive perfect powers | $0$ ($\frac{1}{6}$\*) | $\frac{1}{6}$ |
-| [106](https://teorth.github.io/optimizationproblems/constants/106a.html) | Černý reset threshold constant | $0$ | $< 1/8$ ($< 0.11082$*) |
+| [106](https://teorth.github.io/optimizationproblems/constants/106a.html) | Černý reset threshold constant | $0$ | $< 1/8$ ($< 0.10975$*) |
 | [107](https://teorth.github.io/optimizationproblems/constants/107a.html) | Turán's tetrahedron density | $\frac{5}{9}$ | 0.55753 (0.5573006058*) |
 | [108a](https://teorth.github.io/optimizationproblems/constants/108a.html) | Granville–Lumley constant $c\_+$ | 1.010123 (1.081996754*) | $e^\gamma \approx 1.781072418$ |
 | [108b](https://teorth.github.io/optimizationproblems/constants/108b.html) | Granville–Lumley constant $c\_-$ | $0$ | $\frac12 e^\gamma \approx 0.8905362090$ |
