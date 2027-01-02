@@ -11,6 +11,7 @@ The table of constants, and the conventions these entries follow, are in
 
 ## Recent progress
 
+- [22k](https://teorth.github.io/optimizationproblems/constants/22k.html) **new constant** proposed by Andrew Adams Schoen, 2 Jan 2027. Minimum ropelength of the weaving knot $8\_{18}$. At unit radius the page records $31.32$ [DDS2006-22k], the proposed lower bound $>32.8$\* [Sch2026-22k] (unverified) and the numerical upper bound $74.9063$ [ACPR2011-22k].
 - [22j](https://teorth.github.io/optimizationproblems/constants/22j.html) **new constant** proposed by Andrew Adams Schoen, 2 Jan 2027. Asymptotic ratio of equilateral to ordinary stick number. [Sch2026-22j] proposes $3/2\le C\_{22j}\le 4$\* (both bounds unverified).
 - [22i](https://teorth.github.io/optimizationproblems/constants/22i.html) **improved lower bound (unverified)** $C\_{22i}>8\pi+15.68$\* [Schoen2027-F8a] by Andrew Adams Schoen, 2 Jan 2027. The previous lower bound was $8\pi+15.6648$\*. The improvement is $0.0152$ at unit radius.
 - [22i](https://teorth.github.io/optimizationproblems/constants/22i.html) **new constant** proposed by Andrew Adams Schoen, 2 Jan 2027. Minimum ropelength of the figure-eight knot at unit radius. The page records $31.32$ [DDS2006-22i], the numerical upper bound $42.0887$ [ACPR2011-22i] and the proposed bounds $8\pi+15.6648 < C\_{22i} < 42.085811969308642$\* [Schoen2027-F8] (both unverified).
