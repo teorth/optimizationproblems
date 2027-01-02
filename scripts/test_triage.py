@@ -719,6 +719,28 @@ def test_an_ordinary_asterisked_improvement_is_not_flagged():
     assert fresh == [], fresh
 
 
+
+def test_unmarked_row_sharing_eighty_digits_with_a_starred_row_is_seen():
+    """#1762, 1 Jan: 21c's new unmarked 150-digit row and the asterisked
+    240-digit row agree to the ~80 digits the parser keeps, so both landed in
+    one slot and the starred row hid the unmarked one."""
+    digits = "2306073618964546098606595074855350275979184367701596338458912385850857226046527985310802"
+    page = ("# C_21c\n\n## Known lower bounds\n\n| Bound | Reference | Comments |\n| --- | --- | --- |\n"
+            "| $>0.%s1234$\\* | [Pin] | Candidate. |\n" % digits)
+    added = page + "| $\\ge 0.%s5678$ | [Du] | Registered. |\n" % digits
+    was, now = triage._page_markers(page), triage._page_markers(added)
+    fresh = [s for s, v in now.items() if v is False and s not in was]
+    assert len(fresh) == 1 and fresh[0][0] == "lower", (was, now)
+    cleared = [s for s, v in was.items() if v and now.get(s) is False]
+    assert cleared == [], cleared
+
+
+def test_carried_verbatim_reports_only_the_lines_left_out():
+    cons = {"| 0.3075* | [A] |", "- [A] ref", "| 0.30745* | [T] |", "- [T] ref"}
+    assert triage.carried_verbatim(cons, {"| 0.30745* | [T] |", "- [T] ref"}) == []
+    assert triage.carried_verbatim(cons, {"| 0.30745* | [T] | reworded", "- [T] ref"}) == \
+        ["| 0.30745* | [T] | reworded"]
+
 def test_writes_outside_content():
     assert triage.writes_outside_content(
         ["constants/1a.md", "README.md", "progress.md"]) == []

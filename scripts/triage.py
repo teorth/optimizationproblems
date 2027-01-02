@@ -598,6 +598,23 @@ def consolidations(prs, races, separate):
     return found
 
 
+def added_lines(base, ref):
+    """Non-blank lines a branch adds to constants/ and progress.md, stripped."""
+    diff = sh(["git", "diff", base, ref, "--", CONTENT_DIR, "progress.md"])
+    return {l[1:].strip() for l in diff.splitlines()
+            if l.startswith("+") and not l.startswith("+++") and l[1:].strip()}
+
+
+def carried_verbatim(lines, member_lines):
+    """The member's added lines that the consolidation does not carry verbatim."""
+    return sorted(member_lines - lines)
+
+
+def races_by_label(races):
+    """{slot label: sorted members}, the form the CLUSTERS section prints."""
+    return {slot_label(s_): sorted(v) for s_, v in races.items()}
+
+
 def conflicts_with_head(ref):
     """True when merging ref into HEAD conflicts. Decided locally.
 
@@ -855,7 +872,7 @@ def _page_markers(text):
     notice one going away. The value is what the row asserts; the marker is
     what we are watching.
     """
-    out = {}
+    groups = collections.defaultdict(list)
     rows, _ = bounds.bound_table_sections(text)
     for side in ("upper", "lower"):
         for _ln, cell, _comments in rows[side]:
@@ -870,7 +887,21 @@ def _page_markers(text):
             # 20 Dec. Key such a row on its text with every marker taken out,
             # so the same row before and after lands in the same slot.
             key = str(val) if val is not None else "text:" + _marker_free(cell)
-            out[(side, key)] = bounds.is_row_starred(cell)
+            groups[(side, key)].append(cell)
+    out = {}
+    for (side, key), cells in groups.items():
+        texts = {_marker_free(c) for c in cells}
+        if len(texts) == 1:
+            out[(side, key)] = any(bounds.is_row_starred(c) for c in cells) and \
+                all(bounds.is_row_starred(c) for c in cells)
+            continue
+        # Two different rows parse to one value: the parse keeps about 80
+        # digits, and on 21c, 83a, 89c and 108a successive rows extend the
+        # same digits. One slot for both let the asterisked row overwrite a
+        # new unmarked one, and #1762 read MERGEABLE on 1 Jan. Give each row
+        # of such a group its own slot, keyed on its marker-free text.
+        for c in cells:
+            out[(side, "text:" + _marker_free(c))] = bounds.is_row_starred(c)
     return out
 
 
@@ -1217,6 +1248,7 @@ def main(argv=None):
         if not p["_base"]:
             die("no merge base for #%d; the branch fetch is failing" % n)
         p["_files"] = sh(["git", "diff", "--name-only", p["_base"], ref]).split()
+        p["_lines"] = added_lines(p["_base"], ref)
         p["_pages"] = sorted(f for f in p["_files"] if f.startswith("constants/"))
         p["mergeable"] = "CONFLICTING" if conflicts_with_head(ref) else "MERGEABLE"
         p["_added"] = {}
@@ -1421,6 +1453,37 @@ def main(argv=None):
 
     clusters = {slot_label(s_): sorted(v) for s_, v in races.items()}
     candidates = consolidations(prs, races, separate)
+    # A row match says a consolidation exists; a line match says it carries
+    # every member's rows, references, credit and notes verbatim. Four
+    # consolidations in five days (13a/#1607, 113/#1691, 22g/#1715, and
+    # 104a/106a/109b on 1 Jan) sat in CLUSTER because only the first was known.
+    by_number = {p["number"]: p for p in prs}
+    ready = {}
+    for g, matches in candidates.items():
+        for match in matches:
+            n = match["number"]
+            if match["missing"] or n in ready:
+                continue
+            members = [m for m in races_by_label(races).get(g, []) if m != n]
+            gaps = {m: carried_verbatim(by_number[n].get("_lines", set()),
+                                        by_number[m].get("_lines", set())) for m in members}
+            ready[n] = {"carries": sorted(members),
+                        "not_verbatim": {str(m): v[:3] for m, v in gaps.items() if v}}
+    if ready:
+        print()
+        print("=" * 78)
+        print("CONSOLIDATIONS CARRYING THEIR CLUSTER  (%d)" % len(ready))
+        print("=" * 78)
+        print("  Lines compared over constants/ and progress.md. Verbatim means every added")
+        print("  line of each member is in the consolidation; still read README and holds.")
+        for n in sorted(ready):
+            r = ready[n]
+            verdict = "verbatim" if not r["not_verbatim"] else "NOT verbatim for " + \
+                " ".join("#" + m for m in r["not_verbatim"])
+            print("  #%-4d carries %s: %s" % (n, " ".join("#%d" % m for m in r["carries"]), verdict))
+            for m, v in r["not_verbatim"].items():
+                for line in v:
+                    print("        #%s line not carried: %s" % (m, line[:100]))
     if clusters:
         kinds = {r["number"]: r["kind"] for r in out}
         print()
@@ -1454,6 +1517,7 @@ def main(argv=None):
 
     if a.json:
         json.dump({"prs": out, "clusters": clusters, "consolidations": candidates,
+                   "consolidations_ready": {str(k): v for k, v in ready.items()},
                    "comments_after_merge": {str(k): v for k, v in late.items()},
                    "open_issues": issues,
                    "consolidation_requested": {str(k): v for k, v in asked.items()}}, open(a.json, "w", encoding="utf-8"),
